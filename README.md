@@ -100,34 +100,6 @@ flowchart TD
     END1 --> END2["Bed / Chiller Kembali Berstatus Kosong & Tercatat di Laporan Ringkas"]
 ```
 
----
-
-### 3. Sequence Diagram Koordinasi Antar 6 Role
-
-```mermaid
-sequenceDiagram
-    actor Perawat as Perawat Ruangan
-    actor Petugas as Petugas KMJ
-    actor Dokter as Dokter DPJP
-    actor Admin as Admin KMJ
-    actor Kasir as Kasir Billing
-    actor Kepala as Kepala Instalasi
-
-    Perawat->>Petugas: Kirim Order Pemindahan (IGD/ICU/RI + Infeksius + Barang)
-    Petugas->>Petugas: Terima & Tempatkan ke Bed (B01-B10) atau Chiller (CH01-CH04)
-    Petugas-->>Perawat: Status Order terupdate (Sudah Masuk Unit)
-    Petugas->>Petugas: Checklist Tindakan Pemulasaraan (Total Biaya Otomatis)
-    Dokter->>Admin: Isi Penyebab Kematian, Visum & Setujui Surat Keterangan Kematian
-    Admin->>Admin: Verifikasi KTP/KK Keluarga & Atur Jadwal Ambulans
-    Note over Admin,Kasir: Surat Jalan masih TERKUNCI sebelum Validasi Kasir
-    Kasir->>Admin: Klik Validasi Lunas / Jaminan BPJS / Gratis
-    Admin->>Petugas: Cetak Surat Keterangan Kematian & Surat Jalan Jenazah (A4/PDF)
-    Petugas->>Petugas: Selesaikan Serah Terima Pulang (Unit Kembali Kosong)
-    Kepala-->>Petugas: Pantau Okupansi 3D, Suhu Chiller, Audit Log & Koreksi Data
-```
-
----
-
 ## Cara Menjalankan Aplikasi
 
 ```bash
