@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --color-primary-dark: #17172B;
+  --color-secondary-dark: #34346A;
+  --color-medium-indigo: #6565A8;
+  --color-soft-periwinkle: #A5A5DF;
+  --color-pale-lavender: #D7D5FF;
+  --color-page-bg: #F5F2FF;
+}
+
+@layer base {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  body {
+    background-color: #F5F2FF;
+    color: #17172B;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F2FF;
+}
+::-webkit-scrollbar-thumb {
+  background: #A5A5DF;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6565A8;
+}
+
+/* Crisp A4 Print Styles for Surat Keterangan Kematian & Surat Jalan */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-sheet {
+    position: static !important;
+    display: block !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+}
