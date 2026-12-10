@@ -10,17 +10,27 @@ import {
 } from 'lucide-react';
 import { useMorgue } from '../context/MorgueContext';
 import { OriginUnit, TransferOrder } from '../types/morgue';
+import { formatSlotLabel, getSlotTemperature } from '../data/seedData';
 
 interface IntakeOrdersViewProps {
-  onOpenAdmitModal: (bedId: number, order?: TransferOrder) => void;
-  onSelectBed: (bedId: number) => void;
+  onOpenAdmitModal: (slotId: string, order?: TransferOrder) => void;
+  onSelectSlot: (slotId: string) => void;
 }
 
 export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
   onOpenAdmitModal,
-  onSelectBed,
+  onSelectSlot,
 }) => {
-  const { role, orders, emptyBedIds, createTransferOrder, admitCorpse } = useMorgue();
+  const {
+    role,
+    currentUser,
+    orders,
+    emptyBedSlots,
+    emptyChillerSlots,
+    allEmptySlots,
+    createTransferOrder,
+    admitCorpse,
+  } = useMorgue();
 
   // Order form state (Perawat Ruangan)
   const [ordNama, setOrdNama] = useState('');
@@ -33,10 +43,12 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
   const [ordInf, setOrdInf] = useState(false);
   const [ordInfNote, setOrdInfNote] = useState('');
   const [ordBarang, setOrdBarang] = useState('');
-  const [ordPerawat, setOrdPerawat] = useState('Ns. Lestari Wulandari, S.Kep');
+  const [ordPerawat, setOrdPerawat] = useState(
+    currentUser?.displayName || 'Ns. Faila Lestari, S.Kep'
+  );
 
-  // Direct admit form state (Petugas Kamar Jenazah — termasuk Kiriman Luar RS)
-  const [dirBed, setDirBed] = useState<number>(emptyBedIds[0] ?? 3);
+  // Direct admit form state (Petugas / Kepala — termasuk Kiriman Luar RS & Chiller)
+  const [dirSlot, setDirSlot] = useState<string>(allEmptySlots[0] ?? 'B03');
   const [dirNama, setDirNama] = useState('');
   const [dirRm, setDirRm] = useState('');
   const [dirUmur, setDirUmur] = useState('');
@@ -77,10 +89,10 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
 
   const handleDirectAdmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!dirNama.trim() || emptyBedIds.length === 0) return;
-    const targetBed = emptyBedIds.includes(dirBed) ? dirBed : emptyBedIds[0];
+    if (!dirNama.trim() || allEmptySlots.length === 0) return;
+    const targetSlot = allEmptySlots.includes(dirSlot) ? dirSlot : allEmptySlots[0];
     const ok = admitCorpse({
-      bedId: targetBed,
+      slotId: targetSlot,
       nama: dirNama,
       noRm: dirRm,
       nik: '',
@@ -110,7 +122,6 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      {/* Left Column: Form (Order for Perawat, Direct Admit for Petugas/Others) */}
       <div className="lg:col-span-6 rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
         <div className="px-5 py-4 bg-[#34346A] text-white flex items-center justify-between gap-2">
           <div>
@@ -123,11 +134,11 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
             <p className="text-xs text-[#D7D5FF] mt-0.5">
               {isNurseView
                 ? 'Perawat IGD / Rawat Inap / ICU mengirim permintaan jemput ke Kamar Jenazah'
-                : 'Terima jenazah dari IGD, Rawat Inap, ICU, atau kiriman luar RS langsung ke bed'}
+                : 'Terima jenazah langsung ke 10 Bed atau 4 Chiller Pendingin (2°C)'}
             </p>
           </div>
           <span className="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold shrink-0">
-            {emptyBedIds.length} Bed Kosong
+            {emptyBedSlots.length} Bed · {emptyChillerSlots.length} Chiller
           </span>
         </div>
 
@@ -141,7 +152,7 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                   value={ordNama}
                   onChange={(e) => setOrdNama(e.target.value)}
                   placeholder="Contoh: Ny. Kartini Sari"
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] focus:outline-none focus:border-[#34346A]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
                 />
               </label>
               <label className="space-y-1">
@@ -150,7 +161,7 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                   value={ordRm}
                   onChange={(e) => setOrdRm(e.target.value)}
                   placeholder="RM-2026-04xxx"
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] focus:outline-none focus:border-[#34346A]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
                 />
               </label>
             </div>
@@ -236,7 +247,7 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                   onChange={(e) => setOrdInf(e.target.checked)}
                   className="w-4 h-4 accent-rose-600"
                 />
-                Pasien dengan Penyakit Menular (Infeksius — perlu APD & kantong kedap)
+                Pasien dengan Penyakit Menular (Infeksius — perlu APD &amp; kantong kedap)
               </label>
               {ordInf && (
                 <input
@@ -270,18 +281,31 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
           <form onSubmit={handleDirectAdmit} className="p-5 space-y-3.5 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Pilih Bed Kosong *</span>
+                <span className="font-semibold text-[#34346A]">Pilih Bed / Chiller Kosong *</span>
                 <select
-                  value={emptyBedIds.includes(dirBed) ? dirBed : emptyBedIds[0] ?? ''}
-                  onChange={(e) => setDirBed(Number(e.target.value))}
-                  disabled={emptyBedIds.length === 0}
+                  value={allEmptySlots.includes(dirSlot) ? dirSlot : allEmptySlots[0] ?? ''}
+                  onChange={(e) => setDirSlot(e.target.value)}
+                  disabled={allEmptySlots.length === 0}
                   className="w-full px-3 py-2.5 rounded-xl bg-[#F5F2FF] border border-[#A5A5DF] font-semibold text-[#17172B]"
                 >
-                  {emptyBedIds.map((id) => (
-                    <option key={id} value={id}>
-                      Bed {String(id).padStart(2, '0')} — Kosong / Tersedia
-                    </option>
-                  ))}
+                  {emptyBedSlots.length > 0 && (
+                    <optgroup label="10 Bed Jenazah (Kosong)">
+                      {emptyBedSlots.map((sid) => (
+                        <option key={sid} value={sid}>
+                          {formatSlotLabel(sid)} — Kosong
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {emptyChillerSlots.length > 0 && (
+                    <optgroup label="Unit Chiller Pendingin 2°C (Kosong)">
+                      {emptyChillerSlots.map((sid) => (
+                        <option key={sid} value={sid}>
+                          {formatSlotLabel(sid)} — {getSlotTemperature(sid)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </label>
               <label className="space-y-1">
@@ -402,11 +426,11 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
 
             <button
               type="submit"
-              disabled={emptyBedIds.length === 0}
+              disabled={allEmptySlots.length === 0}
               className="w-full py-2.5 rounded-full bg-[#34346A] text-white font-semibold hover:bg-[#6565A8] disabled:opacity-40 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <BedDouble className="w-4 h-4" />
-              Terima Jenazah & Tempatkan ke Bed
+              Terima Jenazah &amp; Tempatkan ke Unit
             </button>
           </form>
         )}
@@ -420,7 +444,7 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
               Antrean Order Pemindahan dari Ruangan
             </h2>
             <p className="text-xs text-[#6565A8]">
-              Pantau order dari IGD / ICU / Rawat Inap dan status penempatan di 10 Bed
+              Pantau order dari IGD / ICU / Rawat Inap dan status penempatan di Bed atau Chiller
             </p>
           </div>
           <span className="px-3 py-1 rounded-full bg-[#D7D5FF] text-[#17172B] text-xs font-bold shrink-0">
@@ -435,9 +459,7 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
               <div
                 key={ord.id}
                 className={`rounded-2xl p-4 border transition ${
-                  isPending
-                    ? 'bg-[#FAF9FF] border-[#6565A8]'
-                    : 'bg-white border-[#D7D5FF]'
+                  isPending ? 'bg-[#FAF9FF] border-[#6565A8]' : 'bg-white border-[#D7D5FF]'
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -466,11 +488,11 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                     </span>
                   ) : (
                     <button
-                      onClick={() => ord.assignedBedId && onSelectBed(ord.assignedBedId)}
+                      onClick={() => ord.assignedSlotId && onSelectSlot(ord.assignedSlotId)}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      Sudah di Bed {String(ord.assignedBedId).padStart(2, '0')}
+                      Sudah di {formatSlotLabel(ord.assignedSlotId)}
                     </button>
                   )}
                 </div>
@@ -484,12 +506,12 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                     <p className="mt-0.5">Barang: {ord.barangBawaan}</p>
                   </div>
 
-                  {isPending && role !== 'perawat' && emptyBedIds.length > 0 && (
+                  {isPending && role !== 'perawat' && allEmptySlots.length > 0 && (
                     <button
-                      onClick={() => onOpenAdmitModal(emptyBedIds[0], ord)}
+                      onClick={() => onOpenAdmitModal(allEmptySlots[0], ord)}
                       className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#34346A] text-white text-xs font-semibold hover:bg-[#6565A8] transition cursor-pointer"
                     >
-                      Terima & Masuk Bed
+                      Terima &amp; Masuk Unit
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}

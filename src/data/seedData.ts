@@ -5,71 +5,120 @@ import {
   ProcedureCatalogItem,
   ProcedureId,
   RoleDefinition,
+  StorageKind,
   TransferOrder,
 } from '../types/morgue';
 
 export const TOTAL_BEDS = 10;
+export const TOTAL_CHILLERS = 4;
+
+export const BED_SLOTS: string[] = Array.from(
+  { length: TOTAL_BEDS },
+  (_, idx) => `B${String(idx + 1).padStart(2, '0')}`
+);
+
+export const CHILLER_SLOTS: { id: string; label: string; temp: string }[] = [
+  { id: 'CH01', label: 'Chiller 01', temp: '1.8°C' },
+  { id: 'CH02', label: 'Chiller 02', temp: '2.0°C' },
+  { id: 'CH03', label: 'Chiller 03', temp: '1.9°C' },
+  { id: 'CH04', label: 'Chiller 04', temp: '2.1°C' },
+];
+
+export function isChillerSlot(slotId: string | null | undefined): boolean {
+  return Boolean(slotId && slotId.startsWith('CH'));
+}
+
+export function getSlotKind(slotId: string): StorageKind {
+  return isChillerSlot(slotId) ? 'chiller' : 'bed';
+}
+
+export function formatSlotLabel(slotId: string | null | undefined): string {
+  if (!slotId) return 'Sudah Pulang';
+  if (slotId.startsWith('CH')) {
+    return `Chiller ${slotId.slice(2)}`;
+  }
+  return `Bed ${slotId.slice(1)}`;
+}
+
+export function getSlotTemperature(slotId: string | null | undefined): string {
+  if (!slotId) return '-';
+  const ch = CHILLER_SLOTS.find((c) => c.id === slotId);
+  if (ch) return ch.temp;
+  return '18°C (Ruang)';
+}
 
 export const ROLES: RoleDefinition[] = [
   {
     id: 'petugas',
     label: 'Petugas Kamar Jenazah',
-    shortLabel: 'Petugas',
-    title: 'Operasional Kamar Jenazah',
+    shortLabel: 'Petugas KMJ',
+    title: 'Dashboard Operasional Kamar Jenazah',
     description:
-      'Terima jenazah masuk, tempatkan ke Bed 01–10, centang tindakan pemulasaraan, pindah bed, dan catat serah terima pulang.',
-    defaultTab: 'peta',
-    accentNote: 'Klik bed kosong untuk terima jenazah, atau bed terisi untuk pindah bed & serah terima.',
+      'Menerima jenazah masuk, menempatkan ke 10 Bed atau 4 Chiller pendingin, mencentang tindakan pemulasaraan, pindah lokasi, dan mencatat serah terima pulang.',
+    defaultTab: 'dashboard',
+    allowedTabs: ['dashboard', 'peta', 'penerimaan', 'pemulasaraan', 'laporan'],
+    accentNote:
+      'Kelola penempatan 10 Bed & 4 Chiller, terima order dari ruangan, dan catat tindakan pemulasaraan.',
   },
   {
     id: 'dokter',
     label: 'Dokter (DPJP / Forensik)',
     shortLabel: 'Dokter',
-    title: 'Verifikasi Medis & Surat Kematian',
+    title: 'Dashboard Medis & Surat Keterangan Kematian',
     description:
-      'Tinjau data pasien meninggal, isi penyebab kematian serta catatan pemeriksaan luar/visum, lalu setujui Surat Keterangan Kematian.',
-    defaultTab: 'dokumen',
-    accentNote: 'Fokus pada pengisian & persetujuan Surat Keterangan Kematian serta catatan visum.',
+      'Melihat data pasien meninggal, mengisi penyebab kematian & catatan pemeriksaan luar/visum, serta menyetujui Surat Keterangan Kematian.',
+    defaultTab: 'dashboard',
+    allowedTabs: ['dashboard', 'dokumen', 'peta'],
+    accentNote:
+      'Prioritas hari ini: tinjau pasien meninggal yang menunggu tanda tangan Surat Keterangan Kematian.',
   },
   {
     id: 'admin',
     label: 'Admin Kamar Jenazah',
-    shortLabel: 'Admin',
-    title: 'Administrasi Keluarga & Dokumen',
+    shortLabel: 'Admin KMJ',
+    title: 'Dashboard Administrasi Keluarga & Ambulans',
     description:
-      'Verifikasi KTP/KK keluarga pengambil, atur jadwal ambulans, dan cetak Surat Keterangan Kematian serta Surat Jalan (setelah divalidasi kasir).',
-    defaultTab: 'dokumen',
-    accentNote: 'Surat Jalan otomatis terbuka untuk dicetak setelah Kasir memvalidasi pembayaran.',
+      'Memverifikasi KTP/KK keluarga pengambil, mengatur jadwal ambulans, dan mencetak Surat Keterangan Kematian serta Surat Jalan (setelah divalidasi kasir).',
+    defaultTab: 'dashboard',
+    allowedTabs: ['dashboard', 'dokumen', 'peta', 'laporan'],
+    accentNote:
+      'Pastikan KTP/KK keluarga terverifikasi dan validasi Kasir berstatus Lunas/Jaminan sebelum cetak Surat Jalan.',
   },
   {
     id: 'kepala',
     label: 'Kepala Instalasi',
     shortLabel: 'Kepala Inst.',
-    title: 'Monitoring & Supervisi Instalasi',
+    title: 'Dashboard Supervisi & Monitoring Instalasi',
     description:
-      'Pantau dashboard okupansi 10 bed (3D/2D), tinjau laporan ringkas harian, dan koreksi data apabila terjadi kesalahan input petugas.',
-    defaultTab: 'peta',
-    accentNote: 'Mode Supervisor aktif: Anda dapat mengoreksi data pasien langsung dari detail bed.',
+      'Memantau ringkasan harian, okupansi 10 Bed & 4 Chiller secara visual, audit aktivitas petugas, serta mengoreksi kesalahan input data.',
+    defaultTab: 'dashboard',
+    allowedTabs: ['dashboard', 'peta', 'penerimaan', 'pemulasaraan', 'dokumen', 'laporan'],
+    accentNote:
+      'Akses supervisi penuh aktif: Anda dapat memantau seluruh unit dan mengoreksi kesalahan input petugas.',
   },
   {
     id: 'perawat',
     label: 'Perawat Ruangan',
     shortLabel: 'Perawat',
-    title: 'Order Pemindahan Pasien Meninggal',
+    title: 'Dashboard Order Pemindahan Pasien Meninggal',
     description:
-      'Kirim permintaan (order) pemindahan pasien meninggal dari IGD, ICU, atau Rawat Inap dan pantau apakah jenazah sudah masuk ke bed.',
-    defaultTab: 'penerimaan',
-    accentNote: 'Kirim order baru dari ruangan dan pantau status penempatan bed secara real-time.',
+      'Mengirim permintaan (order) pemindahan pasien meninggal dari IGD, ICU, atau Rawat Inap dan memantau penempatan jenazah pada Bed / Chiller.',
+    defaultTab: 'dashboard',
+    allowedTabs: ['dashboard', 'penerimaan', 'peta'],
+    accentNote:
+      'Pantau ketersediaan Bed & Chiller secara langsung sebelum dan sesudah mengirim order pemindahan.',
   },
   {
     id: 'kasir',
     label: 'Kasir (Billing)',
     shortLabel: 'Kasir',
-    title: 'Rincian Biaya & Validasi Pembayaran',
+    title: 'Dashboard Kasir & Validasi Pembayaran',
     description:
-      'Tinjau rincian biaya pemulasaraan, peti, dan ambulans lalu klik Validasi Lunas / BPJS-Asuransi / Gratis agar Surat Jalan dapat dicetak.',
-    defaultTab: 'pemulasaraan',
-    accentNote: 'Menekan tombol Validasi Pembayaran langsung membuka kunci cetak Surat Jalan Jenazah.',
+      'Melihat rincian biaya pemulasaraan, peti, chiller, dan ambulans lalu menekan Validasi Lunas / BPJS-Asuransi / Gratis untuk membuka cetak Surat Jalan.',
+    defaultTab: 'dashboard',
+    allowedTabs: ['dashboard', 'pemulasaraan', 'peta', 'laporan'],
+    accentNote:
+      'Kunci cetak Surat Jalan akan otomatis terbuka segera setelah Anda memvalidasi pembayaran pasien.',
   },
 ];
 
@@ -101,15 +150,21 @@ export const PROCEDURE_CATALOG: ProcedureCatalogItem[] = [
   {
     id: 'ambulans',
     label: 'Layanan Ambulans Jenazah',
-    description: 'Pengantaran jenazah dari RS menuju rumah duka / pemakaman dalam kota',
+    description: 'Pengantaran jenazah dari RSU Famindrea Medika ke rumah duka / pemakaman',
     price: 500000,
   },
 ];
 
-export function calculateTotalCost(tindakan: Record<ProcedureId, boolean>): number {
-  return PROCEDURE_CATALOG.reduce((sum, item) => {
+export function calculateTotalCost(
+  tindakan: Record<ProcedureId, boolean>,
+  storageKind: StorageKind = 'bed'
+): number {
+  const procSum = PROCEDURE_CATALOG.reduce((sum, item) => {
     return sum + (tindakan[item.id] ? item.price : 0);
   }, 0);
+  // Biaya fasilitas pendingin Chiller (2°C)
+  const chillerFee = storageKind === 'chiller' ? 300000 : 0;
+  return procSum + chillerFee;
 }
 
 export function formatRupiah(amount: number): string {
@@ -144,7 +199,8 @@ export function getActiveProceduresList(tindakan: Record<ProcedureId, boolean>):
 export const INITIAL_CORPSES: CorpseRecord[] = [
   {
     id: 'JNZ-001',
-    bedId: 1,
+    slotId: 'B01',
+    storageKind: 'bed',
     status: 'di_kamar',
     nama: 'Tn. Hendra Wijaya',
     noRm: 'RM-2026-04182',
@@ -168,12 +224,13 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       ambulans: false,
     },
     dokter: {
-      namaDokter: 'dr. Aditya Pratama, Sp.PD-KIC',
+      namaDokter: 'dr. Aditya Pratama, Sp.PD',
       penyebabKematian: 'Gagal napas akut sekunder terhadap pneumonia berat & sepsis',
-      catatanVisum: 'Kematian wajar di ruang ICU. Tidak ditemukan tanda kekerasan pada pemeriksaan luar.',
+      catatanVisum:
+        'Kematian wajar di ruang ICU. Tidak ditemukan tanda kekerasan pada pemeriksaan luar.',
       disetujui: true,
       waktuPersetujuan: '09:05 WIB',
-      nomorSuratKematian: 'SKK/2026/XII/0182',
+      nomorSuratKematian: 'SKK/FM/2026/XII/0182',
     },
     admin: {
       namaKeluarga: 'Rizky Wijaya',
@@ -183,7 +240,7 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       ktpKkTerverifikasi: true,
       jadwalAmbulans: 'Belum dijadwalkan (keluarga bawa kendaraan pribadi)',
       tujuanPemakaman: 'TPU Cikutra, Bandung',
-      nomorSuratJalan: 'SJ/KMJ/2026/XII/0182',
+      nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0182',
     },
     kasir: {
       statusPembayaran: 'belum_bayar',
@@ -194,7 +251,8 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
   },
   {
     id: 'JNZ-002',
-    bedId: 2,
+    slotId: 'B02',
+    storageKind: 'bed',
     status: 'di_kamar',
     nama: 'Ny. Siti Aminah',
     noRm: 'RM-2026-04195',
@@ -218,11 +276,11 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       ambulans: false,
     },
     dokter: {
-      namaDokter: 'dr. Nabila Putri (Dokter Jaga IGD)',
+      namaDokter: 'dr. Aditya Pratama, Sp.PD',
       penyebabKematian: 'Henti jantung mendadak (Suspek infark miokard akut)',
-      catatanVisum: 'Menunggu konfirmasi akhir & tanda tangan DPJP Jantung.',
+      catatanVisum: 'Menunggu pemeriksaan akhir & persetujuan tanda tangan Dokter DPJP.',
       disetujui: false,
-      nomorSuratKematian: 'SKK/2026/XII/0195',
+      nomorSuratKematian: 'SKK/FM/2026/XII/0195',
     },
     admin: {
       namaKeluarga: 'Dedi Kurniawan',
@@ -232,7 +290,7 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       ktpKkTerverifikasi: false,
       jadwalAmbulans: 'Menunggu konfirmasi keluarga',
       tujuanPemakaman: 'Rumah Duka Cimahi Selatan',
-      nomorSuratJalan: 'SJ/KMJ/2026/XII/0195',
+      nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0195',
     },
     kasir: {
       statusPembayaran: 'belum_bayar',
@@ -243,7 +301,8 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
   },
   {
     id: 'JNZ-004',
-    bedId: 4,
+    slotId: 'B04',
+    storageKind: 'bed',
     status: 'di_kamar',
     nama: 'Tn. Budi Santoso',
     noRm: 'RM-2026-04167',
@@ -260,7 +319,8 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
     infeksius: true,
     catatanInfeksius:
       'Penyakit Menular (TB Paru MDR aktif). Wajib APD lengkap, pembungkusan plastik kedap ganda & peti tertutup segel.',
-    barangBawaan: 'Tidak ada barang berharga (seluruh pakaian telah masuk kantong limbah infeksius)',
+    barangBawaan:
+      'Tidak ada barang berharga (seluruh pakaian telah masuk kantong limbah infeksius)',
     tindakan: {
       memandikan: true,
       mengkafani: false,
@@ -274,7 +334,7 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       catatanVisum: 'Protokol pemulasaraan penyakit menular wajib diterapkan penuh.',
       disetujui: true,
       waktuPersetujuan: '08:20 WIB',
-      nomorSuratKematian: 'SKK/2026/XII/0167',
+      nomorSuratKematian: 'SKK/FM/2026/XII/0167',
     },
     admin: {
       namaKeluarga: 'Maria Santoso',
@@ -284,13 +344,13 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       ktpKkTerverifikasi: true,
       jadwalAmbulans: 'Hari ini, 14:00 WIB — Unit Ambulans 02',
       tujuanPemakaman: 'TPU Pandu, Bandung',
-      nomorSuratJalan: 'SJ/KMJ/2026/XII/0167',
+      nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0167',
     },
     kasir: {
       statusPembayaran: 'bpjs_asuransi',
       waktuValidasi: '10:15 WIB',
-      namaKasir: 'Siti Rahma (Kasir Shift Pagi)',
-      catatanBilling: 'Ditanggung Jaminan BPJS Kesehatan Kelas 2 + biaya peti khusus.',
+      namaKasir: 'Farel Pratama, S.E',
+      catatanBilling: 'Ditanggung Jaminan BPJS Kesehatan Kelas 2 + peti khusus.',
     },
     serahTerima: {
       sudahDiserahkan: false,
@@ -298,7 +358,8 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
   },
   {
     id: 'JNZ-007',
-    bedId: 7,
+    slotId: 'B07',
+    storageKind: 'bed',
     status: 'siap_pulang',
     nama: 'Ny. Rahmawati Kusuma',
     noRm: 'RM-2026-04150',
@@ -327,7 +388,7 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       catatanVisum: 'Kematian wajar akibat penyakit stroke. Dokumen lengkap & disetujui.',
       disetujui: true,
       waktuPersetujuan: '07:05 WIB',
-      nomorSuratKematian: 'SKK/2026/XII/0150',
+      nomorSuratKematian: 'SKK/FM/2026/XII/0150',
     },
     admin: {
       namaKeluarga: 'Irwan Kusuma',
@@ -337,7 +398,7 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       ktpKkTerverifikasi: true,
       jadwalAmbulans: 'Hari ini, 13:00 WIB — Unit Ambulans 01 (Siap Berangkat)',
       tujuanPemakaman: 'Rumah Duka Jl. Setiabudi & TPU Sirnaraga',
-      nomorSuratJalan: 'SJ/KMJ/2026/XII/0150',
+      nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0150',
     },
     kasir: {
       statusPembayaran: 'belum_bayar',
@@ -346,10 +407,67 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       sudahDiserahkan: false,
     },
   },
-  // 1 Riwayat Jenazah Sudah Pulang Hari Ini agar Laporan Ringkas langsung bernilai realistis
+  // 1 Jenazah contoh di Unit Chiller Pendingin (CH01) — menunggu keluarga dari luar kota
+  {
+    id: 'JNZ-CH1',
+    slotId: 'CH01',
+    storageKind: 'chiller',
+    status: 'di_kamar',
+    nama: 'Tn. Darmawan Putra',
+    noRm: 'RM-2026-04133',
+    nik: '3174011104590008',
+    umur: 67,
+    jenisKelamin: 'Laki-laki',
+    agama: 'Katolik',
+    alamat: 'Jl. Tebet Barat Dalam No. 22, Jakarta Selatan',
+    asalRuangan: 'Kiriman Luar RS',
+    detailRuangan: 'Titipan Pengawetan Dingin (Keluarga dari Luar Kota)',
+    tanggalMeninggal: '10 Desember 2026',
+    jamMeninggal: '04:45',
+    jamMasuk: '05:30',
+    infeksius: false,
+    barangBawaan: 'KTP asli & kartu identitas keluarga (disimpan di brankas Admin KMJ)',
+    tindakan: {
+      memandikan: true,
+      mengkafani: false,
+      formalin: true,
+      peti: true,
+      ambulans: false,
+    },
+    dokter: {
+      namaDokter: 'dr. Aditya Pratama, Sp.PD',
+      penyebabKematian: 'Gagal jantung kongestif terminal (surat rujukan medis terlampir)',
+      catatanVisum:
+        'Pemeriksaan luar lengkap, disimpan di Chiller 01 (1.8°C) menunggu kedatangan keluarga inti.',
+      disetujui: true,
+      waktuPersetujuan: '06:15 WIB',
+      nomorSuratKematian: 'SKK/FM/2026/XII/0133',
+    },
+    admin: {
+      namaKeluarga: 'Clara Darmawan',
+      hubunganKeluarga: 'Anak Kandung',
+      noKtpKeluarga: '3174015509880003',
+      noHpKeluarga: '0811-9045-1120',
+      ktpKkTerverifikasi: true,
+      jadwalAmbulans: 'Besok, 09:00 WIB — Pengantaran ke Jakarta',
+      tujuanPemakaman: 'Rumah Duka St. Carolus, Jakarta',
+      nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0133',
+    },
+    kasir: {
+      statusPembayaran: 'lunas',
+      waktuValidasi: '09:40 WIB',
+      namaKasir: 'Farel Pratama, S.E',
+      catatanBilling: 'Lunas termasuk tarif Chiller Pendingin 24 jam + formalin & peti.',
+    },
+    serahTerima: {
+      sudahDiserahkan: false,
+    },
+  },
+  // 1 Riwayat Jenazah Sudah Pulang Hari Ini
   {
     id: 'JNZ-000',
-    bedId: null,
+    slotId: null,
+    storageKind: 'bed',
     status: 'sudah_pulang',
     nama: 'Tn. Slamet Riyadi',
     noRm: 'RM-2026-04118',
@@ -373,12 +491,12 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       ambulans: true,
     },
     dokter: {
-      namaDokter: 'dr. Aditya Pratama, Sp.PD-KIC',
+      namaDokter: 'dr. Aditya Pratama, Sp.PD',
       penyebabKematian: 'Gagal ginjal kronik stadium akhir dengan edema paru',
       catatanVisum: 'Kematian wajar, tanpa tanda kekerasan.',
       disetujui: true,
       waktuPersetujuan: '03:10 WIB',
-      nomorSuratKematian: 'SKK/2026/XII/0118',
+      nomorSuratKematian: 'SKK/FM/2026/XII/0118',
     },
     admin: {
       namaKeluarga: 'Bambang Riyadi',
@@ -388,18 +506,18 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       ktpKkTerverifikasi: true,
       jadwalAmbulans: '06:00 WIB — Unit Ambulans 01 (Selesai)',
       tujuanPemakaman: 'TPU Nagrog, Bandung',
-      nomorSuratJalan: 'SJ/KMJ/2026/XII/0118',
+      nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0118',
     },
     kasir: {
       statusPembayaran: 'lunas',
       waktuValidasi: '05:35 WIB',
-      namaKasir: 'Dimas Arya (Kasir Shift Malam)',
-      catatanBilling: 'Lunas via transfer bank RS.',
+      namaKasir: 'Farel Pratama, S.E',
+      catatanBilling: 'Lunas via transfer bank RSU Famindrea Medika.',
     },
     serahTerima: {
       sudahDiserahkan: true,
       waktuSerahTerima: '05:55 WIB',
-      petugasPenyerah: 'Rudi Hartono (Petugas KMJ)',
+      petugasPenyerah: 'Andrea Saputra (Petugas KMJ)',
       catatanSerahTerima: 'Jenazah & barang bawaan diserahkan lengkap ke pihak keluarga.',
     },
   },
@@ -417,7 +535,7 @@ export const INITIAL_ORDERS: TransferOrder[] = [
     jamMeninggal: '11:20',
     infeksius: false,
     barangBawaan: '1 jam tangan, KTP asli, 1 ponsel (dalam kantong tersegel)',
-    pengirimPerawat: 'Ns. Lestari Wulandari, S.Kep',
+    pengirimPerawat: 'Ns. Faila Lestari, S.Kep',
     waktuOrder: '11:32 WIB',
     status: 'menunggu_jemput',
   },
@@ -432,47 +550,54 @@ export const INITIAL_ORDERS: TransferOrder[] = [
     jamMeninggal: '10:05',
     infeksius: false,
     barangBawaan: '1 pasang anting emas kecil, tas kain berisi kartu BPJS & KTP',
-    pengirimPerawat: 'Ns. Fajar Ramadhan, S.Kep',
+    pengirimPerawat: 'Ns. Faila Lestari, S.Kep',
     waktuOrder: '10:12 WIB',
     status: 'diterima_di_bed',
-    assignedBedId: 2,
+    assignedSlotId: 'B02',
   },
 ];
 
 export const INITIAL_LOGS: ActivityLog[] = [
   {
-    id: 'LOG-5',
+    id: 'LOG-6',
     waktu: '11:32 WIB',
     role: 'perawat',
-    actor: 'Ns. Lestari Wulandari',
+    actor: 'Ns. Faila Lestari, S.Kep',
     pesan: 'Mengirim order pemindahan jenazah Tn. Ahmad Fauzi dari Ruang Flamboyan 402.',
   },
   {
-    id: 'LOG-4',
+    id: 'LOG-5',
     waktu: '10:25 WIB',
     role: 'petugas',
-    actor: 'Rudi Hartono',
+    actor: 'Andrea Saputra',
     pesan: 'Menerima jenazah Ny. Siti Aminah (IGD) dan menempatkan di Bed 02.',
   },
   {
-    id: 'LOG-3',
+    id: 'LOG-4',
     waktu: '10:15 WIB',
     role: 'kasir',
-    actor: 'Siti Rahma',
+    actor: 'Farel Pratama, S.E',
     pesan: 'Memvalidasi pembayaran Jaminan BPJS untuk Tn. Budi Santoso (Bed 04).',
+  },
+  {
+    id: 'LOG-3',
+    waktu: '09:40 WIB',
+    role: 'kasir',
+    actor: 'Farel Pratama, S.E',
+    pesan: 'Memvalidasi pembayaran Lunas untuk Tn. Darmawan Putra (Chiller 01).',
   },
   {
     id: 'LOG-2',
     waktu: '09:05 WIB',
     role: 'dokter',
-    actor: 'dr. Aditya Pratama, Sp.PD-KIC',
+    actor: 'dr. Aditya Pratama, Sp.PD',
     pesan: 'Menyetujui Surat Keterangan Kematian Tn. Hendra Wijaya (Bed 01).',
   },
   {
     id: 'LOG-1',
     waktu: '05:55 WIB',
     role: 'petugas',
-    actor: 'Rudi Hartono',
+    actor: 'Andrea Saputra',
     pesan: 'Menyelesaikan serah terima pulang jenazah Tn. Slamet Riyadi kepada keluarga.',
   },
 ];

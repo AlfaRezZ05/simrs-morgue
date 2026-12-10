@@ -6,33 +6,37 @@ import {
   Lock,
   Printer,
   Save,
+  Snowflake,
   Stethoscope,
   Truck,
   UserCheck,
 } from 'lucide-react';
 import { useMorgue } from '../context/MorgueContext';
 import { CorpseRecord, PrintDocType } from '../types/morgue';
-import { getPaymentStatusLabel, isPaymentValidated } from '../data/seedData';
+import {
+  formatSlotLabel,
+  getPaymentStatusLabel,
+  isChillerSlot,
+  isPaymentValidated,
+} from '../data/seedData';
 
 interface DocumentsMedicalViewProps {
   onOpenPrint: (corpse: CorpseRecord, docType: PrintDocType) => void;
 }
 
 export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOpenPrint }) => {
-  const { role, setRole, corpses, updateDoctorAssessment, updateAdminVerification } = useMorgue();
+  const { role, corpses, updateDoctorAssessment, updateAdminVerification } = useMorgue();
   const list = corpses;
   const [selectedId, setSelectedId] = useState<string>(
-    list.find((c) => c.bedId === 2)?.id ?? list[0]?.id ?? ''
+    list.find((c) => c.slotId === 'B02')?.id ?? list[0]?.id ?? ''
   );
 
   const selected = list.find((c) => c.id === selectedId) ?? list[0] ?? null;
 
-  // Doctor form state
   const [namaDokter, setNamaDokter] = useState('');
   const [penyebab, setPenyebab] = useState('');
   const [visum, setVisum] = useState('');
 
-  // Admin form state
   const [namaKel, setNamaKel] = useState('');
   const [hubKel, setHubKel] = useState('');
   const [ktpKel, setKtpKel] = useState('');
@@ -64,7 +68,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
 
   const saveDoctor = (approve: boolean) => {
     updateDoctorAssessment(selected.id, {
-      namaDokter: namaDokter.trim() || 'dr. DPJP Jaga',
+      namaDokter: namaDokter.trim() || 'dr. Aditya Pratama, Sp.PD',
       penyebabKematian: penyebab.trim(),
       catatanVisum: visum.trim(),
       disetujui: approve,
@@ -86,18 +90,18 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      {/* Left Patient List */}
       <div className="lg:col-span-4 rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
         <div className="px-4 py-3.5 bg-[#34346A] text-white">
           <h2 className="text-sm font-bold">Pilih Data Jenazah ({list.length})</h2>
           <p className="text-[11px] text-[#D7D5FF]">
-            Kelola Surat Kematian (Dokter) & Surat Jalan (Admin)
+            Kelola Surat Kematian (Dokter) &amp; Surat Jalan (Admin)
           </p>
         </div>
         <div className="p-3 space-y-2 max-h-[640px] overflow-y-auto">
           {list.map((c) => {
             const isSel = c.id === selected.id;
             const cPaid = isPaymentValidated(c.kasir.statusPembayaran);
+            const cChiller = isChillerSlot(c.slotId);
             return (
               <button
                 key={c.id}
@@ -110,13 +114,18 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                      c.bedId ? 'bg-[#34346A] text-white' : 'bg-[#D7D5FF] text-[#17172B]'
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      !c.slotId
+                        ? 'bg-[#D7D5FF] text-[#17172B]'
+                        : cChiller
+                          ? 'bg-cyan-700 text-white'
+                          : 'bg-[#34346A] text-white'
                     }`}
                   >
-                    {c.bedId ? `Bed ${String(c.bedId).padStart(2, '0')}` : 'Sudah Pulang'}
+                    {cChiller && <Snowflake className="w-3 h-3" />}
+                    {formatSlotLabel(c.slotId)}
                   </span>
-                  <div className="flex items-center gap-1.5 text-[11px]">
+                  <div className="flex items-center gap-1 text-[11px]">
                     <span
                       className={`px-2 py-0.5 rounded-full font-semibold ${
                         c.dokter.disetujui
@@ -145,9 +154,8 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
         </div>
       </div>
 
-      {/* Right Panels: Dokter + Admin + Print Buttons */}
       <div className="lg:col-span-8 space-y-5">
-        {/* Panel 1: Dokter (DPJP / Forensik) — Surat Keterangan Kematian */}
+        {/* Panel Dokter */}
         <div className="rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
           <div className="px-5 py-4 border-b border-[#D7D5FF] bg-[#FAF9FF] flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -173,12 +181,14 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
 
           <div className="p-5 space-y-3 text-xs">
             <label className="block space-y-1">
-              <span className="font-semibold text-[#34346A]">Dokter Penanggung Jawab (DPJP / Forensik)</span>
+              <span className="font-semibold text-[#34346A]">
+                Dokter Penanggung Jawab (DPJP / Forensik)
+              </span>
               <input
                 disabled={!canEditDoctor}
                 value={namaDokter}
                 onChange={(e) => setNamaDokter(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF] focus:outline-none focus:border-[#34346A]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF]"
               />
             </label>
             <label className="block space-y-1">
@@ -189,7 +199,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 value={penyebab}
                 onChange={(e) => setPenyebab(e.target.value)}
                 placeholder="Tuliskan penyebab kematian secara jelas..."
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF] focus:outline-none focus:border-[#34346A]"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF]"
               />
             </label>
             <label className="block space-y-1">
@@ -202,7 +212,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 value={visum}
                 onChange={(e) => setVisum(e.target.value)}
                 placeholder="Keterangan kematian wajar / hasil pemeriksaan luar / visum..."
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF] focus:outline-none focus:border-[#34346A]"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF]"
               />
             </label>
 
@@ -225,12 +235,9 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   </button>
                 </div>
               ) : (
-                <button
-                  onClick={() => setRole('dokter')}
-                  className="text-xs font-semibold text-[#6565A8] hover:text-[#34346A] underline cursor-pointer"
-                >
-                  Pindah ke Role Dokter untuk mengedit / menyetujui
-                </button>
+                <span className="text-xs text-[#6565A8]">
+                  * Hanya dapat diedit oleh akun <strong>Dokter (DPJP / Forensik)</strong>.
+                </span>
               )}
 
               <button
@@ -244,23 +251,22 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
           </div>
         </div>
 
-        {/* Panel 2: Admin Kamar Jenazah — Verifikasi Keluarga, Ambulans & Surat Jalan */}
+        {/* Panel Admin */}
         <div className="rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
           <div className="px-5 py-4 border-b border-[#D7D5FF] bg-[#FAF9FF] flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-[#17172B] flex items-center gap-2">
                 <UserCheck className="w-4 h-4 text-[#6565A8]" />
-                Panel Admin — Verifikasi Keluarga, Ambulans & Surat Jalan
+                Panel Admin — Verifikasi Keluarga, Ambulans &amp; Surat Jalan
               </h3>
               <p className="text-xs text-[#6565A8]">
-                Verifikasi KTP/KK keluarga pengambil & atur jadwal ambulans ({selected.admin.nomorSuratJalan})
+                Verifikasi KTP/KK keluarga pengambil &amp; atur jadwal ambulans (
+                {selected.admin.nomorSuratJalan})
               </p>
             </div>
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                paid
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-amber-100 text-amber-800'
+                paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
               }`}
             >
               {paid ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
@@ -276,7 +282,6 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   disabled={!canEditAdmin}
                   value={namaKel}
                   onChange={(e) => setNamaKel(e.target.value)}
-                  placeholder="Nama sesuai KTP"
                   className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF]"
                 />
               </label>
@@ -286,7 +291,6 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   disabled={!canEditAdmin}
                   value={hubKel}
                   onChange={(e) => setHubKel(e.target.value)}
-                  placeholder="Contoh: Anak Kandung / Istri / Suami"
                   className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF]"
                 />
               </label>
@@ -296,7 +300,6 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   disabled={!canEditAdmin}
                   value={ktpKel}
                   onChange={(e) => setKtpKel(e.target.value)}
-                  placeholder="16 digit NIK keluarga"
                   className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF]"
                 />
               </label>
@@ -306,20 +309,18 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   disabled={!canEditAdmin}
                   value={hpKel}
                   onChange={(e) => setHpKel(e.target.value)}
-                  placeholder="08xx-xxxx-xxxx"
                   className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF]"
                 />
               </label>
               <label className="space-y-1">
                 <span className="font-semibold text-[#34346A] flex items-center gap-1">
                   <Truck className="w-3.5 h-3.5 text-[#6565A8]" />
-                  Jadwal & Unit Ambulans
+                  Jadwal &amp; Unit Ambulans
                 </span>
                 <input
                   disabled={!canEditAdmin}
                   value={ambulans}
                   onChange={(e) => setAmbulans(e.target.value)}
-                  placeholder="Mis. Hari ini, 14:00 WIB — Unit Ambulans 01"
                   className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF]"
                 />
               </label>
@@ -329,7 +330,6 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   disabled={!canEditAdmin}
                   value={tujuan}
                   onChange={(e) => setTujuan(e.target.value)}
-                  placeholder="Alamat tujuan pengantaran"
                   className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] disabled:bg-[#FAF9FF]"
                 />
               </label>
@@ -348,25 +348,17 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 className="w-4 h-4 accent-[#34346A]"
               />
               <span className="font-semibold text-[#17172B]">
-                KTP & Kartu Keluarga (KK) asli pihak keluarga telah diperiksa dan diverifikasi
+                KTP &amp; Kartu Keluarga (KK) asli pihak keluarga telah diperiksa dan diverifikasi
               </span>
             </label>
 
-            {/* Kasir Lock Notice if not paid */}
             {!paid && (
-              <div className="rounded-xl bg-amber-50 border border-amber-300 p-3 flex flex-wrap items-center justify-between gap-2 text-amber-900">
-                <span className="flex items-center gap-2 font-medium">
-                  <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-                  <strong>Surat Jalan Jenazah terkunci:</strong> menunggu Kasir menekan tombol
-                  "Validasi Lunas / Jaminan".
+              <div className="rounded-xl bg-amber-50 border border-amber-300 p-3 flex items-center gap-2 text-amber-900">
+                <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>
+                  <strong>Surat Jalan Jenazah terkunci:</strong> menunggu akun{' '}
+                  <strong>Kasir (Billing)</strong> menekan tombol &quot;Validasi Lunas / Jaminan&quot;.
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setRole('kasir')}
-                  className="px-3 py-1 rounded-full bg-[#34346A] text-white font-semibold hover:bg-[#6565A8] cursor-pointer"
-                >
-                  Ke Role Kasir
-                </button>
               </div>
             )}
 
@@ -380,13 +372,10 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   Simpan Verifikasi Admin
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setRole('admin')}
-                  className="text-xs font-semibold text-[#6565A8] hover:text-[#34346A] underline cursor-pointer"
-                >
-                  Pindah ke Role Admin untuk mengubah verifikasi keluarga
-                </button>
+                <span className="text-xs text-[#6565A8]">
+                  * Verifikasi KTP/KK &amp; jadwal ambulans dikelola oleh{' '}
+                  <strong>Admin Kamar Jenazah</strong>.
+                </span>
               )}
 
               <button

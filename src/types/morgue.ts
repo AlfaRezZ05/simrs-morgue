@@ -7,11 +7,14 @@ export type RoleId =
   | 'kasir';
 
 export type NavTab =
+  | 'dashboard'
   | 'peta'
   | 'penerimaan'
   | 'pemulasaraan'
   | 'dokumen'
   | 'laporan';
+
+export type StorageKind = 'bed' | 'chiller';
 
 export interface RoleDefinition {
   id: RoleId;
@@ -20,7 +23,17 @@ export interface RoleDefinition {
   title: string;
   description: string;
   defaultTab: NavTab;
+  allowedTabs: NavTab[];
   accentNote: string;
+}
+
+export interface AuthUser {
+  username: string;
+  role: RoleId;
+  displayName: string;
+  nip: string;
+  unit: string;
+  loginAt: string;
 }
 
 export type OriginUnit = 'IGD' | 'ICU' | 'Rawat Inap' | 'Kiriman Luar RS';
@@ -79,9 +92,15 @@ export interface HandoverInfo {
   catatanSerahTerima?: string;
 }
 
+/**
+ * Storage slot IDs:
+ * - Bed 01..10: 'B01' .. 'B10'
+ * - Chiller 01..04: 'CH01' .. 'CH04'
+ */
 export interface CorpseRecord {
   id: string;
-  bedId: number | null; // 1..10 when inside mortuary, null once discharged
+  slotId: string | null; // e.g., 'B01'..'B10' or 'CH01'..'CH04', null when discharged
+  storageKind: StorageKind;
   status: 'di_kamar' | 'siap_pulang' | 'sudah_pulang';
   nama: string;
   noRm: string;
@@ -120,7 +139,7 @@ export interface TransferOrder {
   pengirimPerawat: string;
   waktuOrder: string;
   status: 'menunggu_jemput' | 'diterima_di_bed';
-  assignedBedId?: number;
+  assignedSlotId?: string;
 }
 
 export interface ActivityLog {

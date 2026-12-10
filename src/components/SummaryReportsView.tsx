@@ -8,33 +8,36 @@ import {
   LogOut,
   Printer,
   RotateCcw,
+  Snowflake,
 } from 'lucide-react';
 import { useMorgue } from '../context/MorgueContext';
 import {
   TOTAL_BEDS,
+  TOTAL_CHILLERS,
   calculateTotalCost,
   formatRupiah,
+  formatSlotLabel,
   getPaymentStatusLabel,
+  isChillerSlot,
   isPaymentValidated,
 } from '../data/seedData';
 import { CorpseRecord, OriginUnit, PrintDocType } from '../types/morgue';
 
 interface SummaryReportsViewProps {
-  onSelectBed: (bedId: number) => void;
+  onSelectSlot: (slotId: string) => void;
   onOpenPrint: (corpse: CorpseRecord, docType: PrintDocType) => void;
 }
 
 export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
-  onSelectBed,
+  onSelectSlot,
   onOpenPrint,
 }) => {
-  const { corpses, logs, emptyBedIds, resetDemoData } = useMorgue();
+  const { corpses, logs, emptyBedSlots, emptyChillerSlots, resetDemoData } = useMorgue();
 
   const totalMasukHariIni = corpses.length;
   const totalKeluarHariIni = corpses.filter((c) => c.status === 'sudah_pulang').length;
-  const masihDiKamar = corpses.filter((c) => c.status !== 'sudah_pulang').length;
-  const sisaBed = emptyBedIds.length;
-  const occupancyPct = Math.round((masihDiKamar / TOTAL_BEDS) * 100);
+  const sisaBed = emptyBedSlots.length;
+  const sisaChiller = emptyChillerSlots.length;
 
   const originCounts: Record<OriginUnit, number> = {
     IGD: 0,
@@ -47,13 +50,12 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
   });
 
   const totalTagihanHariIni = corpses.reduce(
-    (sum, c) => sum + calculateTotalCost(c.tindakan),
+    (sum, c) => sum + calculateTotalCost(c.tindakan, c.storageKind),
     0
   );
 
   return (
     <div className="space-y-5">
-      {/* Top Daily Summary KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-white border border-[#A5A5DF]/70 p-4 shadow-xs">
           <div className="flex items-center justify-between">
@@ -74,20 +76,23 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
             </div>
           </div>
           <p className="text-2xl font-bold text-[#17172B] mt-2">{totalKeluarHariIni}</p>
-          <p className="text-[11px] text-emerald-700 mt-0.5">Selesai & diserahkan ke keluarga</p>
+          <p className="text-[11px] text-emerald-700 mt-0.5">Selesai &amp; diserahkan ke keluarga</p>
         </div>
 
         <div className="rounded-2xl bg-white border border-[#A5A5DF]/70 p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#6565A8]">Sisa Bed Tersedia</span>
+            <span className="text-xs font-medium text-[#6565A8]">Sisa Bed &amp; Chiller</span>
             <div className="w-9 h-9 rounded-xl bg-[#F5F2FF] border border-[#D7D5FF] text-[#6565A8] flex items-center justify-center">
               <BedDouble className="w-4 h-4" />
             </div>
           </div>
           <p className="text-2xl font-bold text-[#17172B] mt-2">
-            {sisaBed} <span className="text-sm font-medium text-[#6565A8]">/ {TOTAL_BEDS}</span>
+            {sisaBed}/{TOTAL_BEDS}{' '}
+            <span className="text-sm font-semibold text-cyan-700">
+              · {sisaChiller}/{TOTAL_CHILLERS} Chiller
+            </span>
           </p>
-          <p className="text-[11px] text-[#6565A8] mt-0.5">Okupansi saat ini {occupancyPct}%</p>
+          <p className="text-[11px] text-[#6565A8] mt-0.5">Unit kosong siap digunakan</p>
         </div>
 
         <div className="rounded-2xl bg-white border border-[#A5A5DF]/70 p-4 shadow-xs">
@@ -98,19 +103,18 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
             </div>
           </div>
           <p className="text-xl font-bold text-[#17172B] mt-2">{formatRupiah(totalTagihanHariIni)}</p>
-          <p className="text-[11px] text-[#6565A8] mt-0.5">Termasuk lunas & jaminan BPJS</p>
+          <p className="text-[11px] text-[#6565A8] mt-0.5">Termasuk pemulasaraan &amp; chiller</p>
         </div>
       </div>
 
-      {/* Main Rekap Table */}
       <div className="rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-[#D7D5FF] flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-[#17172B]">
-              Rekap Harian Jenazah Masuk & Keluar
+              Rekap Harian Jenazah Masuk &amp; Keluar
             </h2>
             <p className="text-xs text-[#6565A8]">
-              Daftar seluruh catatan jenazah hari ini beserta status bed, pembayaran, dan dokumen
+              Daftar seluruh jenazah di Bed, Chiller Pendingin, maupun yang telah serah terima pulang
             </p>
           </div>
           <button
@@ -126,27 +130,33 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-[#34346A] text-white">
-                <th className="py-3 px-4 font-semibold">Bed / Status</th>
-                <th className="py-3 px-4 font-semibold">Nama & No. RM</th>
+                <th className="py-3 px-4 font-semibold">Lokasi / Status</th>
+                <th className="py-3 px-4 font-semibold">Nama &amp; No. RM</th>
                 <th className="py-3 px-4 font-semibold">Asal Ruangan</th>
                 <th className="py-3 px-4 font-semibold">Jam Masuk</th>
                 <th className="py-3 px-4 font-semibold">Biaya</th>
                 <th className="py-3 px-4 font-semibold">Validasi Kasir</th>
-                <th className="py-3 px-4 font-semibold text-right">Aksi</th>
+                <th className="py-3 px-4 font-semibold text-right">Cetak</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D7D5FF]">
               {corpses.map((c) => {
                 const paid = isPaymentValidated(c.kasir.statusPembayaran);
+                const chiller = isChillerSlot(c.slotId);
                 return (
                   <tr key={c.id} className="hover:bg-[#FAF9FF] transition">
                     <td className="py-3 px-4 whitespace-nowrap">
-                      {c.bedId ? (
+                      {c.slotId ? (
                         <button
-                          onClick={() => onSelectBed(c.bedId!)}
-                          className="px-2.5 py-1 rounded-full bg-[#D7D5FF] text-[#17172B] font-bold hover:bg-[#A5A5DF] cursor-pointer"
+                          onClick={() => onSelectSlot(c.slotId!)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold cursor-pointer ${
+                            chiller
+                              ? 'bg-cyan-100 text-cyan-900 hover:bg-cyan-200'
+                              : 'bg-[#D7D5FF] text-[#17172B] hover:bg-[#A5A5DF]'
+                          }`}
                         >
-                          Bed {String(c.bedId).padStart(2, '0')}
+                          {chiller && <Snowflake className="w-3 h-3" />}
+                          {formatSlotLabel(c.slotId)}
                         </button>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
@@ -170,7 +180,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap font-medium">{c.jamMasuk} WIB</td>
                     <td className="py-3 px-4 whitespace-nowrap font-bold text-[#34346A]">
-                      {formatRupiah(calculateTotalCost(c.tindakan))}
+                      {formatRupiah(calculateTotalCost(c.tindakan, c.storageKind))}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span
@@ -188,7 +198,6 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                         <button
                           onClick={() => onOpenPrint(c, 'surat_kematian')}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#A5A5DF] bg-white text-[#34346A] font-semibold hover:bg-[#D7D5FF]/60 cursor-pointer"
-                          title="Cetak Surat Kematian"
                         >
                           <Printer className="w-3 h-3" />
                           SKK
@@ -197,7 +206,6 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                           <button
                             onClick={() => onOpenPrint(c, 'surat_jalan')}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#34346A] text-white font-semibold hover:bg-[#6565A8] cursor-pointer"
-                            title="Cetak Surat Jalan"
                           >
                             <Printer className="w-3 h-3" />
                             SJ
@@ -213,7 +221,6 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
         </div>
       </div>
 
-      {/* Bottom Grid: Origin Breakdown + Activity Log */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-5 rounded-2xl bg-white border border-[#A5A5DF]/70 p-5 shadow-xs space-y-3.5">
           <h3 className="text-sm font-bold text-[#17172B]">Distribusi Asal Jenazah Hari Ini</h3>
@@ -243,7 +250,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
         <div className="lg:col-span-7 rounded-2xl bg-white border border-[#A5A5DF]/70 p-5 shadow-xs space-y-3">
           <h3 className="text-sm font-bold text-[#17172B] flex items-center gap-2">
             <Activity className="w-4 h-4 text-[#6565A8]" />
-            Log Aktivitas Operasional Terbaru
+            Log Aktivitas Operasional &amp; Keamanan Terbaru
           </h3>
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
             {logs.map((log) => (

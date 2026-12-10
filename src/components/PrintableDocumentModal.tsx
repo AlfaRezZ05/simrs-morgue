@@ -4,9 +4,12 @@ import { CorpseRecord, PrintDocType } from '../types/morgue';
 import {
   calculateTotalCost,
   formatRupiah,
+  formatSlotLabel,
   getActiveProceduresList,
   getPaymentStatusLabel,
+  getSlotTemperature,
 } from '../data/seedData';
+import { HOSPITAL_INFO } from '../data/authAccounts';
 
 interface PrintableDocumentModalProps {
   corpse: CorpseRecord;
@@ -20,7 +23,7 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
   onClose,
 }) => {
   const isDeathCert = docType === 'surat_kematian';
-  const totalCost = calculateTotalCost(corpse.tindakan);
+  const totalCost = calculateTotalCost(corpse.tindakan, corpse.storageKind);
   const activeProcs = getActiveProceduresList(corpse.tindakan);
 
   return (
@@ -29,10 +32,9 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl border border-[#A5A5DF] overflow-hidden print-only-sheet"
+        className="animate-modal-pop w-full max-w-3xl rounded-2xl bg-white shadow-2xl border border-[#A5A5DF] overflow-hidden print-only-sheet"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Screen-only Action Toolbar */}
         <div className="no-print px-5 py-3.5 bg-[#17172B] text-white flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-sm font-bold">
@@ -41,7 +43,7 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                 : 'Pratinjau Cetak — Berita Acara Serah Terima & Surat Jalan Jenazah'}
             </p>
             <p className="text-[11px] text-[#D7D5FF]">
-              Format A4 siap cetak atau simpan PDF melalui dialog print browser
+              Format A4 siap cetak atau simpan PDF ({HOSPITAL_INFO.shortName})
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -62,29 +64,26 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
           </div>
         </div>
 
-        {/* Printable Hospital Document Sheet */}
         <div className="p-7 sm:p-10 text-[#17172B] space-y-6 text-xs sm:text-[13px] leading-relaxed">
-          {/* Kop Surat Rumah Sakit */}
+          {/* Kop Surat RSU Famindrea Medika */}
           <div className="border-b-2 border-[#17172B] pb-4 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-[#34346A]">
-                Pemerintah Provinsi · Sistem Informasi Manajemen Rumah Sakit (SIMRS)
+                Sistem Informasi Manajemen Rumah Sakit (SIMRS)
               </p>
               <h1 className="text-lg sm:text-xl font-bold text-[#17172B]">
-                RUMAH SAKIT UMUM HARAPAN MEDIKA
+                {HOSPITAL_INFO.fullName}
               </h1>
               <p className="text-[11px] text-[#6565A8]">
-                Instalasi Pemulasaraan Jenazah & Kedokteran Forensik · Jl. Kesehatan Raya No. 88 ·
-                Telp. (022) 420-8899
+                {HOSPITAL_INFO.tagline} · {HOSPITAL_INFO.address}
               </p>
             </div>
             <div className="w-14 h-14 rounded-2xl bg-[#F5F2FF] border-2 border-[#34346A] flex flex-col items-center justify-center shrink-0">
-              <span className="text-xs font-bold text-[#34346A]">SIMRS</span>
-              <span className="text-[10px] font-semibold text-[#6565A8]">KMJ</span>
+              <span className="text-xs font-bold text-[#34346A]">RSU</span>
+              <span className="text-[10px] font-semibold text-[#6565A8]">FM</span>
             </div>
           </div>
 
-          {/* Document Title */}
           <div className="text-center space-y-1">
             <h2 className="text-base sm:text-lg font-bold uppercase tracking-wide underline underline-offset-4">
               {isDeathCert
@@ -93,17 +92,16 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
             </h2>
             <p className="text-xs text-[#34346A] font-medium">
               Nomor:{' '}
-              {isDeathCert
-                ? corpse.dokter.nomorSuratKematian
-                : corpse.admin.nomorSuratJalan}
+              {isDeathCert ? corpse.dokter.nomorSuratKematian : corpse.admin.nomorSuratJalan}
             </p>
           </div>
 
           {isDeathCert ? (
             <>
               <p>
-                Yang bertanda tangan di bawah ini, Dokter pada Rumah Sakit Umum Harapan Medika,
-                menerangkan dengan sesungguhnya bahwa pasien dengan identitas sebagai berikut:
+                Yang bertanda tangan di bawah ini, Dokter pada{' '}
+                <strong>{HOSPITAL_INFO.shortName}</strong>, menerangkan dengan sesungguhnya bahwa
+                pasien dengan identitas sebagai berikut:
               </p>
 
               <table className="w-full border-collapse">
@@ -116,6 +114,10 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                     ['Agama', corpse.agama],
                     ['Alamat', corpse.alamat],
                     ['Asal Ruangan Perawatan', `${corpse.asalRuangan} (${corpse.detailRuangan})`],
+                    [
+                      'Lokasi Penyimpanan KMJ',
+                      `${formatSlotLabel(corpse.slotId)} (${getSlotTemperature(corpse.slotId)})`,
+                    ],
                     [
                       'Tanggal & Jam Meninggal',
                       `${corpse.tanggalMeninggal}, Pukul ${corpse.jamMeninggal} WIB`,
@@ -158,7 +160,6 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                 dipergunakan sebagaimana mestinya oleh pihak keluarga dan instansi terkait.
               </p>
 
-              {/* Signature Block */}
               <div className="pt-6 flex justify-end">
                 <div className="w-64 text-center space-y-2">
                   <p>Bandung, {corpse.tanggalMeninggal}</p>
@@ -167,7 +168,7 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                     {corpse.dokter.disetujui ? (
                       <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-emerald-500 text-emerald-700 text-[11px] font-bold">
                         <BadgeCheck className="w-3.5 h-3.5" />
-                        DISETUJUI SECARA DIGITAL ({corpse.dokter.waktuPersetujuan})
+                        DISETUJUI DIGITAL ({corpse.dokter.waktuPersetujuan})
                       </span>
                     ) : (
                       <span className="text-[11px] italic text-amber-700">
@@ -183,24 +184,24 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
             </>
           ) : (
             <>
-              {/* Payment Validation Official Stamp */}
               <div className="rounded-xl border-2 border-emerald-600 bg-emerald-50/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-emerald-900 font-bold">
                   <BadgeCheck className="w-5 h-5 text-emerald-600" />
                   <span>
-                    VALIDASI KASIR: {getPaymentStatusLabel(corpse.kasir.statusPembayaran).toUpperCase()}
+                    VALIDASI KASIR:{' '}
+                    {getPaymentStatusLabel(corpse.kasir.statusPembayaran).toUpperCase()}
                   </span>
                 </div>
                 <span className="text-[11px] text-emerald-800 font-semibold">
-                  Waktu Validasi: {corpse.kasir.waktuValidasi || '-'} · Total Biaya:{' '}
+                  Waktu Validasi: {corpse.kasir.waktuValidasi || '-'} · Total:{' '}
                   {formatRupiah(totalCost)}
                 </span>
               </div>
 
               <p>
-                Pada hari ini, <strong>{corpse.tanggalMeninggal}</strong>, Instalasi Kamar Jenazah
-                RSU Harapan Medika telah melaksanakan pemulasaraan dan menyerahkan jenazah beserta
-                barang bawaannya untuk dibawa pulang dengan rincian sebagai berikut:
+                Pada hari ini, <strong>{corpse.tanggalMeninggal}</strong>, Instalasi Kamar Jenazah{' '}
+                <strong>{HOSPITAL_INFO.shortName}</strong> telah melaksanakan pemulasaraan dan
+                menyerahkan jenazah beserta barang bawaannya untuk dibawa pulang dengan rincian:
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -219,8 +220,10 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                     {corpse.jenisKelamin}
                   </p>
                   <p>
-                    <span className="text-[#6565A8]">Asal Ruangan:</span> {corpse.asalRuangan} (
-                    {corpse.detailRuangan})
+                    <span className="text-[#6565A8]">Unit Penyimpanan:</span>{' '}
+                    {corpse.storageKind === 'chiller'
+                      ? 'Unit Chiller Pendingin (2°C)'
+                      : 'Bed Kamar Jenazah'}
                   </p>
                   <p>
                     <span className="text-[#6565A8]">Status Medis:</span>{' '}
@@ -260,6 +263,7 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                 <p>
                   <strong className="text-[#34346A]">Tindakan Pemulasaraan Selesai:</strong>{' '}
                   {activeProcs.length > 0 ? activeProcs.join(', ') : 'Tidak ada tindakan tambahan'}
+                  {corpse.storageKind === 'chiller' ? ', Penyimpanan Chiller Pendingin (2°C)' : ''}
                 </p>
                 <p>
                   <strong className="text-[#34346A]">Jadwal / Unit Ambulans:</strong>{' '}
@@ -271,7 +275,6 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                 </p>
               </div>
 
-              {/* 3-Column Signatures */}
               <div className="pt-6 grid grid-cols-3 gap-4 text-center">
                 <div className="space-y-14">
                   <p className="font-semibold">Keluarga Penerima,</p>
@@ -282,14 +285,12 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                 <div className="space-y-14">
                   <p className="font-semibold">Petugas Kamar Jenazah,</p>
                   <p className="font-bold underline underline-offset-4">
-                    {corpse.serahTerima.petugasPenyerah || 'Petugas Shift Aktif'}
+                    {corpse.serahTerima.petugasPenyerah || 'Andrea Saputra'}
                   </p>
                 </div>
                 <div className="space-y-14">
                   <p className="font-semibold">Admin Kamar Jenazah,</p>
-                  <p className="font-bold underline underline-offset-4">
-                    Admin Instalasi KMJ
-                  </p>
+                  <p className="font-bold underline underline-offset-4">Mirna Safitri, A.Md.RMIK</p>
                 </div>
               </div>
             </>

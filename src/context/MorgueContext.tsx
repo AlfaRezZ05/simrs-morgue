@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import {
   ActivityLog,
   AdminVerification,
+  AuthUser,
   CorpseRecord,
   DoctorAssessment,
   NavTab,
@@ -12,16 +13,21 @@ import {
   TransferOrder,
 } from '../types/morgue';
 import {
+  BED_SLOTS,
+  CHILLER_SLOTS,
   INITIAL_CORPSES,
   INITIAL_LOGS,
   INITIAL_ORDERS,
   ROLES,
-  TOTAL_BEDS,
+  formatSlotLabel,
   getPaymentStatusLabel,
+  getSlotKind,
   isPaymentValidated,
 } from '../data/seedData';
+import { verifyRoleCredentials } from '../data/authAccounts';
 
-const STORAGE_KEY = 'simrs_kamar_jenazah_state_v1';
+const STORAGE_KEY = 'simrs_famindrea_kmj_state_v2';
+const AUTH_SESSION_KEY = 'simrs_famindrea_kmj_session_v2';
 
 interface StoredState {
   corpses: CorpseRecord[];
@@ -30,7 +36,7 @@ interface StoredState {
 }
 
 export interface AdmitCorpsePayload {
-  bedId: number;
+  slotId: string;
   nama: string;
   noRm: string;
   nik: string;
@@ -68,19 +74,27 @@ interface ToastMessage {
 }
 
 interface MorgueContextValue {
+  currentUser: AuthUser | null;
   role: RoleId;
-  setRole: (role: RoleId) => void;
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
+  login: (
+    selectedRole: RoleId,
+    username: string,
+    password: string
+  ) => Promise<{ ok: true } | { ok: false; error: string }>;
+  logout: () => void;
   corpses: CorpseRecord[];
   orders: TransferOrder[];
   logs: ActivityLog[];
   toast: ToastMessage | null;
   notify: (text: string, tone?: ToastMessage['tone']) => void;
-  getBedOccupant: (bedId: number) => CorpseRecord | undefined;
-  emptyBedIds: number[];
+  getSlotOccupant: (slotId: string) => CorpseRecord | undefined;
+  emptyBedSlots: string[];
+  emptyChillerSlots: string[];
+  allEmptySlots: string[];
   admitCorpse: (payload: AdmitCorpsePayload) => CorpseRecord | null;
-  moveBed: (corpseId: string, targetBedId: number) => boolean;
+  moveSlot: (corpseId: string, targetSlotId: string) => boolean;
   toggleProcedure: (corpseId: string, procId: ProcedureId) => void;
   updateDoctorAssessment: (corpseId: string, patch: Partial<DoctorAssessment>) => void;
   updateAdminVerification: (corpseId: string, patch: Partial<AdminVerification>) => void;
@@ -147,10 +161,24 @@ function loadInitialState(): StoredState {
   };
 }
 
+function loadSessionUser(): AuthUser | null {
+  try {
+    const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as AuthUser;
+      if (parsed?.username && parsed?.role) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const initial = useMemo(() => loadInitialState(), []);
-  const [role, setRoleState] = useState<RoleId>('petugas');
-  const [activeTab, setActiveTab] = useState<NavTab>('peta');
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => loadSessionUser());
+  const role: RoleId = currentUser?.role ?? 'petugas';
+  const [activeTab, setActiveTabState] = useState<NavTab>('dashboard');
   const [corpses, setCorpses] = useState<CorpseRecord[]>(initial.corpses);
   const [orders, setOrders] = useState<TransferOrder[]>(initial.orders);
   const [logs, setLogs] = useState<ActivityLog[]>(initial.logs);
@@ -160,7 +188,7 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ corpses, orders, logs }));
     } catch {
-      // ignore storage quota errors
+      // ignore
     }
   }, [corpses, orders, logs]);
 
@@ -174,48 +202,97 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const pushLog = (pesan: string, actorOverride?: string, roleOverride?: RoleId) => {
     const currentRole = roleOverride ?? role;
-    const roleMeta = ROLES.find((r) => r.id === currentRole);
     const entry: ActivityLog = {
       id: `LOG-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       waktu: `${nowTimeWib()} WIB`,
       role: currentRole,
-      actor: actorOverride ?? roleMeta?.label ?? 'Petugas',
+      actor: actorOverride ?? currentUser?.displayName ?? 'Petugas',
       pesan,
     };
-    setLogs((prev) => [entry, ...prev].slice(0, 40));
+    setLogs((prev) => [entry, ...prev].slice(0, 50));
   };
 
-  const setRole = (nextRole: RoleId) => {
-    setRoleState(nextRole);
-    const meta = ROLES.find((r) => r.id === nextRole);
-    if (meta) {
-      notify(`Beralih ke tampilan ${meta.label}`, 'info');
+  const setActiveTab = (tab: NavTab) => {
+    const roleMeta = ROLES.find((r) => r.id === role);
+    if (roleMeta && !roleMeta.allowedTabs.includes(tab)) {
+      notify(`Menu ini tidak tersedia untuk role ${roleMeta.label}.`, 'warning');
+      return;
     }
+    setActiveTabState(tab);
   };
 
-  const getBedOccupant = (bedId: number) =>
-    corpses.find((c) => c.bedId === bedId && c.status !== 'sudah_pulang');
+  const login: MorgueContextValue['login'] = async (selectedRole, username, password) => {
+    const res = await verifyRoleCredentials(selectedRole, username, password);
+    if (!res.ok) return res;
 
-  const emptyBedIds = useMemo(() => {
-    const occupied = new Set(
-      corpses.filter((c) => c.bedId !== null && c.status !== 'sudah_pulang').map((c) => c.bedId as number)
+    setCurrentUser(res.user);
+    setActiveTabState('dashboard');
+    try {
+      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(res.user));
+    } catch {
+      // ignore
+    }
+    pushLog(
+      `Login ke sistem SIMRS Kamar Jenazah sebagai ${ROLES.find((r) => r.id === res.user.role)?.label}.`,
+      res.user.displayName,
+      res.user.role
     );
-    const result: number[] = [];
-    for (let i = 1; i <= TOTAL_BEDS; i++) {
-      if (!occupied.has(i)) result.push(i);
+    notify(`Selamat datang, ${res.user.displayName}`, 'success');
+    return { ok: true };
+  };
+
+  const logout = () => {
+    if (currentUser) {
+      pushLog(`Keluar dari sesi (${currentUser.username}).`, currentUser.displayName, currentUser.role);
     }
-    return result;
-  }, [corpses]);
+    setCurrentUser(null);
+    setActiveTabState('dashboard');
+    try {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  };
+
+  const getSlotOccupant = (slotId: string) =>
+    corpses.find((c) => c.slotId === slotId && c.status !== 'sudah_pulang');
+
+  const occupiedSlotsSet = useMemo(
+    () =>
+      new Set(
+        corpses
+          .filter((c) => c.slotId !== null && c.status !== 'sudah_pulang')
+          .map((c) => c.slotId as string)
+      ),
+    [corpses]
+  );
+
+  const emptyBedSlots = useMemo(
+    () => BED_SLOTS.filter((id) => !occupiedSlotsSet.has(id)),
+    [occupiedSlotsSet]
+  );
+
+  const emptyChillerSlots = useMemo(
+    () => CHILLER_SLOTS.map((c) => c.id).filter((id) => !occupiedSlotsSet.has(id)),
+    [occupiedSlotsSet]
+  );
+
+  const allEmptySlots = useMemo(
+    () => [...emptyBedSlots, ...emptyChillerSlots],
+    [emptyBedSlots, emptyChillerSlots]
+  );
 
   const admitCorpse = (payload: AdmitCorpsePayload): CorpseRecord | null => {
-    if (getBedOccupant(payload.bedId)) {
-      notify(`Bed ${String(payload.bedId).padStart(2, '0')} sudah terisi. Pilih bed lain.`, 'warning');
+    if (getSlotOccupant(payload.slotId)) {
+      notify(`${formatSlotLabel(payload.slotId)} sudah terisi. Pilih lokasi lain.`, 'warning');
       return null;
     }
     const seq = String(Math.floor(210 + Math.random() * 780));
+    const kind = getSlotKind(payload.slotId);
     const record: CorpseRecord = {
       id: `JNZ-${Date.now().toString().slice(-4)}`,
-      bedId: payload.bedId,
+      slotId: payload.slotId,
+      storageKind: kind,
       status: 'di_kamar',
       nama: payload.nama.trim(),
       noRm: payload.noRm.trim() || `RM-2026-04${seq}`,
@@ -231,7 +308,8 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       jamMasuk: nowTimeWib(),
       infeksius: payload.infeksius,
       catatanInfeksius: payload.infeksius
-        ? payload.catatanInfeksius?.trim() || 'Wajib protokol APD lengkap & pengemasan khusus penyakit menular.'
+        ? payload.catatanInfeksius?.trim() ||
+          'Wajib protokol APD lengkap & pengemasan khusus penyakit menular.'
         : undefined,
       barangBawaan: payload.barangBawaan.trim() || 'Tidak ada barang bawaan berharga',
       tindakan: {
@@ -246,7 +324,7 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         penyebabKematian: '',
         catatanVisum: '',
         disetujui: false,
-        nomorSuratKematian: `SKK/2026/XII/0${seq}`,
+        nomorSuratKematian: `SKK/FM/2026/XII/0${seq}`,
       },
       admin: {
         namaKeluarga: '',
@@ -256,7 +334,7 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ktpKkTerverifikasi: false,
         jadwalAmbulans: 'Belum dijadwalkan',
         tujuanPemakaman: '',
-        nomorSuratJalan: `SJ/KMJ/2026/XII/0${seq}`,
+        nomorSuratJalan: `SJ/FM-KMJ/2026/XII/0${seq}`,
       },
       kasir: {
         statusPembayaran: 'belum_bayar',
@@ -272,31 +350,36 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setOrders((prev) =>
         prev.map((ord) =>
           ord.id === payload.fromOrderId
-            ? { ...ord, status: 'diterima_di_bed', assignedBedId: payload.bedId }
+            ? { ...ord, status: 'diterima_di_bed', assignedSlotId: payload.slotId }
             : ord
         )
       );
     }
 
-    const bedLabel = `Bed ${String(payload.bedId).padStart(2, '0')}`;
-    pushLog(`Menerima jenazah ${record.nama} (${record.asalRuangan}) dan ditempatkan di ${bedLabel}.`);
-    notify(`${record.nama} berhasil ditempatkan di ${bedLabel}.`, 'success');
+    const label = formatSlotLabel(payload.slotId);
+    pushLog(`Menerima jenazah ${record.nama} (${record.asalRuangan}) dan ditempatkan di ${label}.`);
+    notify(`${record.nama} berhasil ditempatkan di ${label}.`, 'success');
     return record;
   };
 
-  const moveBed = (corpseId: string, targetBedId: number): boolean => {
-    if (getBedOccupant(targetBedId)) {
-      notify(`Bed ${String(targetBedId).padStart(2, '0')} sudah terisi.`, 'warning');
+  const moveSlot = (corpseId: string, targetSlotId: string): boolean => {
+    if (getSlotOccupant(targetSlotId)) {
+      notify(`${formatSlotLabel(targetSlotId)} sudah terisi.`, 'warning');
       return false;
     }
     const target = corpses.find((c) => c.id === corpseId);
     if (!target) return false;
-    const oldBed = target.bedId ? `Bed ${String(target.bedId).padStart(2, '0')}` : '-';
-    const newBed = `Bed ${String(targetBedId).padStart(2, '0')}`;
+    const oldLabel = formatSlotLabel(target.slotId);
+    const newLabel = formatSlotLabel(targetSlotId);
+    const nextKind = getSlotKind(targetSlotId);
 
-    setCorpses((prev) => prev.map((c) => (c.id === corpseId ? { ...c, bedId: targetBedId } : c)));
-    pushLog(`Memindahkan jenazah ${target.nama} dari ${oldBed} ke ${newBed}.`);
-    notify(`${target.nama} dipindahkan ke ${newBed}.`, 'success');
+    setCorpses((prev) =>
+      prev.map((c) =>
+        c.id === corpseId ? { ...c, slotId: targetSlotId, storageKind: nextKind } : c
+      )
+    );
+    pushLog(`Memindahkan jenazah ${target.nama} dari ${oldLabel} ke ${newLabel}.`);
+    notify(`${target.nama} dipindahkan ke ${newLabel}.`, 'success');
     return true;
   };
 
@@ -304,12 +387,11 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setCorpses((prev) =>
       prev.map((c) => {
         if (c.id !== corpseId) return c;
-        const nextVal = !c.tindakan[procId];
         return {
           ...c,
           tindakan: {
             ...c.tindakan,
-            [procId]: nextVal,
+            [procId]: !c.tindakan[procId],
           },
         };
       })
@@ -327,7 +409,9 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           dokter: {
             ...c.dokter,
             ...patch,
-            waktuPersetujuan: approved ? c.dokter.waktuPersetujuan || `${nowTimeWib()} WIB` : undefined,
+            waktuPersetujuan: approved
+              ? c.dokter.waktuPersetujuan || `${nowTimeWib()} WIB`
+              : undefined,
           },
         };
       })
@@ -370,7 +454,7 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           kasir: {
             statusPembayaran: status,
             waktuValidasi: validated ? `${nowTimeWib()} WIB` : undefined,
-            namaKasir: validated ? 'Petugas Kasir Aktif' : undefined,
+            namaKasir: validated ? currentUser?.displayName || 'Kasir Aktif' : undefined,
             catatanBilling: catatan?.trim() || c.kasir.catatanBilling,
           },
         };
@@ -391,29 +475,34 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const target = corpses.find((c) => c.id === corpseId);
     if (!target) return false;
     if (!isPaymentValidated(target.kasir.statusPembayaran)) {
-      notify('Serah terima & Surat Jalan terkunci! Menunggu validasi pembayaran dari Kasir.', 'warning');
+      notify(
+        'Serah terima & Surat Jalan terkunci! Menunggu validasi pembayaran dari Kasir.',
+        'warning'
+      );
       return false;
     }
-    const bedLabel = target.bedId ? `Bed ${String(target.bedId).padStart(2, '0')}` : '-';
+    const slotLabel = formatSlotLabel(target.slotId);
     setCorpses((prev) =>
       prev.map((c) =>
         c.id === corpseId
           ? {
               ...c,
-              bedId: null,
+              slotId: null,
               status: 'sudah_pulang',
               serahTerima: {
                 sudahDiserahkan: true,
                 waktuSerahTerima: `${nowTimeWib()} WIB`,
-                petugasPenyerah: ROLES.find((r) => r.id === role)?.label || 'Petugas Kamar Jenazah',
-                catatanSerahTerima: catatan?.trim() || 'Jenazah dan barang bawaan telah diterima keluarga dengan lengkap.',
+                petugasPenyerah: currentUser?.displayName || 'Petugas Kamar Jenazah',
+                catatanSerahTerima:
+                  catatan?.trim() ||
+                  'Jenazah dan barang bawaan telah diterima keluarga dengan lengkap.',
               },
             }
           : c
       )
     );
-    pushLog(`Serah terima pulang selesai untuk ${target.nama}. ${bedLabel} kini Kosong / Tersedia.`);
-    notify(`Serah terima ${target.nama} selesai. ${bedLabel} kembali kosong.`, 'success');
+    pushLog(`Serah terima pulang selesai untuk ${target.nama}. ${slotLabel} kini Kosong / Tersedia.`);
+    notify(`Serah terima ${target.nama} selesai. ${slotLabel} kembali kosong.`, 'success');
     return true;
   };
 
@@ -436,7 +525,7 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setOrders((prev) => [newOrder, ...prev]);
     pushLog(
       `Order pemindahan jenazah ${payload.namaPasien} dari ${payload.asalRuangan} (${payload.detailRuangan}).`,
-      payload.pengirimPerawat || 'Perawat Ruangan',
+      payload.pengirimPerawat || currentUser?.displayName || 'Perawat Ruangan',
       'perawat'
     );
     notify(`Order pemindahan ${payload.namaPasien} terkirim ke Kamar Jenazah.`, 'success');
@@ -447,25 +536,29 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setOrders(INITIAL_ORDERS);
     setLogs(INITIAL_LOGS);
     localStorage.removeItem(STORAGE_KEY);
-    notify('Data contoh (4 Bed Terisi, 6 Bed Kosong) telah dikembalikan ke awal.', 'info');
+    notify('Data contoh (4 Bed + 1 Chiller Terisi, sisanya Kosong) dikembalikan ke awal.', 'info');
   };
 
   return (
     <MorgueContext.Provider
       value={{
+        currentUser,
         role,
-        setRole,
         activeTab,
         setActiveTab,
+        login,
+        logout,
         corpses,
         orders,
         logs,
         toast,
         notify,
-        getBedOccupant,
-        emptyBedIds,
+        getSlotOccupant,
+        emptyBedSlots,
+        emptyChillerSlots,
+        allEmptySlots,
         admitCorpse,
-        moveBed,
+        moveSlot,
         toggleProcedure,
         updateDoctorAssessment,
         updateAdminVerification,

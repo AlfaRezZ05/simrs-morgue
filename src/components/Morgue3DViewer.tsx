@@ -1,38 +1,35 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import {
-  Compass,
-  Eye,
-  Focus,
-  Maximize2,
-  RotateCcw,
-  RotateCw,
-  ShieldAlert,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react';
+import { Eye, Lock, Snowflake, Sparkles } from 'lucide-react';
 import { CorpseRecord } from '../types/morgue';
-import { TOTAL_BEDS, isPaymentValidated } from '../data/seedData';
+import {
+  BED_SLOTS,
+  CHILLER_SLOTS,
+  formatSlotLabel,
+  getSlotTemperature,
+  isPaymentValidated,
+} from '../data/seedData';
 
 interface Morgue3DViewerProps {
   corpses: CorpseRecord[];
-  selectedBedId: number | null;
-  filterStatus: 'all' | 'occupied' | 'empty' | 'infectious' | 'waiting_cashier';
-  onSelectBed: (bedId: number) => void;
+  selectedSlotId: string | null;
+  filterStatus: 'all' | 'occupied' | 'empty' | 'infectious' | 'waiting_cashier' | 'chiller';
+  onSelectSlot: (slotId: string) => void;
   onSwitchTo2D: () => void;
 }
 
-type BedVisualKind = 'empty' | 'occupied' | 'infectious' | 'waiting_cashier' | 'ready_paid';
+type VisualKind = 'empty' | 'occupied' | 'infectious' | 'waiting_cashier' | 'ready_paid';
 
-interface Bed3DHandles {
-  bedId: number;
-  row: number;
-  dir: number;
-  baseZ: number;
+interface Unit3DHandles {
+  slotId: string;
+  kind: 'bed' | 'chiller';
   wx: number;
-  headZ: number;
-  stretcherGroup: THREE.Group;
+  wz: number;
+  dir: number; // +1 south, -1 north for beds; -1 west for chillers
+  // Movable parts
+  moverGroup: THREE.Group;
+  doorPivot?: THREE.Group;
+  chamberGlowMat?: THREE.MeshBasicMaterial;
   emptyMesh: THREE.Mesh;
   occupiedGroup: THREE.Group;
   shroudMat: THREE.MeshStandardMaterial;
@@ -40,26 +37,30 @@ interface Bed3DHandles {
   ledMat: THREE.MeshStandardMaterial;
   padMat: THREE.MeshBasicMaterial;
   ringMat: THREE.MeshBasicMaterial;
-  ringMesh: THREE.Mesh;
-  labelAnchor: THREE.Vector3;
+  // Ripple pulse ring on click
+  rippleMesh: THREE.Mesh;
+  rippleMat: THREE.MeshBasicMaterial;
+  rippleProgress: number; // 0..1
+  // Spring animation state
   pullCurrent: number;
+  pullVelocity: number;
+  liftCurrent: number;
+  doorAngleCurrent: number;
+  labelAnchor: THREE.Vector3;
+  focusCamPos: THREE.Vector3;
+  focusLookAt: THREE.Vector3;
 }
 
-interface CameraPreset {
-  pos: [number, number, number];
-  target: [number, number, number];
-}
+// Static Top-Angled Overview POV (Locked: no manual pan/rotate/zoom)
+const OVERVIEW_CAM_POS = new THREE.Vector3(0, 17.4, 8.6);
+const OVERVIEW_LOOK_AT = new THREE.Vector3(0.2, 0.1, 0.2);
 
-const CAMERA_PRESETS: Record<'iso' | 'top' | 'corridor', CameraPreset> = {
-  iso: { pos: [-10.2, 10.6, 13.2], target: [0, 0.4, 0] },
-  top: { pos: [0, 17.8, 2.2], target: [0, 0, 0] },
-  corridor: { pos: [-12.2, 4.4, 2.6], target: [1.5, 0.6, 0] },
-};
+const BED_COL_X = [-5.8, -3.9, -2.0, -0.1, 1.8];
+const BED_ROW_Z = [-2.65, 2.65];
+const CHILLER_X = 6.35;
+const CHILLER_ROW_Z = [-3.15, -1.05, 1.05, 3.15];
 
-const COL_X = [-4.0, -2.0, 0.0, 2.0, 4.0];
-const ROW_Z = [-2.65, 2.65];
-
-function getBedVisualKind(occ?: CorpseRecord): BedVisualKind {
+function getVisualKind(occ?: CorpseRecord): VisualKind {
   if (!occ) return 'empty';
   if (occ.infeksius) return 'infectious';
   const paid = isPaymentValidated(occ.kasir.statusPembayaran);
@@ -68,17 +69,16 @@ function getBedVisualKind(occ?: CorpseRecord): BedVisualKind {
   return 'occupied';
 }
 
-function getKindPalette(kind: BedVisualKind) {
+function getKindPalette(kind: VisualKind, isChiller: boolean) {
   switch (kind) {
     case 'empty':
       return {
-        led: 0xa5a5df,
+        led: isChiller ? 0x06b6d4 : 0xa5a5df,
         shroud: 0xffffff,
-        pad: 0xebe7ff,
-        ring: 0xa5a5df,
-        dotHex: '#A5A5DF',
-        badgeText: 'Kosong',
-        pillBorder: '#A5A5DF',
+        pad: isChiller ? 0xe0f7fa : 0xebe7ff,
+        ring: isChiller ? 0x06b6d4 : 0xa5a5df,
+        dotHex: isChiller ? '#0891B2' : '#A5A5DF',
+        pillBorder: isChiller ? '#0891B2' : '#A5A5DF',
       };
     case 'infectious':
       return {
@@ -87,7 +87,6 @@ function getKindPalette(kind: BedVisualKind) {
         pad: 0xffe4e6,
         ring: 0xe11d48,
         dotHex: '#E11D48',
-        badgeText: 'Infeksius',
         pillBorder: '#E11D48',
       };
     case 'waiting_cashier':
@@ -97,7 +96,6 @@ function getKindPalette(kind: BedVisualKind) {
         pad: 0xfef3c7,
         ring: 0xd97706,
         dotHex: '#D97706',
-        badgeText: 'Tunggu Kasir',
         pillBorder: '#D97706',
       };
     case 'ready_paid':
@@ -107,34 +105,39 @@ function getKindPalette(kind: BedVisualKind) {
         pad: 0xd1fae5,
         ring: 0x059669,
         dotHex: '#059669',
-        badgeText: 'Siap Pulang',
         pillBorder: '#059669',
       };
     default:
       return {
-        led: 0x6565a8,
-        shroud: 0x6565a8,
-        pad: 0xd7d5ff,
-        ring: 0x6565a8,
-        dotHex: '#6565A8',
-        badgeText: 'Terisi',
-        pillBorder: '#6565A8',
+        led: isChiller ? 0x0284c7 : 0x6565a8,
+        shroud: isChiller ? 0x34346a : 0x6565a8,
+        pad: isChiller ? 0xcffafe : 0xd7d5ff,
+        ring: isChiller ? 0x0284c7 : 0x6565a8,
+        dotHex: isChiller ? '#0284C7' : '#6565A8',
+        pillBorder: isChiller ? '#0284C7' : '#6565A8',
       };
   }
 }
 
 function createFloorTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 640;
+  c.width = 1280;
+  c.height = 768;
   const ctx = c.getContext('2d');
   if (ctx) {
-    // Clean hospital lavender-white floor
+    // Base light lavender floor
     ctx.fillStyle = '#F5F2FF';
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Subtle tile grid
-    ctx.strokeStyle = 'rgba(165, 165, 223, 0.35)';
+    // Chiller Cold Zone Floor Tint (Right side: x ~ 70% to 98%)
+    ctx.fillStyle = '#ECFEFF';
+    ctx.fillRect(c.width * 0.69, 20, c.width * 0.295, c.height - 40);
+    ctx.strokeStyle = 'rgba(8, 145, 178, 0.35)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(c.width * 0.69, 20, c.width * 0.295, c.height - 40);
+
+    // Clean tile grid lines
+    ctx.strokeStyle = 'rgba(165, 165, 223, 0.32)';
     ctx.lineWidth = 1.5;
     const step = 64;
     for (let x = 0; x <= c.width; x += step) {
@@ -150,27 +153,25 @@ function createFloorTexture(): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    // Central Corridor Runner Strip
-    ctx.fillStyle = '#E8E4FF';
-    ctx.fillRect(0, c.height * 0.385, c.width, c.height * 0.23);
-
-    // Subtle Indigo guide lines along corridor edges
+    // Central Corridor Runner (Bed area to Chiller Zone)
+    ctx.fillStyle = '#E6E1FF';
+    ctx.fillRect(0, c.height * 0.39, c.width * 0.69, c.height * 0.22);
     ctx.fillStyle = 'rgba(101, 101, 168, 0.45)';
-    ctx.fillRect(24, c.height * 0.385, c.width - 48, 4);
-    ctx.fillRect(24, c.height * 0.615 - 4, c.width - 48, 4);
+    ctx.fillRect(16, c.height * 0.39, c.width * 0.69 - 16, 4);
+    ctx.fillRect(16, c.height * 0.61 - 4, c.width * 0.69 - 16, 4);
 
-    // Directional Chevrons in Ambulance Exit Bay (Right side)
-    ctx.strokeStyle = 'rgba(52, 52, 106, 0.35)';
-    ctx.lineWidth = 5;
+    // Subtle corridor direction arrows (IGD entrance -> center)
+    ctx.strokeStyle = 'rgba(52, 52, 106, 0.3)';
+    ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (let i = 0; i < 3; i++) {
-      const cx = c.width - 150 + i * 36;
+      const cx = 64 + i * 36;
       const cy = c.height * 0.5;
       ctx.beginPath();
-      ctx.moveTo(cx - 12, cy - 22);
+      ctx.moveTo(cx - 10, cy - 18);
       ctx.lineTo(cx + 10, cy);
-      ctx.lineTo(cx - 12, cy + 22);
+      ctx.lineTo(cx - 10, cy + 18);
       ctx.stroke();
     }
   }
@@ -182,63 +183,87 @@ function createFloorTexture(): THREE.CanvasTexture {
 
 export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
   corpses,
-  selectedBedId,
+  selectedSlotId,
   filterStatus,
-  onSelectBed,
+  onSelectSlot,
   onSwitchTo2D,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const labelElsRef = useRef<Record<number, HTMLButtonElement | null>>({});
+  const labelElsRef = useRef<Record<string, HTMLButtonElement | null>>({});
   const zoneLabelElsRef = useRef<Record<string, HTMLDivElement | null>>({});
 
   const [webglError, setWebglError] = useState(false);
-  const [activePreset, setActivePreset] = useState<'iso' | 'top' | 'corridor' | 'custom'>('iso');
-  const [autoRotate, setAutoRotate] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
-  const [hoveredBedId, setHoveredBedId] = useState<number | null>(null);
+  const [hoveredSlotId, setHoveredSlotId] = useState<string | null>(null);
+  const [animatingSlotId, setAnimatingSlotId] = useState<string | null>(null);
 
-  // Refs synced from React props into the 60fps Three.js loop
+  const clickTimerRef = useRef<number | null>(null);
+
   const stateRef = useRef({
     corpses,
-    selectedBedId,
-    hoveredBedId: null as number | null,
+    selectedSlotId,
+    animatingSlotId: null as string | null,
+    hoveredSlotId: null as string | null,
     filterStatus,
-    autoRotate: false,
     showLabels: true,
-    onSelectBed,
+    triggerSlotClick: (_slotId: string) => {},
   });
+
+  const handlesMapRef = useRef<Map<string, Unit3DHandles>>(new Map());
+
+  // Cinematic click trigger: launches ripple + smooth focus motion, then opens detail/admit modal
+  const triggerSlotClick = (slotId: string) => {
+    const h = handlesMapRef.current.get(slotId);
+    if (h) {
+      h.rippleProgress = 0.01;
+      h.pullVelocity = 0.24; // energetic spring impulse!
+    }
+    setAnimatingSlotId(slotId);
+    stateRef.current.animatingSlotId = slotId;
+
+    if (clickTimerRef.current) {
+      window.clearTimeout(clickTimerRef.current);
+    }
+    clickTimerRef.current = window.setTimeout(() => {
+      onSelectSlot(slotId);
+    }, 460);
+  };
+
+  useEffect(() => {
+    // Clear transient animating highlight once modal closes
+    if (!selectedSlotId) {
+      setAnimatingSlotId(null);
+      stateRef.current.animatingSlotId = null;
+    }
+  }, [selectedSlotId]);
+
+  useEffect(() => {
+    return () => {
+      if (clickTimerRef.current) window.clearTimeout(clickTimerRef.current);
+    };
+  }, []);
 
   stateRef.current.corpses = corpses;
-  stateRef.current.selectedBedId = selectedBedId;
+  stateRef.current.selectedSlotId = selectedSlotId;
   stateRef.current.filterStatus = filterStatus;
-  stateRef.current.autoRotate = autoRotate;
   stateRef.current.showLabels = showLabels;
-  stateRef.current.onSelectBed = onSelectBed;
+  stateRef.current.triggerSlotClick = triggerSlotClick;
 
-  const bedHandlesRef = useRef<Map<number, Bed3DHandles>>(new Map());
-  const cameraLerpRef = useRef<{
-    active: boolean;
-    pos: THREE.Vector3;
-    target: THREE.Vector3;
-  }>({
-    active: false,
-    pos: new THREE.Vector3(...CAMERA_PRESETS.iso.pos),
-    target: new THREE.Vector3(...CAMERA_PRESETS.iso.target),
-  });
-  const controlsRef = useRef<OrbitControls | null>(null);
-  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-
-  const bedDataList = useMemo(() => {
-    const map = new Map<number, CorpseRecord>();
+  // Build unified list of 10 Beds + 4 Chillers
+  const slotDataList = useMemo(() => {
+    const occMap = new Map<string, CorpseRecord>();
     corpses.forEach((c) => {
-      if (c.bedId !== null && c.status !== 'sudah_pulang') {
-        map.set(c.bedId, c);
+      if (c.slotId && c.status !== 'sudah_pulang') {
+        occMap.set(c.slotId, c);
       }
     });
-    return Array.from({ length: TOTAL_BEDS }, (_, idx) => {
-      const id = idx + 1;
-      const occupant = map.get(id);
-      const kind = getBedVisualKind(occupant);
+
+    const allSlotIds = [...BED_SLOTS, ...CHILLER_SLOTS.map((c) => c.id)];
+    return allSlotIds.map((slotId) => {
+      const isChiller = slotId.startsWith('CH');
+      const occupant = occMap.get(slotId);
+      const kind = getVisualKind(occupant);
+      const palette = getKindPalette(kind, isChiller);
       const matchesFilter =
         filterStatus === 'all' ||
         (filterStatus === 'occupied' && !!occupant) ||
@@ -246,20 +271,16 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         (filterStatus === 'infectious' && !!occupant?.infeksius) ||
         (filterStatus === 'waiting_cashier' &&
           !!occupant &&
-          !isPaymentValidated(occupant.kasir.statusPembayaran));
-      return { id, occupant, kind, palette: getKindPalette(kind), matchesFilter };
+          !isPaymentValidated(occupant.kasir.statusPembayaran)) ||
+        (filterStatus === 'chiller' && isChiller);
+      return { slotId, isChiller, occupant, kind, palette, matchesFilter };
     });
   }, [corpses, filterStatus]);
 
-  const infectiousBed = useMemo(
-    () => corpses.find((c) => c.bedId !== null && c.status !== 'sudah_pulang' && c.infeksius),
-    [corpses]
-  );
-
-  // Apply reactive material/mesh updates whenever corpses or filter changes
+  // Sync live state updates into Three.js materials/visibility
   useEffect(() => {
-    bedDataList.forEach(({ id, occupant, kind, palette, matchesFilter }) => {
-      const h = bedHandlesRef.current.get(id);
+    slotDataList.forEach(({ slotId, occupant, kind, palette, matchesFilter }) => {
+      const h = handlesMapRef.current.get(slotId);
       if (!h) return;
       const isOccupied = !!occupant;
       h.emptyMesh.visible = !isOccupied;
@@ -269,23 +290,28 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       h.shroudMat.color.setHex(palette.shroud);
       h.ledMat.color.setHex(palette.led);
       h.ledMat.emissive.setHex(palette.led);
-      h.ledMat.emissiveIntensity = matchesFilter ? 1.15 : 0.2;
+      h.ledMat.emissiveIntensity = matchesFilter ? 1.25 : 0.2;
 
       h.padMat.color.setHex(palette.pad);
-      h.padMat.opacity = matchesFilter ? 0.95 : 0.35;
+      h.padMat.opacity = matchesFilter ? 0.94 : 0.3;
       h.ringMat.color.setHex(palette.ring);
-      h.ringMat.opacity = matchesFilter ? 0.85 : 0.2;
+      h.ringMat.opacity = matchesFilter ? 0.85 : 0.18;
+      h.rippleMat.color.setHex(palette.led);
     });
-  }, [bedDataList]);
+  }, [slotDataList]);
 
-  // Initialize Three.js WebGL scene once
+  // Build Static Top-POV Three.js Scene Once
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
     } catch {
       setWebglError(true);
       return;
@@ -296,465 +322,339 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.08;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
 
+    const computeFov = (w: number, h: number) => {
+      const aspect = Math.max(0.5, w / Math.max(1, h));
+      // Keep full 18m room comfortably visible on any aspect ratio
+      return aspect < 1.35 ? 46 : aspect < 1.65 ? 40 : 36;
+    };
+
     const camera = new THREE.PerspectiveCamera(
-      38,
+      computeFov(container.clientWidth, container.clientHeight),
       Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
       0.1,
       100
     );
-    camera.position.set(...CAMERA_PRESETS.iso.pos);
-    cameraRef.current = camera;
+    camera.position.copy(OVERVIEW_CAM_POS);
+    const currentLookAt = OVERVIEW_LOOK_AT.clone();
+    camera.lookAt(currentLookAt);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(...CAMERA_PRESETS.iso.target);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
-    controls.minDistance = 7.5;
-    controls.maxDistance = 24;
-    controls.minPolarAngle = 0.14;
-    controls.maxPolarAngle = Math.PI * 0.455;
-    controls.autoRotateSpeed = 1.1;
-    controlsRef.current = controls;
-
-    // Cancel camera lerp when user manually drags
-    const onControlStart = () => {
-      cameraLerpRef.current.active = false;
-      setActivePreset('custom');
-    };
-    controls.addEventListener('start', onControlStart);
-
-    // === Lighting Rig (Clean Medical Indigo Studio) ===
-    const hemiLight = new THREE.HemisphereLight(0xf8f6ff, 0x34346a, 1.0);
+    // === Studio Lighting Rig ===
+    const hemiLight = new THREE.HemisphereLight(0xf8f6ff, 0x34346a, 1.05);
     scene.add(hemiLight);
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.3);
-    dirLight.position.set(-8, 15, 9);
+    dirLight.position.set(-6, 18, 9);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 2048;
     dirLight.shadow.mapSize.height = 2048;
     dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 36;
-    dirLight.shadow.camera.left = -11;
-    dirLight.shadow.camera.right = 11;
-    dirLight.shadow.camera.top = 9;
-    dirLight.shadow.camera.bottom = -9;
+    dirLight.shadow.camera.far = 42;
+    dirLight.shadow.camera.left = -12;
+    dirLight.shadow.camera.right = 12;
+    dirLight.shadow.camera.top = 10;
+    dirLight.shadow.camera.bottom = -10;
     dirLight.shadow.bias = -0.0005;
     scene.add(dirLight);
 
     const fillLight = new THREE.DirectionalLight(0xd7d5ff, 0.55);
-    fillLight.position.set(10, 8, -9);
+    fillLight.position.set(10, 12, -8);
     scene.add(fillLight);
 
-    // === Shared Palette Materials ===
-    const matPrimaryDark = new THREE.MeshStandardMaterial({ color: 0x17172b, roughness: 0.45, metalness: 0.25 });
-    const matSecondaryDark = new THREE.MeshStandardMaterial({ color: 0x34346a, roughness: 0.4, metalness: 0.2 });
-    const matMediumIndigo = new THREE.MeshStandardMaterial({ color: 0x6565a8, roughness: 0.45, metalness: 0.12 });
-    const matPeriwinkle = new THREE.MeshStandardMaterial({ color: 0xa5a5df, roughness: 0.35, metalness: 0.28 });
-    const matLavender = new THREE.MeshStandardMaterial({ color: 0xd7d5ff, roughness: 0.5, metalness: 0.05 });
-    const matStainless = new THREE.MeshStandardMaterial({ color: 0xeef0f8, roughness: 0.25, metalness: 0.55 });
+    // Dedicated dynamic spotlight that follows the clicked/focused Bed or Chiller
+    const focusSpot = new THREE.PointLight(0xd7d5ff, 0, 8.5, 1.6);
+    focusSpot.position.set(0, 4.5, 0);
+    scene.add(focusSpot);
+
+    // === Shared Materials ===
+    const matPrimaryDark = new THREE.MeshStandardMaterial({ color: 0x17172b, roughness: 0.42, metalness: 0.25 });
+    const matSecondaryDark = new THREE.MeshStandardMaterial({ color: 0x34346a, roughness: 0.38, metalness: 0.22 });
+    const matMediumIndigo = new THREE.MeshStandardMaterial({ color: 0x6565a8, roughness: 0.45, metalness: 0.14 });
+    const matPeriwinkle = new THREE.MeshStandardMaterial({ color: 0xa5a5df, roughness: 0.35, metalness: 0.25 });
+    const matLavender = new THREE.MeshStandardMaterial({ color: 0xd7d5ff, roughness: 0.48, metalness: 0.08 });
+    const matStainless = new THREE.MeshStandardMaterial({ color: 0xeef2f9, roughness: 0.24, metalness: 0.6 });
+    const matChillerBody = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.3, metalness: 0.45 });
+    const matChillerDoor = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.65 });
     const matWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.05 });
-    const matGlass = new THREE.MeshStandardMaterial({
-      color: 0xd7d5ff,
-      roughness: 0.12,
-      metalness: 0.1,
-      transparent: true,
-      opacity: 0.35,
-    });
     const matWall = new THREE.MeshStandardMaterial({ color: 0xebe8ff, roughness: 0.72, metalness: 0.02 });
     const matScreen = new THREE.MeshStandardMaterial({
       color: 0xd7d5ff,
       emissive: 0x6565a8,
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.65,
+      roughness: 0.2,
+    });
+    const matColdScreen = new THREE.MeshStandardMaterial({
+      color: 0xa5f3fc,
+      emissive: 0x06b6d4,
+      emissiveIntensity: 0.9,
       roughness: 0.2,
     });
 
-    // === Floor Slab & Tiled Surface ===
-    const roomW = 16.0;
-    const roomD = 9.8;
-    const plinthGeo = new THREE.BoxGeometry(roomW + 0.5, 0.42, roomD + 0.5);
-    const plinthMesh = new THREE.Mesh(plinthGeo, matSecondaryDark);
-    plinthMesh.position.y = -0.22;
-    plinthMesh.receiveShadow = true;
-    scene.add(plinthMesh);
+    // === Architectural Room Shell (Static Clean Top-Down Frame) ===
+    const roomW = 17.8;
+    const roomD = 10.2;
+
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(roomW + 0.5, 0.44, roomD + 0.5),
+      matSecondaryDark
+    );
+    plinth.position.y = -0.22;
+    plinth.receiveShadow = true;
+    scene.add(plinth);
 
     const floorTex = createFloorTexture();
-    const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.65, metalness: 0.04 });
-    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomD), floorMat);
-    floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.y = 0.002;
-    floorMesh.receiveShadow = true;
-    scene.add(floorMesh);
-
-    // === Smart Cutaway Architectural Walls ===
-    const createWallGroup = (type: 'north' | 'south' | 'west' | 'east') => {
-      const g = new THREE.Group();
-      const tallGroup = new THREE.Group();
-      const curbGroup = new THREE.Group();
-      const h = 2.45;
-      const t = 0.22;
-
-      if (type === 'north' || type === 'south') {
-        const z = type === 'north' ? -roomD / 2 - t / 2 : roomD / 2 + t / 2;
-        const inward = type === 'north' ? 1 : -1;
-
-        const wallBody = new THREE.Mesh(new THREE.BoxGeometry(roomW + 0.44, h, t), matWall);
-        wallBody.position.set(0, h / 2, z);
-        wallBody.receiveShadow = true;
-        wallBody.castShadow = true;
-        tallGroup.add(wallBody);
-
-        // Top Indigo architectural cap
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(roomW + 0.5, 0.12, t + 0.06), matSecondaryDark);
-        cap.position.set(0, h + 0.06, z);
-        tallGroup.add(cap);
-
-        // Indigo Accent Header Band
-        const band = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.24, 0.04), matSecondaryDark);
-        band.position.set(0, 1.98, z + inward * (t / 2 + 0.02));
-        tallGroup.add(band);
-
-        // Baseboard skirting
-        const base = new THREE.Mesh(new THREE.BoxGeometry(roomW, 0.16, 0.04), matPeriwinkle);
-        base.position.set(0, 0.08, z + inward * (t / 2 + 0.02));
-        tallGroup.add(base);
-
-        // Cutaway curb version
-        const curb = new THREE.Mesh(new THREE.BoxGeometry(roomW + 0.44, 0.2, t), matPeriwinkle);
-        curb.position.set(0, 0.1, z);
-        curbGroup.add(curb);
-      } else {
-        const x = type === 'west' ? -roomW / 2 - t / 2 : roomW / 2 + t / 2;
-        const lintelMat = type === 'west' ? matSecondaryDark : matMediumIndigo;
-
-        // Two wall wings around central doorway opening (width 2.5m)
-        const segLen = (roomD - 2.5) / 2;
-        [-1, 1].forEach((s) => {
-          const zc = s * (1.25 + segLen / 2);
-          const seg = new THREE.Mesh(new THREE.BoxGeometry(t, h, segLen), matWall);
-          seg.position.set(x, h / 2, zc);
-          seg.receiveShadow = true;
-          seg.castShadow = true;
-          tallGroup.add(seg);
-
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(t + 0.06, 0.12, segLen + 0.04), matSecondaryDark);
-          cap.position.set(x, h + 0.06, zc);
-          tallGroup.add(cap);
-
-          const curb = new THREE.Mesh(new THREE.BoxGeometry(t, 0.2, segLen), matPeriwinkle);
-          curb.position.set(x, 0.1, zc);
-          curbGroup.add(curb);
-        });
-
-        // Doorway Arch / Lintel
-        const lintel = new THREE.Mesh(new THREE.BoxGeometry(t + 0.08, 0.48, 2.66), lintelMat);
-        lintel.position.set(x, h - 0.22, 0);
-        tallGroup.add(lintel);
-
-        // Glass sliding door leaves slightly open
-        [-1.08, 1.08].forEach((dz) => {
-          const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.0, 0.42), matGlass);
-          leaf.position.set(x, 1.0, dz);
-          tallGroup.add(leaf);
-        });
-      }
-
-      g.add(tallGroup);
-      g.add(curbGroup);
-      scene.add(g);
-      return { tallGroup, curbGroup };
-    };
-
-    const walls = {
-      north: createWallGroup('north'),
-      south: createWallGroup('south'),
-      west: createWallGroup('west'),
-      east: createWallGroup('east'),
-    };
-
-    // === Supporting Room Facilities ===
-    // 1) Zona Pemulasaraan (West-North: x = -6.55, z = -2.8)
-    const prepGroup = new THREE.Group();
-    prepGroup.position.set(-6.5, 0, -2.75);
-    const prepPad = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.1, 3.0),
-      new THREE.MeshBasicMaterial({ color: 0xe6e2ff, transparent: true, opacity: 0.9 })
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(roomW, roomD),
+      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.62, metalness: 0.04 })
     );
-    prepPad.rotation.x = -Math.PI / 2;
-    prepPad.position.y = 0.008;
-    prepGroup.add(prepPad);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0.002;
+    floor.receiveShadow = true;
+    scene.add(floor);
 
-    const prepBase = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.72, 1.4), matMediumIndigo);
+    // Back North Wall (Tall Architectural Feature Wall)
+    const wallH = 2.15;
+    const northWall = new THREE.Mesh(new THREE.BoxGeometry(roomW + 0.4, wallH, 0.22), matWall);
+    northWall.position.set(0, wallH / 2, -roomD / 2 - 0.11);
+    northWall.receiveShadow = true;
+    northWall.castShadow = true;
+    scene.add(northWall);
+
+    const northCap = new THREE.Mesh(new THREE.BoxGeometry(roomW + 0.46, 0.12, 0.28), matSecondaryDark);
+    northCap.position.set(0, wallH + 0.06, -roomD / 2 - 0.11);
+    scene.add(northCap);
+
+    // Indigo Accent Band along Back Wall
+    const northBand = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.22, 0.04), matSecondaryDark);
+    northBand.position.set(-1.8, 1.72, -roomD / 2 + 0.02);
+    scene.add(northBand);
+
+    // Cool Cyan Accent Band on Chiller Section of Back Wall
+    const coldBand = new THREE.Mesh(
+      new THREE.BoxGeometry(4.6, 0.22, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x0891b2, emissive: 0x06b6d4, emissiveIntensity: 0.3 })
+    );
+    coldBand.position.set(6.2, 1.72, -roomD / 2 + 0.02);
+    scene.add(coldBand);
+
+    // Low sleek cutaway curbs on South, West, and East so every Bed & Chiller is 100% unobstructed from top POV
+    const southCurb = new THREE.Mesh(new THREE.BoxGeometry(roomW + 0.4, 0.22, 0.22), matPeriwinkle);
+    southCurb.position.set(0, 0.11, roomD / 2 + 0.11);
+    scene.add(southCurb);
+
+    // West low wall with IGD/ICU doorway gap
+    [-3.15, 3.15].forEach((wz) => {
+      const wCurb = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.75, 3.8), matWall);
+      wCurb.position.set(-roomW / 2 - 0.11, 0.375, wz);
+      scene.add(wCurb);
+      const wCap = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 3.84), matSecondaryDark);
+      wCap.position.set(-roomW / 2 - 0.11, 0.78, wz);
+      scene.add(wCap);
+    });
+
+    // East wall behind Chiller units (tall sleek support wall for the 4 Chillers)
+    const eastWall = new THREE.Mesh(new THREE.BoxGeometry(0.22, wallH, roomD + 0.2), matWall);
+    eastWall.position.set(roomW / 2 + 0.11, wallH / 2, 0);
+    eastWall.receiveShadow = true;
+    scene.add(eastWall);
+    const eastCap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, roomD + 0.26), matSecondaryDark);
+    eastCap.position.set(roomW / 2 + 0.11, wallH + 0.06, 0);
+    scene.add(eastCap);
+
+    // === Supporting Medical Stations (Left Wing) ===
+    // 1. Meja Pemulasaraan (West-North: x = -7.8, z = -2.75)
+    const prepGroup = new THREE.Group();
+    prepGroup.position.set(-7.75, 0, -2.75);
+    const prepBase = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.72, 1.35), matMediumIndigo);
     prepBase.position.y = 0.36;
     prepBase.castShadow = true;
     prepGroup.add(prepBase);
-
-    const prepTop = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 2.1), matStainless);
-    prepTop.position.y = 0.79;
+    const prepTop = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.14, 2.05), matStainless);
+    prepTop.position.y = 0.78;
     prepTop.castShadow = true;
-    prepTop.receiveShadow = true;
     prepGroup.add(prepTop);
-
-    // Overhead Medical Lamp Pillar
-    const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.05, 12), matSecondaryDark);
-    lampPole.position.set(-0.75, 1.02, -0.75);
-    lampPole.castShadow = true;
-    prepGroup.add(lampPole);
-    const lampArm = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.06, 0.06), matPeriwinkle);
-    lampArm.position.set(-0.35, 2.0, -0.45);
-    lampArm.rotation.y = -0.5;
-    prepGroup.add(lampArm);
-    const lampHead = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.1, 18), matWhite);
-    lampHead.position.set(0.0, 1.92, -0.15);
-    prepGroup.add(lampHead);
     scene.add(prepGroup);
 
-    // 2) Pos Petugas & Monitor SIMRS (West-South: x = -6.5, z = +2.8)
+    // 2. Pos Petugas SIMRS (West-South: x = -7.75, z = +2.75)
     const deskGroup = new THREE.Group();
-    deskGroup.position.set(-6.45, 0, 2.75);
-    const deskBody = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.82, 1.9), matSecondaryDark);
-    deskBody.position.y = 0.41;
+    deskGroup.position.set(-7.75, 0, 2.75);
+    const deskBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.8, 1.95), matSecondaryDark);
+    deskBody.position.y = 0.4;
     deskBody.castShadow = true;
-    deskBody.receiveShadow = true;
     deskGroup.add(deskBody);
-    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.08, 2.02), matWhite);
-    deskTop.position.y = 0.86;
-    deskTop.castShadow = true;
+    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.08, 2.05), matWhite);
+    deskTop.position.y = 0.84;
     deskGroup.add(deskTop);
-    // Dual SIMRS Monitors
-    [-0.36, 0.36].forEach((mz) => {
-      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.08), matPrimaryDark);
-      stand.position.set(0.18, 0.99, mz);
-      deskGroup.add(stand);
-      const mon = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.38, 0.58), matPrimaryDark);
-      mon.position.set(0.18, 1.24, mz);
-      mon.castShadow = true;
-      deskGroup.add(mon);
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.32), matScreen);
-      scr.rotation.y = Math.PI / 2;
-      scr.position.set(0.215, 1.24, mz);
-      deskGroup.add(scr);
-    });
+    const mon = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.72), matPrimaryDark);
+    mon.position.set(0.16, 1.18, 0);
+    deskGroup.add(mon);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.34), matScreen);
+    scr.rotation.y = Math.PI / 2;
+    scr.position.set(0.205, 1.18, 0);
+    deskGroup.add(scr);
     scene.add(deskGroup);
 
-    // 3) Lemari Perlengkapan & Peti (East-North: x = +6.55, z = -2.85)
-    const cabGroup = new THREE.Group();
-    cabGroup.position.set(6.55, 0, -2.85);
-    const cabBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.85, 2.15), matSecondaryDark);
-    cabBody.position.y = 0.925;
-    cabBody.castShadow = true;
-    cabBody.receiveShadow = true;
-    cabGroup.add(cabBody);
-    const cabDoors = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.65, 1.96), matMediumIndigo);
-    cabDoors.position.set(-0.55, 0.92, 0);
-    cabGroup.add(cabDoors);
-    const cabTop = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 2.22), matLavender);
-    cabTop.position.y = 1.89;
-    cabGroup.add(cabTop);
-    scene.add(cabGroup);
-
-    // 4) Loket Serah Terima & Verifikasi Keluarga (East-South: x = +6.55, z = +2.85)
-    const counterGroup = new THREE.Group();
-    counterGroup.position.set(6.55, 0, 2.85);
-    const counterBody = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.0, 1.7), matMediumIndigo);
-    counterBody.position.y = 0.5;
-    counterBody.castShadow = true;
-    counterGroup.add(counterBody);
-    const counterTop = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 1.82), matWhite);
-    counterTop.position.y = 1.04;
-    counterGroup.add(counterTop);
-    const kiosk = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.48), matPrimaryDark);
-    kiosk.position.set(-0.2, 1.24, 0);
-    counterGroup.add(kiosk);
-    const kioskScr = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.28), matScreen);
-    kioskScr.rotation.y = -Math.PI / 2;
-    kioskScr.position.set(-0.245, 1.24, 0);
-    counterGroup.add(kioskScr);
-    scene.add(counterGroup);
-
-    // === Build All 10 Interactive 3D Mortuary Beds (Bed 01 - Bed 10) ===
+    // === Build 10 Interactive Beds (B01 - B10) ===
     const pickableMeshes: THREE.Object3D[] = [];
-    const handlesMap = new Map<number, Bed3DHandles>();
+    const handlesMap = new Map<string, Unit3DHandles>();
 
-    for (let i = 0; i < TOTAL_BEDS; i++) {
-      const bedId = i + 1;
-      const row = i < 5 ? 0 : 1;
-      const col = i % 5;
-      const wx = COL_X[col];
-      const wz = ROW_Z[row];
-      const dir = row === 0 ? 1 : -1; // points toward central corridor
-      const headZ = wz - dir * 1.28;
+    BED_SLOTS.forEach((slotId, idx) => {
+      const row = idx < 5 ? 0 : 1;
+      const col = idx % 5;
+      const wx = BED_COL_X[col];
+      const wz = BED_ROW_Z[row];
+      const dir = row === 0 ? 1 : -1;
+      const headZ = wz - dir * 1.3;
 
       const bayGroup = new THREE.Group();
       scene.add(bayGroup);
 
-      // Floor Bay Pad
-      const padMat = new THREE.MeshBasicMaterial({ color: 0xebe7ff, transparent: true, opacity: 0.92 });
-      const padMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 2.8), padMat);
+      // Floor Pad
+      const padMat = new THREE.MeshBasicMaterial({ color: 0xebe7ff, transparent: true, opacity: 0.94 });
+      const padMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 2.86), padMat);
       padMesh.rotation.x = -Math.PI / 2;
       padMesh.position.set(wx, 0.01, wz);
-      padMesh.userData.bedId = bedId;
+      padMesh.userData.slotId = slotId;
       bayGroup.add(padMesh);
       pickableMeshes.push(padMesh);
 
-      // Floor Status Ring / Border
-      const ringGeo = new THREE.RingGeometry(0.86, 0.94, 4);
+      // Floor Border Ring
       const ringMat = new THREE.MeshBasicMaterial({
         color: 0xa5a5df,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.75,
+        opacity: 0.8,
       });
-      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.84, 0.92, 4), ringMat);
       ringMesh.rotation.x = -Math.PI / 2;
       ringMesh.rotation.z = Math.PI / 4;
-      ringMesh.scale.set(1.24, 2.02, 1);
+      ringMesh.scale.set(1.2, 2.02, 1);
       ringMesh.position.set(wx, 0.014, wz);
       bayGroup.add(ringMesh);
 
-      // Headboard Refrigerated Console Tower
-      const headTower = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.52, 0.34), matSecondaryDark);
-      headTower.position.set(wx, 0.76, headZ);
+      // Click Ripple Ring (animates outward on click!)
+      const rippleMat = new THREE.MeshBasicMaterial({
+        color: 0x6565a8,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0,
+      });
+      const rippleMesh = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 32), rippleMat);
+      rippleMesh.rotation.x = -Math.PI / 2;
+      rippleMesh.position.set(wx, 0.025, wz);
+      bayGroup.add(rippleMesh);
+
+      // Headboard Console Tower
+      const headTower = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.48, 0.34), matSecondaryDark);
+      headTower.position.set(wx, 0.74, headZ);
       headTower.castShadow = true;
       headTower.receiveShadow = true;
-      headTower.userData.bedId = bedId;
+      headTower.userData.slotId = slotId;
       bayGroup.add(headTower);
       pickableMeshes.push(headTower);
 
-      // Headboard Dark Inset Panel + Digital Temp Readout
-      const inset = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.96, 0.04), matPrimaryDark);
-      inset.position.set(wx, 0.88, headZ + dir * 0.17);
-      bayGroup.add(inset);
-
-      const tempDisp = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.2), matScreen);
-      tempDisp.position.set(wx, 1.14, headZ + dir * 0.195);
-      if (dir < 0) tempDisp.rotation.y = Math.PI;
-      bayGroup.add(tempDisp);
-
-      // Glowing Top Status LED Bar
       const ledMat = new THREE.MeshStandardMaterial({
         color: 0xa5a5df,
         emissive: 0xa5a5df,
-        emissiveIntensity: 1.15,
+        emissiveIntensity: 1.2,
         roughness: 0.2,
       });
-      const ledBar = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 0.22), ledMat);
-      ledBar.position.set(wx, 1.58, headZ);
-      ledBar.userData.bedId = bedId;
+      const ledBar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.12, 0.24), ledMat);
+      ledBar.position.set(wx, 1.54, headZ);
+      ledBar.userData.slotId = slotId;
       bayGroup.add(ledBar);
       pickableMeshes.push(ledBar);
 
-      // Animated Sliding Stretcher Group
-      const stretcherGroup = new THREE.Group();
-      stretcherGroup.position.set(wx, 0, wz);
-      bayGroup.add(stretcherGroup);
+      // Movable Stretcher Group
+      const moverGroup = new THREE.Group();
+      moverGroup.position.set(wx, 0, wz);
+      bayGroup.add(moverGroup);
 
-      // Base Frame & 4 Casters
-      const baseFrame = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.1, 1.46), matPrimaryDark);
-      baseFrame.position.y = 0.16;
+      const baseFrame = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.1, 1.42), matPrimaryDark);
+      baseFrame.position.y = 0.15;
       baseFrame.castShadow = true;
-      stretcherGroup.add(baseFrame);
+      moverGroup.add(baseFrame);
 
-      const wheelGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.06, 12);
-      wheelGeo.rotateZ(Math.PI / 2);
-      [
-        [-0.36, -0.62],
-        [0.36, -0.62],
-        [-0.36, 0.62],
-        [0.36, 0.62],
-      ].forEach(([cx, cz]) => {
-        const w = new THREE.Mesh(wheelGeo, matPrimaryDark);
-        w.position.set(cx, 0.075, cz);
-        stretcherGroup.add(w);
-      });
-
-      // Hydraulic Column
-      const colMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.34, 14), matSecondaryDark);
-      colMesh.position.y = 0.36;
+      const colMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.34, 14), matSecondaryDark);
+      colMesh.position.y = 0.35;
       colMesh.castShadow = true;
-      stretcherGroup.add(colMesh);
+      moverGroup.add(colMesh);
 
-      // Stainless Stretcher Deck
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.12, 2.08), matStainless);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 2.04), matStainless);
       deck.position.y = 0.56;
       deck.castShadow = true;
       deck.receiveShadow = true;
-      deck.userData.bedId = bedId;
-      stretcherGroup.add(deck);
+      deck.userData.slotId = slotId;
+      moverGroup.add(deck);
       pickableMeshes.push(deck);
 
-      // Sleek Side Safety Rails
-      [-0.55, 0.55].forEach((rx) => {
-        const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.46, 10), matPeriwinkle);
+      [-0.54, 0.54].forEach((rx) => {
+        const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.44, 10), matPeriwinkle);
         rail.rotation.x = Math.PI / 2;
         rail.position.set(rx, 0.72, 0);
-        stretcherGroup.add(rail);
+        moverGroup.add(rail);
       });
 
-      // Empty Clean Mattress (when Kosong)
-      const emptyMesh = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.09, 1.88), matWhite);
+      const emptyMesh = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.09, 1.84), matWhite);
       emptyMesh.position.y = 0.66;
       emptyMesh.receiveShadow = true;
-      emptyMesh.userData.bedId = bedId;
-      stretcherGroup.add(emptyMesh);
+      emptyMesh.userData.slotId = slotId;
+      moverGroup.add(emptyMesh);
       pickableMeshes.push(emptyMesh);
 
-      // Occupied Sculpted Shroud Group (when Terisi)
       const occupiedGroup = new THREE.Group();
-      const shroudMat = new THREE.MeshStandardMaterial({ color: 0x6565a8, roughness: 0.52, metalness: 0.06 });
+      const shroudMat = new THREE.MeshStandardMaterial({ color: 0x6565a8, roughness: 0.48, metalness: 0.08 });
 
-      const bodyLower = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.25, 1.72), shroudMat);
+      const bodyLower = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.25, 1.68), shroudMat);
       bodyLower.position.set(0, 0.75, dir * 0.05);
       bodyLower.castShadow = true;
-      bodyLower.receiveShadow = true;
-      bodyLower.userData.bedId = bedId;
+      bodyLower.userData.slotId = slotId;
       occupiedGroup.add(bodyLower);
       pickableMeshes.push(bodyLower);
 
-      const torsoRidge = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 1.45, 14), shroudMat);
-      torsoRidge.rotation.x = Math.PI / 2;
-      torsoRidge.scale.set(1.22, 1, 0.45);
-      torsoRidge.position.set(0, 0.87, dir * 0.06);
-      torsoRidge.castShadow = true;
-      torsoRidge.userData.bedId = bedId;
-      occupiedGroup.add(torsoRidge);
-      pickableMeshes.push(torsoRidge);
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, 1.42, 14), shroudMat);
+      torso.rotation.x = Math.PI / 2;
+      torso.scale.set(1.22, 1, 0.46);
+      torso.position.set(0, 0.87, dir * 0.06);
+      torso.castShadow = true;
+      torso.userData.slotId = slotId;
+      occupiedGroup.add(torso);
+      pickableMeshes.push(torso);
 
-      const headBolster = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.2, 0.42), matLavender);
-      headBolster.position.set(0, 0.82, -dir * 0.64);
-      headBolster.castShadow = true;
-      headBolster.userData.bedId = bedId;
-      occupiedGroup.add(headBolster);
-      pickableMeshes.push(headBolster);
+      const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.2, 0.4), matLavender);
+      pillow.position.set(0, 0.82, -dir * 0.62);
+      pillow.castShadow = true;
+      pillow.userData.slotId = slotId;
+      occupiedGroup.add(pillow);
+      pickableMeshes.push(pillow);
 
-      // Translucent Biohazard Isolation Rim (only visible for Infectious cases like Bed 04)
-      const isoMat = new THREE.MeshStandardMaterial({
-        color: 0xf43f5e,
-        emissive: 0xe11d48,
-        emissiveIntensity: 0.35,
-        transparent: true,
-        opacity: 0.22,
-        roughness: 0.15,
-      });
-      const isolationRim = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.56, 2.02), isoMat);
+      const isolationRim = new THREE.Mesh(
+        new THREE.BoxGeometry(1.14, 0.56, 1.98),
+        new THREE.MeshStandardMaterial({
+          color: 0xf43f5e,
+          emissive: 0xe11d48,
+          emissiveIntensity: 0.4,
+          transparent: true,
+          opacity: 0.24,
+        })
+      );
       isolationRim.position.set(0, 0.9, 0);
       isolationRim.visible = false;
       occupiedGroup.add(isolationRim);
 
-      stretcherGroup.add(occupiedGroup);
+      moverGroup.add(occupiedGroup);
 
-      handlesMap.set(bedId, {
-        bedId,
-        row,
-        dir,
-        baseZ: wz,
+      handlesMap.set(slotId, {
+        slotId,
+        kind: 'bed',
         wx,
-        headZ,
-        stretcherGroup,
+        wz,
+        dir,
+        moverGroup,
         emptyMesh,
         occupiedGroup,
         shroudMat,
@@ -762,17 +662,233 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         ledMat,
         padMat,
         ringMat,
-        ringMesh,
-        labelAnchor: new THREE.Vector3(wx, 1.98, headZ),
+        rippleMesh,
+        rippleMat,
+        rippleProgress: 0,
         pullCurrent: 0,
+        pullVelocity: 0,
+        liftCurrent: 0,
+        doorAngleCurrent: 0,
+        labelAnchor: new THREE.Vector3(wx, 1.92, headZ),
+        focusCamPos: new THREE.Vector3(wx * 0.65, 12.2, wz * 0.35 + 6.4),
+        focusLookAt: new THREE.Vector3(wx * 0.85, 0.45, wz * 0.72),
       });
-    }
+    });
 
-    bedHandlesRef.current = handlesMap;
+    // === Build 4 Interactive Chiller Pendingin Units (CH01 - CH04) ===
+    CHILLER_SLOTS.forEach((ch, idx) => {
+      const slotId = ch.id;
+      const wx = CHILLER_X;
+      const wz = CHILLER_ROW_Z[idx];
+      const dir = -1; // tray pulls out toward West (-X)
 
-    // Apply initial visual state immediately after building meshes
-    bedDataList.forEach(({ id, occupant, kind, palette, matchesFilter }) => {
-      const h = handlesMap.get(id);
+      const chGroup = new THREE.Group();
+      scene.add(chGroup);
+
+      // Cool Floor Pad under Chiller + Pullout Clearance
+      const padMat = new THREE.MeshBasicMaterial({ color: 0xe0f7fa, transparent: true, opacity: 0.92 });
+      const padMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.82), padMat);
+      padMesh.rotation.x = -Math.PI / 2;
+      padMesh.position.set(wx - 0.55, 0.01, wz);
+      padMesh.userData.slotId = slotId;
+      chGroup.add(padMesh);
+      pickableMeshes.push(padMesh);
+
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0x06b6d4,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.75,
+      });
+      const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.86, 0.93, 4), ringMat);
+      ringMesh.rotation.x = -Math.PI / 2;
+      ringMesh.rotation.z = Math.PI / 4;
+      ringMesh.scale.set(2.05, 1.32, 1);
+      ringMesh.position.set(wx, 0.015, wz);
+      chGroup.add(ringMesh);
+
+      // Click Ripple Ring
+      const rippleMat = new THREE.MeshBasicMaterial({
+        color: 0x06b6d4,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0,
+      });
+      const rippleMesh = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.98, 32), rippleMat);
+      rippleMesh.rotation.x = -Math.PI / 2;
+      rippleMesh.position.set(wx - 0.8, 0.025, wz);
+      chGroup.add(rippleMesh);
+
+      // Insulated Stainless Mortuary Chiller Vault Housing (Hollow-look with dark icy interior)
+      const cabW = 2.45;
+      const cabH = 1.65;
+      const cabD = 1.62;
+
+      // Top, Back, Left, Right cabinet walls
+      const cabTop = new THREE.Mesh(new THREE.BoxGeometry(cabW, 0.24, cabD), matChillerBody);
+      cabTop.position.set(wx, cabH - 0.12, wz);
+      cabTop.castShadow = true;
+      cabTop.receiveShadow = true;
+      cabTop.userData.slotId = slotId;
+      chGroup.add(cabTop);
+      pickableMeshes.push(cabTop);
+
+      const cabBase = new THREE.Mesh(new THREE.BoxGeometry(cabW, 0.26, cabD), matSecondaryDark);
+      cabBase.position.set(wx, 0.13, wz);
+      cabBase.castShadow = true;
+      chGroup.add(cabBase);
+
+      const cabBack = new THREE.Mesh(new THREE.BoxGeometry(0.16, cabH, cabD), matSecondaryDark);
+      cabBack.position.set(wx + cabW / 2 - 0.08, cabH / 2, wz);
+      cabBack.castShadow = true;
+      chGroup.add(cabBack);
+
+      [-1, 1].forEach((side) => {
+        const sideWall = new THREE.Mesh(new THREE.BoxGeometry(cabW, cabH, 0.14), matChillerBody);
+        sideWall.position.set(wx, cabH / 2, wz + side * (cabD / 2 - 0.07));
+        sideWall.castShadow = true;
+        sideWall.userData.slotId = slotId;
+        chGroup.add(sideWall);
+        pickableMeshes.push(sideWall);
+      });
+
+      // Top Cooling Condenser Unit + Glowing Digital Temp Readout + LED Strip
+      const condenser = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 0.92), matPrimaryDark);
+      condenser.position.set(wx + 0.55, cabH + 0.11, wz);
+      condenser.castShadow = true;
+      chGroup.add(condenser);
+
+      const tempPanel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.56), matColdScreen);
+      tempPanel.position.set(wx - 0.72, cabH + 0.05, wz);
+      chGroup.add(tempPanel);
+
+      const ledMat = new THREE.MeshStandardMaterial({
+        color: 0x06b6d4,
+        emissive: 0x06b6d4,
+        emissiveIntensity: 1.25,
+        roughness: 0.2,
+      });
+      const ledBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, cabD - 0.14), ledMat);
+      ledBar.position.set(wx - cabW / 2 + 0.08, cabH + 0.05, wz);
+      ledBar.userData.slotId = slotId;
+      chGroup.add(ledBar);
+      pickableMeshes.push(ledBar);
+
+      // Interior Icy Glow Floor (lights up brighter when vault door opens!)
+      const chamberGlowMat = new THREE.MeshBasicMaterial({
+        color: 0x67e8f9,
+        transparent: true,
+        opacity: 0.28,
+      });
+      const chamberFloor = new THREE.Mesh(new THREE.PlaneGeometry(cabW - 0.3, cabD - 0.32), chamberGlowMat);
+      chamberFloor.rotation.x = -Math.PI / 2;
+      chamberFloor.position.set(wx, 0.27, wz);
+      chGroup.add(chamberFloor);
+
+      // Hinged Front Insulated Door (pivots cleanly outward on hover/click!)
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(wx - cabW / 2, 0.9, wz - cabD / 2 + 0.08);
+      chGroup.add(doorPivot);
+
+      const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.1, cabH - 0.42, cabD - 0.18), matChillerDoor);
+      doorLeaf.position.set(0, 0, (cabD - 0.18) / 2);
+      doorLeaf.castShadow = true;
+      doorLeaf.userData.slotId = slotId;
+      doorPivot.add(doorLeaf);
+      pickableMeshes.push(doorLeaf);
+
+      // Metallic Handle on Vault Door
+      const handleBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.45, 0.07), matSecondaryDark);
+      handleBar.position.set(-0.08, 0, cabD - 0.36);
+      handleBar.userData.slotId = slotId;
+      doorPivot.add(handleBar);
+      pickableMeshes.push(handleBar);
+
+      // Sliding Stainless Mortuary Tray inside Chiller (glides smoothly out to -X!)
+      const moverGroup = new THREE.Group();
+      moverGroup.position.set(wx, 0.42, wz);
+      chGroup.add(moverGroup);
+
+      const trayDeck = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.1, 1.06), matStainless);
+      trayDeck.castShadow = true;
+      trayDeck.receiveShadow = true;
+      trayDeck.userData.slotId = slotId;
+      moverGroup.add(trayDeck);
+      pickableMeshes.push(trayDeck);
+
+      const emptyMesh = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.06, 0.88), matWhite);
+      emptyMesh.position.y = 0.08;
+      emptyMesh.userData.slotId = slotId;
+      moverGroup.add(emptyMesh);
+      pickableMeshes.push(emptyMesh);
+
+      const occupiedGroup = new THREE.Group();
+      const shroudMat = new THREE.MeshStandardMaterial({ color: 0x34346a, roughness: 0.48, metalness: 0.08 });
+
+      const chBody = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.24, 0.78), shroudMat);
+      chBody.position.set(-0.04, 0.18, 0);
+      chBody.castShadow = true;
+      chBody.userData.slotId = slotId;
+      occupiedGroup.add(chBody);
+      pickableMeshes.push(chBody);
+
+      const chBolster = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.2, 0.56), matLavender);
+      chBolster.position.set(0.58, 0.24, 0);
+      chBolster.castShadow = true;
+      chBolster.userData.slotId = slotId;
+      occupiedGroup.add(chBolster);
+      pickableMeshes.push(chBolster);
+
+      const isolationRim = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9, 0.48, 0.98),
+        new THREE.MeshStandardMaterial({
+          color: 0xf43f5e,
+          emissive: 0xe11d48,
+          emissiveIntensity: 0.4,
+          transparent: true,
+          opacity: 0.25,
+        })
+      );
+      isolationRim.position.set(0, 0.28, 0);
+      isolationRim.visible = false;
+      occupiedGroup.add(isolationRim);
+
+      moverGroup.add(occupiedGroup);
+
+      handlesMap.set(slotId, {
+        slotId,
+        kind: 'chiller',
+        wx,
+        wz,
+        dir,
+        moverGroup,
+        doorPivot,
+        chamberGlowMat,
+        emptyMesh,
+        occupiedGroup,
+        shroudMat,
+        isolationRim,
+        ledMat,
+        padMat,
+        ringMat,
+        rippleMesh,
+        rippleMat,
+        rippleProgress: 0,
+        pullCurrent: 0,
+        pullVelocity: 0,
+        liftCurrent: 0,
+        doorAngleCurrent: 0,
+        labelAnchor: new THREE.Vector3(wx, 2.08, wz),
+        focusCamPos: new THREE.Vector3(3.1, 11.4, wz * 0.45 + 5.8),
+        focusLookAt: new THREE.Vector3(5.2, 0.65, wz * 0.8),
+      });
+    });
+
+    handlesMapRef.current = handlesMap;
+
+    // Apply initial states immediately
+    slotDataList.forEach(({ slotId, occupant, kind, palette, matchesFilter }) => {
+      const h = handlesMap.get(slotId);
       if (!h) return;
       h.emptyMesh.visible = !occupant;
       h.occupiedGroup.visible = !!occupant;
@@ -780,61 +896,53 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       h.shroudMat.color.setHex(palette.shroud);
       h.ledMat.color.setHex(palette.led);
       h.ledMat.emissive.setHex(palette.led);
-      h.ledMat.emissiveIntensity = matchesFilter ? 1.15 : 0.2;
+      h.ledMat.emissiveIntensity = matchesFilter ? 1.25 : 0.2;
       h.padMat.color.setHex(palette.pad);
       h.ringMat.color.setHex(palette.ring);
+      h.rippleMat.color.setHex(palette.led);
     });
 
-    // === Raycasting & Pointer Interaction ===
+    // === Static Pointer Raycasting (NO Drag / NO Zoom — Pure Click & Hover!) ===
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    let downPos = { x: 0, y: 0 };
 
-    const getHitBedId = (clientX: number, clientY: number): number | null => {
+    const getHitSlotId = (clientX: number, clientY: number): string | null => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(pickableMeshes, false);
       for (const hit of hits) {
-        const id = hit.object.userData?.bedId;
-        if (typeof id === 'number') return id;
+        const sid = hit.object.userData?.slotId;
+        if (typeof sid === 'string') return sid;
       }
       return null;
     };
 
-    const onPointerDown = (e: PointerEvent) => {
-      downPos = { x: e.clientX, y: e.clientY };
-    };
-
     const onPointerMove = (e: PointerEvent) => {
-      const hitId = getHitBedId(e.clientX, e.clientY);
-      if (hitId !== stateRef.current.hoveredBedId) {
-        stateRef.current.hoveredBedId = hitId;
-        setHoveredBedId(hitId);
-        renderer.domElement.style.cursor = hitId ? 'pointer' : 'grab';
+      const hitId = getHitSlotId(e.clientX, e.clientY);
+      if (hitId !== stateRef.current.hoveredSlotId) {
+        stateRef.current.hoveredSlotId = hitId;
+        setHoveredSlotId(hitId);
+        renderer.domElement.style.cursor = hitId ? 'pointer' : 'default';
       }
     };
 
-    const onPointerUp = (e: PointerEvent) => {
-      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-      if (dist < 6) {
-        const hitId = getHitBedId(e.clientX, e.clientY);
-        if (hitId !== null) {
-          stateRef.current.onSelectBed(hitId);
-        }
+    const onClick = (e: MouseEvent) => {
+      const hitId = getHitSlotId(e.clientX, e.clientY);
+      if (hitId) {
+        stateRef.current.triggerSlotClick(hitId);
       }
     };
 
-    renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointermove', onPointerMove);
-    renderer.domElement.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('click', onClick);
 
-    // === Resize Observer ===
     const onResize = () => {
       if (!container) return;
       const w = Math.max(200, container.clientWidth);
       const h = Math.max(200, container.clientHeight);
+      camera.fov = computeFov(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -842,72 +950,123 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
 
-    // === Zone Label Anchors ===
+    // Room Zone Tags
     const zoneAnchors: Record<string, THREE.Vector3> = {
-      pemulasaraan: new THREE.Vector3(-6.5, 2.25, -2.75),
-      petugas: new THREE.Vector3(-6.45, 1.85, 2.75),
-      ambulans: new THREE.Vector3(7.4, 1.55, 0),
+      pemulasaraan: new THREE.Vector3(-7.75, 1.5, -2.75),
+      petugas: new THREE.Vector3(-7.75, 1.85, 2.75),
+      beds: new THREE.Vector3(-2.0, 2.35, -5.05),
+      chiller: new THREE.Vector3(6.35, 2.55, -4.95),
     };
 
-    // === 60 FPS Animation Loop ===
+    // === Silky 60 FPS Cinematic Motion Loop ===
     const tempVec = new THREE.Vector3();
+    const desiredCamPos = OVERVIEW_CAM_POS.clone();
+    const desiredLookAt = OVERVIEW_LOOK_AT.clone();
     let rafId = 0;
     const clock = new THREE.Clock();
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      controls.autoRotate = stateRef.current.autoRotate;
+      const activeFocusId = stateRef.current.selectedSlotId || stateRef.current.animatingSlotId;
+      const focusedHandle = activeFocusId ? handlesMap.get(activeFocusId) : undefined;
 
-      // Smooth Camera Preset Transitions
-      if (cameraLerpRef.current.active) {
-        camera.position.lerp(cameraLerpRef.current.pos, 0.085);
-        controls.target.lerp(cameraLerpRef.current.target, 0.085);
-        if (
-          camera.position.distanceTo(cameraLerpRef.current.pos) < 0.06 &&
-          controls.target.distanceTo(cameraLerpRef.current.target) < 0.04
-        ) {
-          cameraLerpRef.current.active = false;
-        }
+      // Smooth Cinematic Camera Auto-Focus on Click, Returns to Static Top POV on Close
+      if (focusedHandle) {
+        desiredCamPos.copy(focusedHandle.focusCamPos);
+        desiredLookAt.copy(focusedHandle.focusLookAt);
+        focusSpot.position.lerp(
+          new THREE.Vector3(focusedHandle.wx, 3.6, focusedHandle.wz),
+          0.12
+        );
+        focusSpot.intensity += (2.2 - focusSpot.intensity) * 0.12;
+      } else {
+        desiredCamPos.copy(OVERVIEW_CAM_POS);
+        desiredLookAt.copy(OVERVIEW_LOOK_AT);
+        focusSpot.intensity += (0 - focusSpot.intensity) * 0.1;
       }
-      controls.update();
 
-      // Dynamic 2-Far / 2-Near Cutaway Walls (Unobstructed 360° Viewing)
-      const camPos = camera.position;
-      const northFar = camPos.z >= 0;
-      const westFar = camPos.x >= 0;
-      walls.north.tallGroup.visible = northFar;
-      walls.north.curbGroup.visible = !northFar;
-      walls.south.tallGroup.visible = !northFar;
-      walls.south.curbGroup.visible = northFar;
-      walls.west.tallGroup.visible = westFar;
-      walls.west.curbGroup.visible = !westFar;
-      walls.east.tallGroup.visible = !westFar;
-      walls.east.curbGroup.visible = westFar;
+      camera.position.lerp(desiredCamPos, 0.09);
+      currentLookAt.lerp(desiredLookAt, 0.09);
+      camera.lookAt(currentLookAt);
 
-      // Animate Bed Slide-Out, Infectious Pulse & Project Floating HTML Labels
       const cw = container.clientWidth;
       const ch = container.clientHeight;
 
       handlesMap.forEach((h) => {
-        const isSel = stateRef.current.selectedBedId === h.bedId;
-        const isHov = stateRef.current.hoveredBedId === h.bedId;
-        const targetPull = isSel ? 0.56 : isHov ? 0.2 : 0;
-        h.pullCurrent += (targetPull - h.pullCurrent) * 0.14;
-        h.stretcherGroup.position.z = h.baseZ + h.dir * h.pullCurrent;
+        const isActive = activeFocusId === h.slotId;
+        const isHovered = stateRef.current.hoveredSlotId === h.slotId;
 
-        // Subtle pulsing for infectious beds
-        if (h.isolationRim.visible) {
-          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 3.8);
-          h.ringMat.opacity = 0.45 + 0.55 * pulse;
-          h.ledMat.emissiveIntensity = 0.9 + 1.1 * pulse;
-        } else if (isSel || isHov) {
-          h.ringMat.opacity = 1.0;
+        // Spring-damped slide motion
+        const targetPull =
+          h.kind === 'chiller'
+            ? isActive
+              ? 1.55
+              : isHovered
+                ? 0.32
+                : 0
+            : isActive
+              ? 0.88
+              : isHovered
+                ? 0.22
+                : 0;
+
+        // Spring physics for tactile overshoot motion
+        const stiffness = 0.16;
+        const damping = 0.72;
+        const force = (targetPull - h.pullCurrent) * stiffness;
+        h.pullVelocity = (h.pullVelocity + force) * damping;
+        h.pullCurrent += h.pullVelocity;
+
+        // Subtle buoyant vertical elevation when active
+        const targetLift = isActive ? 0.12 + Math.sin(elapsed * 4.2) * 0.025 : isHovered ? 0.03 : 0;
+        h.liftCurrent += (targetLift - h.liftCurrent) * 0.14;
+
+        if (h.kind === 'bed') {
+          h.moverGroup.position.z = h.wz + h.dir * h.pullCurrent;
+          h.moverGroup.position.y = h.liftCurrent;
+        } else {
+          // Chiller vault door swings smoothly open + tray glides out along -X
+          const targetDoor = isActive ? -Math.PI * 0.62 : isHovered ? -Math.PI * 0.16 : 0;
+          h.doorAngleCurrent += (targetDoor - h.doorAngleCurrent) * 0.14;
+          if (h.doorPivot) {
+            h.doorPivot.rotation.y = h.doorAngleCurrent;
+          }
+          h.moverGroup.position.x = h.wx + h.dir * h.pullCurrent;
+          h.moverGroup.position.y = 0.42 + h.liftCurrent * 0.4;
+          if (h.chamberGlowMat) {
+            const wantGlow = isActive ? 0.82 : isHovered ? 0.48 : 0.25;
+            h.chamberGlowMat.opacity += (wantGlow - h.chamberGlowMat.opacity) * 0.14;
+          }
         }
 
-        // Update projected HTML badge transform
-        const el = labelElsRef.current[h.bedId];
+        // Expanding floor ripple wave upon click
+        if (h.rippleProgress > 0) {
+          h.rippleProgress += dt * 1.45;
+          if (h.rippleProgress >= 1) {
+            h.rippleProgress = 0;
+            h.rippleMat.opacity = 0;
+          } else {
+            const ease = 1 - Math.pow(1 - h.rippleProgress, 3);
+            const scale = 0.85 + ease * 1.65;
+            h.rippleMesh.scale.set(scale, scale, 1);
+            h.rippleMat.opacity = (1 - h.rippleProgress) * 0.85;
+          }
+        }
+
+        // Infectious pulse or active beacon glow
+        if (h.isolationRim.visible) {
+          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4.0);
+          h.ringMat.opacity = 0.45 + 0.55 * pulse;
+          h.ledMat.emissiveIntensity = 1.0 + 1.2 * pulse;
+        } else if (isActive) {
+          h.ledMat.emissiveIntensity = 1.8 + 0.5 * Math.sin(elapsed * 5.0);
+        }
+
+        // Project crisp HTML badge
+        const el = labelElsRef.current[h.slotId];
         if (el) {
           if (!stateRef.current.showLabels) {
             el.style.opacity = '0';
@@ -929,7 +1088,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         }
       });
 
-      // Project supporting zone tags
+      // Project zone tags
       Object.entries(zoneAnchors).forEach(([key, anchor]) => {
         const el = zoneLabelElsRef.current[key];
         if (!el) return;
@@ -943,7 +1102,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
           const x = (tempVec.x * 0.5 + 0.5) * cw;
           const y = (-tempVec.y * 0.5 + 0.5) * ch;
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-          el.style.opacity = '0.92';
+          el.style.opacity = '0.94';
         } else {
           el.style.opacity = '0';
         }
@@ -957,11 +1116,8 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     return () => {
       cancelAnimationFrame(rafId);
       ro.disconnect();
-      controls.removeEventListener('start', onControlStart);
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
-      renderer.domElement.removeEventListener('pointerup', onPointerUp);
-      controls.dispose();
+      renderer.domElement.removeEventListener('click', onClick);
       floorTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -970,237 +1126,149 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     };
   }, []);
 
-  const moveCameraTo = (presetKey: 'iso' | 'top' | 'corridor') => {
-    const p = CAMERA_PRESETS[presetKey];
-    cameraLerpRef.current = {
-      active: true,
-      pos: new THREE.Vector3(...p.pos),
-      target: new THREE.Vector3(...p.target),
-    };
-    setAutoRotate(false);
-    setActivePreset(presetKey);
-  };
-
-  const focusOnBed = (bedId: number) => {
-    const h = bedHandlesRef.current.get(bedId);
-    if (!h) return;
-    cameraLerpRef.current = {
-      active: true,
-      pos: new THREE.Vector3(h.wx + (h.wx >= 0 ? -3.4 : 3.4), 4.6, h.baseZ + h.dir * 5.2),
-      target: new THREE.Vector3(h.wx, 0.7, h.baseZ),
-    };
-    setAutoRotate(false);
-    setActivePreset('custom');
-  };
-
-  const handleZoom = (factor: number) => {
-    const cam = cameraRef.current;
-    const ctrl = controlsRef.current;
-    if (!cam || !ctrl) return;
-    const dir = cam.position.clone().sub(ctrl.target);
-    const nextLen = THREE.MathUtils.clamp(dir.length() * factor, 7.5, 24);
-    dir.setLength(nextLen);
-    cameraLerpRef.current = {
-      active: true,
-      pos: ctrl.target.clone().add(dir),
-      target: ctrl.target.clone(),
-    };
-  };
-
   if (webglError) {
     return (
       <div className="rounded-2xl bg-white border border-[#A5A5DF] p-8 text-center space-y-3">
         <p className="text-base font-semibold text-[#17172B]">
           Perangkat ini tidak mendukung WebGL 3D secara penuh.
         </p>
-        <p className="text-sm text-[#6565A8]">
-          Anda tetap dapat menggunakan tampilan Peta 10 Bed dalam mode Grid 2D interaktif.
-        </p>
         <button
           onClick={onSwitchTo2D}
           className="px-5 py-2.5 rounded-full bg-[#34346A] text-white text-sm font-medium hover:bg-[#6565A8] transition cursor-pointer"
         >
-          Buka Peta 10 Bed Mode 2D
+          Buka Peta Bed & Chiller Mode 2D
         </button>
       </div>
     );
   }
 
+  const activeMotionSlot = animatingSlotId || selectedSlotId;
+
   return (
     <div className="rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
-      {/* 3D Camera Controls Bar */}
-      <div className="px-4 py-3 border-b border-[#D7D5FF] bg-[#FAF9FF] flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            onClick={() => moveCameraTo('iso')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-              activePreset === 'iso'
-                ? 'bg-[#34346A] text-white shadow-xs'
-                : 'bg-white text-[#17172B] border border-[#A5A5DF] hover:bg-[#D7D5FF]/60'
-            }`}
-          >
-            <Compass className="w-3.5 h-3.5" />
-            3D Isometrik
-          </button>
-          <button
-            onClick={() => moveCameraTo('top')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-              activePreset === 'top'
-                ? 'bg-[#34346A] text-white shadow-xs'
-                : 'bg-white text-[#17172B] border border-[#A5A5DF] hover:bg-[#D7D5FF]/60'
-            }`}
-          >
-            <Maximize2 className="w-3.5 h-3.5" />
-            Denah Atas
-          </button>
-          <button
-            onClick={() => moveCameraTo('corridor')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-              activePreset === 'corridor'
-                ? 'bg-[#34346A] text-white shadow-xs'
-                : 'bg-white text-[#17172B] border border-[#A5A5DF] hover:bg-[#D7D5FF]/60'
-            }`}
-          >
-            <Focus className="w-3.5 h-3.5" />
-            Koridor Tengah
-          </button>
-          {infectiousBed?.bedId && (
-            <button
-              onClick={() => {
-                focusOnBed(infectiousBed.bedId!);
-                onSelectBed(infectiousBed.bedId!);
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100 transition cursor-pointer"
-            >
-              <ShieldAlert className="w-3.5 h-3.5" />
-              Fokus Infeksius (Bed {String(infectiousBed.bedId).padStart(2, '0')})
-            </button>
-          )}
+      {/* Top Info Bar (Static POV Badge + Label Toggle) */}
+      <div className="px-4 py-3 border-b border-[#D7D5FF] bg-[#FAF9FF] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#34346A] text-white font-semibold">
+            <Lock className="w-3.5 h-3.5" />
+            Peta 3D Statis — POV Atas
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-300 font-semibold">
+            <Snowflake className="w-3.5 h-3.5" />
+            4 Unit Chiller Aktif (1.8°C – 2.1°C)
+          </span>
+          <span className="hidden sm:inline-flex items-center gap-1 text-[#6565A8]">
+            <Sparkles className="w-3.5 h-3.5 text-[#6565A8]" />
+            Klik Bed atau Chiller untuk melihat animasi fokus & detail
+          </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={() => setShowLabels((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
-              showLabels
-                ? 'bg-[#D7D5FF] text-[#17172B] border-[#6565A8]'
-                : 'bg-white text-[#6565A8] border-[#A5A5DF]'
-            }`}
-          >
-            <Eye className="w-3.5 h-3.5" />
-            Label Bed
-          </button>
-          <button
-            onClick={() => setAutoRotate((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
-              autoRotate
-                ? 'bg-[#6565A8] text-white border-[#6565A8]'
-                : 'bg-white text-[#17172B] border-[#A5A5DF] hover:bg-[#D7D5FF]/60'
-            }`}
-          >
-            <RotateCw className={`w-3.5 h-3.5 ${autoRotate ? 'animate-spin' : ''}`} />
-            Putar
-          </button>
-          <button
-            onClick={() => handleZoom(0.84)}
-            className="w-8 h-8 rounded-full border border-[#A5A5DF] bg-white text-[#17172B] hover:bg-[#D7D5FF]/60 flex items-center justify-center transition cursor-pointer"
-            title="Perbesar"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => handleZoom(1.18)}
-            className="w-8 h-8 rounded-full border border-[#A5A5DF] bg-white text-[#17172B] hover:bg-[#D7D5FF]/60 flex items-center justify-center transition cursor-pointer"
-            title="Perkecil"
-          >
-            <ZoomOut className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => moveCameraTo('iso')}
-            className="w-8 h-8 rounded-full border border-[#A5A5DF] bg-white text-[#17172B] hover:bg-[#D7D5FF]/60 flex items-center justify-center transition cursor-pointer"
-            title="Reset Sudut Kamera"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <button
+          onClick={() => setShowLabels((v) => !v)}
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold border transition cursor-pointer ${
+            showLabels
+              ? 'bg-[#D7D5FF] text-[#17172B] border-[#6565A8]'
+              : 'bg-white text-[#6565A8] border-[#A5A5DF]'
+          }`}
+        >
+          <Eye className="w-3.5 h-3.5" />
+          {showLabels ? 'Label Aktif' : 'Tampilkan Label'}
+        </button>
       </div>
 
-      {/* Interactive 3D Stage */}
+      {/* Static Top-Down 3D Stage */}
       <div
-        className="relative w-full h-[460px] sm:h-[520px] overflow-hidden select-none"
+        className="relative w-full h-[460px] sm:h-[530px] overflow-hidden select-none"
         style={{
-          background: 'radial-gradient(circle at 50% 35%, #F8F6FF 0%, #EAE5FF 68%, #DFD9FF 100%)',
+          background:
+            'radial-gradient(circle at 50% 40%, #FAF8FF 0%, #ECE8FF 68%, #DFD9FF 100%)',
         }}
       >
         <div ref={mountRef} className="w-full h-full" />
 
-        {/* Subtle Top-Left Controls Hint */}
-        <div className="pointer-events-none absolute top-3.5 left-3.5 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-[#A5A5DF]/70 shadow-xs text-xs text-[#34346A]">
-          <span className="w-2 h-2 rounded-full bg-[#6565A8]" />
-          <span>
-            <strong>Geser</strong> putar 360° · <strong>Scroll</strong> zoom · <strong>Klik Bed 01–10</strong> untuk aksi cepat
-          </span>
-        </div>
+        {/* Live Motion Status Banner when a Bed/Chiller is clicked */}
+        {activeMotionSlot && (
+          <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-[#17172B]/90 text-white text-xs font-semibold shadow-xl border border-[#A5A5DF]/60 flex items-center gap-2 animate-pulse">
+            <Sparkles className="w-3.5 h-3.5 text-[#D7D5FF]" />
+            <span>
+              Memfokuskan {formatSlotLabel(activeMotionSlot)} ({getSlotTemperature(activeMotionSlot)})...
+            </span>
+          </div>
+        )}
 
-        {/* Floating Projected Room Zone Tags */}
+        {/* Room Zone Header Tags */}
+        <div
+          ref={(el) => {
+            zoneLabelElsRef.current.beds = el;
+          }}
+          className="pointer-events-none absolute top-0 left-0 px-3 py-1 rounded-full bg-[#34346A]/90 text-white text-[11px] font-semibold tracking-wide shadow-sm whitespace-nowrap"
+          style={{ opacity: 0 }}
+        >
+          Zona 10 Bed Jenazah (B01 – B10)
+        </div>
+        <div
+          ref={(el) => {
+            zoneLabelElsRef.current.chiller = el;
+          }}
+          className="pointer-events-none absolute top-0 left-0 px-3 py-1 rounded-full bg-cyan-700/95 text-white text-[11px] font-semibold tracking-wide shadow-sm whitespace-nowrap flex items-center gap-1"
+          style={{ opacity: 0 }}
+        >
+          <Snowflake className="w-3 h-3" />
+          Unit Chiller Pendingin (2°C)
+        </div>
         <div
           ref={(el) => {
             zoneLabelElsRef.current.pemulasaraan = el;
           }}
-          className="pointer-events-none absolute top-0 left-0 px-2.5 py-1 rounded-full bg-[#17172B]/80 text-white text-[11px] font-medium tracking-wide shadow-sm whitespace-nowrap transition-opacity"
+          className="pointer-events-none absolute top-0 left-0 px-2.5 py-0.5 rounded-full bg-[#17172B]/80 text-white text-[11px] font-medium whitespace-nowrap"
           style={{ opacity: 0 }}
         >
-          Zona Pemulasaraan
+          Pemulasaraan
         </div>
         <div
           ref={(el) => {
             zoneLabelElsRef.current.petugas = el;
           }}
-          className="pointer-events-none absolute top-0 left-0 px-2.5 py-1 rounded-full bg-[#34346A]/85 text-white text-[11px] font-medium tracking-wide shadow-sm whitespace-nowrap transition-opacity"
+          className="pointer-events-none absolute top-0 left-0 px-2.5 py-0.5 rounded-full bg-[#17172B]/80 text-white text-[11px] font-medium whitespace-nowrap"
           style={{ opacity: 0 }}
         >
-          Pos Petugas SIMRS
-        </div>
-        <div
-          ref={(el) => {
-            zoneLabelElsRef.current.ambulans = el;
-          }}
-          className="pointer-events-none absolute top-0 left-0 px-2.5 py-1 rounded-full bg-[#6565A8]/90 text-white text-[11px] font-medium tracking-wide shadow-sm whitespace-nowrap transition-opacity"
-          style={{ opacity: 0 }}
-        >
-          Pintu Akses Ambulans →
+          Pos Petugas
         </div>
 
-        {/* Floating Projected Interactive Bed 01 - Bed 10 Pills */}
-        {bedDataList.map(({ id, occupant, palette, matchesFilter }) => {
-          const isSelected = selectedBedId === id;
-          const isHovered = hoveredBedId === id;
+        {/* Floating Projected Clickable Pills for All 10 Beds + 4 Chillers */}
+        {slotDataList.map(({ slotId, isChiller, occupant, palette, matchesFilter }) => {
+          const isSelected = activeMotionSlot === slotId;
+          const isHovered = hoveredSlotId === slotId;
           const shortName = occupant
-            ? occupant.nama.split(' ').slice(0, 2).join(' ')
-            : 'Kosong';
+            ? occupant.nama.replace(/^(Tn\.|Ny\.)\s*/i, '').split(' ')[0]
+            : isChiller
+              ? getSlotTemperature(slotId)
+              : 'Kosong';
 
           return (
             <button
-              key={id}
+              key={slotId}
               ref={(el) => {
-                labelElsRef.current[id] = el;
+                labelElsRef.current[slotId] = el;
               }}
-              onClick={() => onSelectBed(id)}
+              onClick={() => triggerSlotClick(slotId)}
               onMouseEnter={() => {
-                stateRef.current.hoveredBedId = id;
-                setHoveredBedId(id);
+                stateRef.current.hoveredSlotId = slotId;
+                setHoveredSlotId(slotId);
               }}
               onMouseLeave={() => {
-                stateRef.current.hoveredBedId = null;
-                setHoveredBedId(null);
+                stateRef.current.hoveredSlotId = null;
+                setHoveredSlotId(null);
               }}
-              className={`absolute top-0 left-0 px-2.5 py-1 rounded-full text-xs font-semibold shadow-md border flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              className={`absolute top-0 left-0 px-2.5 py-1 rounded-full text-xs font-semibold shadow-md border flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all duration-150 ${
                 isSelected
-                  ? 'bg-[#34346A] text-white border-[#17172B] ring-2 ring-[#A5A5DF]'
+                  ? 'bg-[#34346A] text-white border-[#17172B] ring-2 ring-[#A5A5DF] scale-110 z-20'
                   : isHovered
-                    ? 'bg-[#D7D5FF] text-[#17172B] border-[#6565A8]'
-                    : 'bg-white/95 text-[#17172B]'
-              } ${!matchesFilter ? 'opacity-40' : ''}`}
+                    ? 'bg-[#D7D5FF] text-[#17172B] border-[#6565A8] scale-105 z-10'
+                    : isChiller
+                      ? 'bg-cyan-50/95 text-cyan-950'
+                      : 'bg-white/95 text-[#17172B]'
+              } ${!matchesFilter ? 'opacity-35' : ''}`}
               style={{
                 borderColor: isSelected ? '#17172B' : palette.pillBorder,
                 opacity: 0,
@@ -1210,10 +1278,14 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: palette.dotHex }}
               />
-              <span>B{String(id).padStart(2, '0')}</span>
+              <span>{slotId}</span>
               <span
-                className={`hidden md:inline font-normal text-[11px] max-w-[92px] truncate ${
-                  isSelected ? 'text-[#D7D5FF]' : 'text-[#6565A8]'
+                className={`hidden md:inline font-normal text-[11px] max-w-[72px] truncate ${
+                  isSelected
+                    ? 'text-[#D7D5FF]'
+                    : isChiller
+                      ? 'text-cyan-800'
+                      : 'text-[#6565A8]'
                 }`}
               >
                 · {shortName}
@@ -1223,32 +1295,36 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         })}
       </div>
 
-      {/* Bottom Legend Bar */}
+      {/* Legend Bar */}
       <div className="px-4 py-3 border-t border-[#D7D5FF] bg-white flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-4 text-[#17172B]">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-3 h-3 rounded-full bg-[#A5A5DF] border border-[#6565A8]" />
-            Kosong / Tersedia
+            Bed Kosong
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-3 h-3 rounded-full bg-[#6565A8]" />
-            Terisi (Non-Infeksius)
+            Bed Terisi
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-3 h-3 rounded-full bg-[#0891B2]" />
+            Chiller Pendingin (2°C)
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-3 h-3 rounded-full bg-[#E11D48]" />
-            Infeksius / Penyakit Menular
+            Infeksius / Menular
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-3 h-3 rounded-full bg-[#D97706]" />
-            Siap Pulang (Tunggu Kasir)
+            Tunggu Kasir
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-3 h-3 rounded-full bg-[#059669]" />
-            Lunas / Siap Serah Terima
+            Lunas / Siap Pulang
           </span>
         </div>
         <span className="text-[#6565A8] font-medium">
-          Suhu Pendingin Ruangan: 4°C · Normal
+          Tampilan Statis Terkunci · Klik langsung unit untuk interaksi
         </span>
       </div>
     </div>

@@ -7,6 +7,7 @@ import {
   Lock,
   Printer,
   ShieldCheck,
+  Snowflake,
   Unlock,
 } from 'lucide-react';
 import { useMorgue } from '../context/MorgueContext';
@@ -14,7 +15,10 @@ import {
   PROCEDURE_CATALOG,
   calculateTotalCost,
   formatRupiah,
+  formatSlotLabel,
   getPaymentStatusLabel,
+  getSlotTemperature,
+  isChillerSlot,
   isPaymentValidated,
 } from '../data/seedData';
 import { CorpseRecord, PaymentStatus, PrintDocType } from '../types/morgue';
@@ -24,15 +28,14 @@ interface ProceduresBillingViewProps {
 }
 
 export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ onOpenPrint }) => {
-  const { role, setRole, corpses, toggleProcedure, validatePayment } = useMorgue();
+  const { role, corpses, toggleProcedure, validatePayment } = useMorgue();
   const activeCorpses = corpses.filter((c) => c.status !== 'sudah_pulang');
   const [selectedId, setSelectedId] = useState<string>(
-    activeCorpses.find((c) => c.bedId === 7)?.id ?? activeCorpses[0]?.id ?? ''
+    activeCorpses.find((c) => c.slotId === 'B07')?.id ?? activeCorpses[0]?.id ?? ''
   );
   const [billingNote, setBillingNote] = useState('');
 
-  const selected =
-    activeCorpses.find((c) => c.id === selectedId) ?? activeCorpses[0] ?? null;
+  const selected = activeCorpses.find((c) => c.id === selectedId) ?? activeCorpses[0] ?? null;
 
   if (!selected) {
     return (
@@ -42,9 +45,10 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
     );
   }
 
-  const totalCost = calculateTotalCost(selected.tindakan);
+  const totalCost = calculateTotalCost(selected.tindakan, selected.storageKind);
   const paid = isPaymentValidated(selected.kasir.statusPembayaran);
-  const canEditProc = role === 'petugas' || role === 'kepala' || role === 'admin';
+  const isChiller = isChillerSlot(selected.slotId);
+  const canEditProc = role === 'petugas' || role === 'kepala';
   const canValidateKasir = role === 'kasir' || role === 'kepala';
 
   const handleValidate = (status: PaymentStatus) => {
@@ -54,19 +58,20 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      {/* Left Selector: Active Corpses in Mortuary */}
+      {/* Left Selector */}
       <div className="lg:col-span-4 rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
         <div className="px-4 py-3.5 bg-[#34346A] text-white">
           <h2 className="text-sm font-bold">Daftar Jenazah Aktif ({activeCorpses.length})</h2>
           <p className="text-[11px] text-[#D7D5FF]">
-            Pilih jenazah untuk kelola pemulasaraan & validasi kasir
+            Pilih jenazah (Bed / Chiller) untuk pemulasaraan &amp; validasi kasir
           </p>
         </div>
         <div className="p-3 space-y-2">
           {activeCorpses.map((item) => {
             const isSel = item.id === selected.id;
             const itemPaid = isPaymentValidated(item.kasir.statusPembayaran);
-            const cost = calculateTotalCost(item.tindakan);
+            const cost = calculateTotalCost(item.tindakan, item.storageKind);
+            const itemChiller = isChillerSlot(item.slotId);
             return (
               <button
                 key={item.id}
@@ -78,8 +83,13 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#34346A] text-white">
-                    Bed {String(item.bedId).padStart(2, '0')}
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      itemChiller ? 'bg-cyan-700 text-white' : 'bg-[#34346A] text-white'
+                    }`}
+                  >
+                    {itemChiller && <Snowflake className="w-3 h-3" />}
+                    {formatSlotLabel(item.slotId)}
                   </span>
                   {itemPaid ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
@@ -104,19 +114,17 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
         </div>
       </div>
 
-      {/* Right Column: Pemulasaraan Checklist + Kasir Validation Gate */}
+      {/* Right Column */}
       <div className="lg:col-span-8 space-y-5">
-        {/* Card 1: Checklist Tindakan Pemulasaraan */}
         <div className="rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
           <div className="px-5 py-4 border-b border-[#D7D5FF] bg-[#FAF9FF] flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-[#17172B] flex items-center gap-2">
                 <ClipboardCheck className="w-4 h-4 text-[#6565A8]" />
-                Tindakan Pemulasaraan — {selected.nama} (Bed{' '}
-                {String(selected.bedId).padStart(2, '0')})
+                Tindakan Pemulasaraan — {selected.nama} ({formatSlotLabel(selected.slotId)})
               </h3>
               <p className="text-xs text-[#6565A8]">
-                Centang tindakan yang dilakukan; total biaya terhitung otomatis
+                Centang tindakan yang dilakukan; biaya pemulasaraan &amp; chiller terhitung otomatis
               </p>
             </div>
             <div className="px-4 py-1.5 rounded-full bg-[#34346A] text-white text-sm font-bold">
@@ -125,15 +133,32 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
           </div>
 
           <div className="p-5 space-y-2.5">
+            {isChiller && (
+              <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-cyan-300 bg-cyan-50/70">
+                <div className="flex items-start gap-3">
+                  <Snowflake className="w-4 h-4 mt-0.5 text-cyan-700 shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-cyan-950">
+                      Fasilitas Chiller Pendingin ({getSlotTemperature(selected.slotId)})
+                    </p>
+                    <p className="text-xs text-cyan-800">
+                      Otomatis ditambahkan untuk jenazah di unit pendingin Chiller
+                    </p>
+                  </div>
+                </div>
+                <span className="text-sm font-bold text-cyan-900 shrink-0">
+                  {formatRupiah(300000)}
+                </span>
+              </div>
+            )}
+
             {PROCEDURE_CATALOG.map((proc) => {
               const checked = selected.tindakan[proc.id];
               return (
                 <label
                   key={proc.id}
                   className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition ${
-                    checked
-                      ? 'bg-[#F5F2FF] border-[#6565A8]'
-                      : 'bg-white border-[#D7D5FF]'
+                    checked ? 'bg-[#F5F2FF] border-[#6565A8]' : 'bg-white border-[#D7D5FF]'
                   } ${canEditProc ? 'cursor-pointer hover:border-[#34346A]' : 'opacity-90'}`}
                 >
                   <div className="flex items-start gap-3">
@@ -158,14 +183,14 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
 
             {!canEditProc && (
               <p className="text-xs text-[#6565A8] pt-1">
-                * Mode hanya-baca untuk checklist tindakan. Pindah ke role{' '}
-                <strong>Petugas Kamar Jenazah</strong> untuk mengubah tindakan.
+                * Mode hanya-baca untuk checklist tindakan (hanya dapat diubah oleh Petugas Kamar
+                Jenazah atau Kepala Instalasi).
               </p>
             )}
           </div>
         </div>
 
-        {/* Card 2: Kunci Validasi Pembayaran Kasir */}
+        {/* Kunci Validasi Kasir */}
         <div
           className={`rounded-2xl border-2 shadow-sm overflow-hidden ${
             paid ? 'bg-emerald-50/40 border-emerald-400' : 'bg-white border-[#34346A]'
@@ -197,7 +222,7 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
           <div className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#F5F2FF] border border-[#D7D5FF]">
               <div>
-                <p className="text-xs text-[#6565A8]">Total Tagihan Pemulasaraan & Fasilitas</p>
+                <p className="text-xs text-[#6565A8]">Total Tagihan Pemulasaraan &amp; Fasilitas</p>
                 <p className="text-2xl font-bold text-[#17172B]">{formatRupiah(totalCost)}</p>
               </div>
               {paid ? (
@@ -225,7 +250,7 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                   value={billingNote}
                   onChange={(e) => setBillingNote(e.target.value)}
                   placeholder="Catatan Kasir (mis. No. Kwitansi / No. SEP BPJS / Keterangan Bebas Biaya)..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#A5A5DF] text-xs focus:outline-none focus:border-[#34346A]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#A5A5DF] text-xs"
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -259,21 +284,12 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                 </div>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                <span>
-                  Tombol validasi pembayaran hanya dapat ditekan oleh role{' '}
-                  <strong>Kasir (Billing)</strong>.
-                </span>
-                <button
-                  onClick={() => setRole('kasir')}
-                  className="px-3.5 py-1.5 rounded-full bg-[#34346A] text-white font-semibold hover:bg-[#6565A8] transition cursor-pointer"
-                >
-                  Pindah ke Role Kasir (1-Klik)
-                </button>
+              <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                Hak akses terbatas: tombol validasi pembayaran hanya tersedia saat login menggunakan
+                akun <strong>Kasir (Billing)</strong> atau <strong>Kepala Instalasi</strong>.
               </div>
             )}
 
-            {/* Instant Print Surat Jalan Button */}
             <div className="pt-3 border-t border-[#D7D5FF] flex flex-wrap items-center justify-end gap-2">
               <button
                 onClick={() => onOpenPrint(selected, 'surat_kematian')}
