@@ -233,6 +233,19 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     void refreshSatusehat();
   }, []);
 
+  useEffect(() => {
+    const handleStorageSync = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY) return;
+      const next = loadInitialState();
+      setCorpses(next.corpses);
+      setOrders(next.orders);
+      setLogs(next.logs);
+    };
+
+    window.addEventListener('storage', handleStorageSync);
+    return () => window.removeEventListener('storage', handleStorageSync);
+  }, []);
+
   const recordSatusehatTx = (tx?: SatusehatTransactionItem) => {
     if (!tx) return;
     setSatusehatTransactions((prev) => [tx, ...prev].slice(0, 60));
