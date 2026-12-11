@@ -165,6 +165,11 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
               </h3>
               <p className="text-xs text-[#6565A8]">
                 Isi penyebab kematian, catatan pemeriksaan luar / visum, dan persetujuan dokter
+                {selected.satusehat?.compositionId && (
+                  <span className="ml-1.5 text-emerald-700 font-semibold">
+                    · SATUSEHAT: SKK &amp; ICD-10 {selected.satusehat.icd10Code} terkirim
+                  </span>
+                )}
               </p>
             </div>
             {selected.dokter.disetujui ? (

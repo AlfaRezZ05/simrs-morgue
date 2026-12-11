@@ -110,6 +110,7 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                     ['Nama Lengkap', corpse.nama],
                     ['Nomor Rekam Medis (RM)', corpse.noRm],
                     ['NIK', corpse.nik],
+                    ['No. IHS SATUSEHAT', corpse.satusehat?.ihsNumber || '-'],
                     ['Umur / Jenis Kelamin', `${corpse.umur} Tahun / ${corpse.jenisKelamin}`],
                     ['Agama', corpse.agama],
                     ['Alamat', corpse.alamat],

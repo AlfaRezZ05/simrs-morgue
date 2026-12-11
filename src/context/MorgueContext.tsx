@@ -10,6 +10,9 @@ import {
   PaymentStatus,
   ProcedureId,
   RoleId,
+  SatusehatRecordMeta,
+  SatusehatStatusInfo,
+  SatusehatTransactionItem,
   TransferOrder,
 } from '../types/morgue';
 import {
@@ -18,6 +21,7 @@ import {
   INITIAL_CORPSES,
   INITIAL_LOGS,
   INITIAL_ORDERS,
+  PROCEDURE_CATALOG,
   ROLES,
   formatSlotLabel,
   getPaymentStatusLabel,
@@ -25,6 +29,16 @@ import {
   isPaymentValidated,
 } from '../data/seedData';
 import { verifyRoleCredentials } from '../data/authAccounts';
+import {
+  fetchSatusehatStatus,
+  fetchSatusehatTransactions,
+  lookupPatientIhsByNik,
+  syncAdmissionToSatusehat,
+  syncDeathCertificateToSatusehat,
+  syncHandoverToSatusehat,
+  syncLocationTransferToSatusehat,
+  syncProcedureToSatusehat,
+} from '../services/satusehatService';
 
 const STORAGE_KEY = 'simrs_famindrea_kmj_state_v2';
 const AUTH_SESSION_KEY = 'simrs_famindrea_kmj_session_v2';
@@ -123,6 +137,14 @@ interface MorgueContextValue {
   ) => void;
   createTransferOrder: (payload: CreateOrderPayload) => void;
   resetDemoData: () => void;
+  satusehatStatus: SatusehatStatusInfo | null;
+  satusehatTransactions: SatusehatTransactionItem[];
+  refreshSatusehat: () => Promise<void>;
+  lookupPatientIhs: (
+    nik: string,
+    nama?: string
+  ) => Promise<{ ok: boolean; ihsNumber?: string; error?: string }>;
+  resyncCorpseSatusehat: (corpseId: string) => Promise<void>;
 }
 
 const MorgueContext = createContext<MorgueContextValue | null>(null);
@@ -148,7 +170,15 @@ function loadInitialState(): StoredState {
     if (raw) {
       const parsed = JSON.parse(raw) as StoredState;
       if (Array.isArray(parsed.corpses) && Array.isArray(parsed.orders)) {
-        return parsed;
+        // Hydrate default SATUSEHAT metadata on existing saved seed records if absent
+        const seedById = new Map(INITIAL_CORPSES.map((item) => [item.id, item.satusehat]));
+        const hydratedCorpses = parsed.corpses.map((c) =>
+          c.satusehat ? c : { ...c, satusehat: seedById.get(c.id) ?? { syncStatus: 'pending' as const } }
+        );
+        return {
+          ...parsed,
+          corpses: hydratedCorpses,
+        };
       }
     }
   } catch {
@@ -183,6 +213,50 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [orders, setOrders] = useState<TransferOrder[]>(initial.orders);
   const [logs, setLogs] = useState<ActivityLog[]>(initial.logs);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [satusehatStatus, setSatusehatStatus] = useState<SatusehatStatusInfo | null>(null);
+  const [satusehatTransactions, setSatusehatTransactions] = useState<SatusehatTransactionItem[]>([]);
+
+  const refreshSatusehat = async () => {
+    try {
+      const [status, txRes] = await Promise.all([
+        fetchSatusehatStatus(),
+        fetchSatusehatTransactions(),
+      ]);
+      setSatusehatStatus(status);
+      setSatusehatTransactions(txRes.transactions);
+    } catch {
+      // Keep UI resilient even if proxy endpoint is temporarily unavailable
+    }
+  };
+
+  useEffect(() => {
+    void refreshSatusehat();
+  }, []);
+
+  const recordSatusehatTx = (tx?: SatusehatTransactionItem) => {
+    if (!tx) return;
+    setSatusehatTransactions((prev) => [tx, ...prev].slice(0, 60));
+    setSatusehatStatus((prev) =>
+      prev ? { ...prev, transactionCount: prev.transactionCount + 1 } : prev
+    );
+  };
+
+  const patchCorpseSatusehat = (corpseId: string, patch: Partial<SatusehatRecordMeta>) => {
+    setCorpses((prev) =>
+      prev.map((c) =>
+        c.id === corpseId
+          ? {
+              ...c,
+              satusehat: {
+                syncStatus: 'pending',
+                ...c.satusehat,
+                ...patch,
+              },
+            }
+          : c
+      )
+    );
+  };
 
   useEffect(() => {
     try {
@@ -342,6 +416,11 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       serahTerima: {
         sudahDiserahkan: false,
       },
+      satusehat: {
+        syncStatus: 'syncing',
+        encounterStatus: 'in-progress',
+        lastEvent: 'Mengirim Patient IHS & Encounter ke SATUSEHAT...',
+      },
     };
 
     setCorpses((prev) => [record, ...prev]);
@@ -359,6 +438,32 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const label = formatSlotLabel(payload.slotId);
     pushLog(`Menerima jenazah ${record.nama} (${record.asalRuangan}) dan ditempatkan di ${label}.`);
     notify(`${record.nama} berhasil ditempatkan di ${label}.`, 'success');
+
+    // Sync admission (Patient IHS + FHIR Encounter) to SATUSEHAT asynchronously
+    void syncAdmissionToSatusehat(record)
+      .then((res) => {
+        recordSatusehatTx(res.transaction);
+        patchCorpseSatusehat(record.id, {
+          ihsNumber: res.ihsNumber,
+          encounterId: res.encounterId,
+          locationId: res.locationId,
+          encounterStatus: 'in-progress',
+          syncStatus: res.ok ? 'synced' : 'error',
+          lastSyncedAt: res.syncedAt,
+          lastEvent: res.transaction.summary,
+          lastError: res.ok ? undefined : res.transaction.errorMessage,
+        });
+        pushLog(
+          `[SATUSEHAT] ${res.transaction.summary} (HTTP ${res.transaction.httpStatus}).`,
+          'Bridge SATUSEHAT FHIR',
+          role
+        );
+      })
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : 'Gagal terhubung ke SATUSEHAT';
+        patchCorpseSatusehat(record.id, { syncStatus: 'error', lastError: msg });
+      });
+
     return record;
   };
 
@@ -380,10 +485,38 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
     pushLog(`Memindahkan jenazah ${target.nama} dari ${oldLabel} ke ${newLabel}.`);
     notify(`${target.nama} dipindahkan ke ${newLabel}.`, 'success');
+
+    // Sync updated Location on FHIR Encounter to SATUSEHAT
+    patchCorpseSatusehat(corpseId, { syncStatus: 'syncing' });
+    void syncLocationTransferToSatusehat(target, targetSlotId)
+      .then((res) => {
+        recordSatusehatTx(res.transaction);
+        patchCorpseSatusehat(corpseId, {
+          ihsNumber: res.ihsNumber,
+          encounterId: res.encounterId,
+          locationId: res.locationId,
+          syncStatus: res.ok ? 'synced' : 'error',
+          lastSyncedAt: res.syncedAt,
+          lastEvent: res.transaction.summary,
+          lastError: res.ok ? undefined : res.transaction.errorMessage,
+        });
+        pushLog(
+          `[SATUSEHAT] ${res.transaction.summary} untuk ${target.nama} (HTTP ${res.transaction.httpStatus}).`,
+          'Bridge SATUSEHAT FHIR',
+          role
+        );
+      })
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : 'Gagal update lokasi SATUSEHAT';
+        patchCorpseSatusehat(corpseId, { syncStatus: 'error', lastError: msg });
+      });
+
     return true;
   };
 
   const toggleProcedure = (corpseId: string, procId: ProcedureId) => {
+    const target = corpses.find((c) => c.id === corpseId);
+    const nextChecked = target ? !target.tindakan[procId] : true;
     setCorpses((prev) =>
       prev.map((c) => {
         if (c.id !== corpseId) return c;
@@ -396,22 +529,51 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         };
       })
     );
+
+    if (target) {
+      const actor = currentUser?.displayName || 'Petugas Kamar Jenazah';
+      const procLabel = PROCEDURE_CATALOG.find((p) => p.id === procId)?.label ?? procId;
+      void syncProcedureToSatusehat(target, procId, nextChecked, actor)
+        .then((res) => {
+          recordSatusehatTx(res.transaction);
+          patchCorpseSatusehat(corpseId, {
+            procedureIds: {
+              ...(target.satusehat?.procedureIds ?? {}),
+              [procId]: res.procedureId,
+            },
+            syncStatus: res.ok ? 'synced' : 'error',
+            lastSyncedAt: res.syncedAt,
+            lastEvent: `${nextChecked ? 'Tindakan' : 'Batal tindakan'} ${procLabel} tersinkron`,
+            lastError: res.ok ? undefined : res.transaction.errorMessage,
+          });
+          pushLog(
+            `[SATUSEHAT] Procedure "${procLabel}" untuk ${target.nama} terkirim (HTTP ${res.transaction.httpStatus}).`,
+            'Bridge SATUSEHAT FHIR',
+            role
+          );
+        })
+        .catch(() => {
+          // Non-blocking background sync
+        });
+    }
   };
 
   const updateDoctorAssessment = (corpseId: string, patch: Partial<DoctorAssessment>) => {
     const target = corpses.find((c) => c.id === corpseId);
+    const approved = patch.disetujui ?? target?.dokter.disetujui ?? false;
+    const waktuPersetujuan = approved
+      ? target?.dokter.waktuPersetujuan || `${nowTimeWib()} WIB`
+      : undefined;
+
     setCorpses((prev) =>
       prev.map((c) => {
         if (c.id !== corpseId) return c;
-        const approved = patch.disetujui ?? c.dokter.disetujui;
         return {
           ...c,
           dokter: {
             ...c.dokter,
             ...patch,
-            waktuPersetujuan: approved
-              ? c.dokter.waktuPersetujuan || `${nowTimeWib()} WIB`
-              : undefined,
+            waktuPersetujuan,
           },
         };
       })
@@ -428,6 +590,43 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           : `Data medis ${target.nama} berhasil disimpan.`,
         'success'
       );
+
+      // Sync Condition (ICD-10) + Observation (Visum) + Composition (SKK) to SATUSEHAT
+      const updatedRecord: CorpseRecord = {
+        ...target,
+        dokter: {
+          ...target.dokter,
+          ...patch,
+          waktuPersetujuan,
+        },
+      };
+      patchCorpseSatusehat(corpseId, { syncStatus: 'syncing' });
+      void syncDeathCertificateToSatusehat(updatedRecord)
+        .then((res) => {
+          recordSatusehatTx(res.transaction);
+          patchCorpseSatusehat(corpseId, {
+            ihsNumber: res.ihsNumber,
+            encounterId: res.encounterId,
+            conditionId: res.conditionId,
+            observationId: res.observationId,
+            compositionId: res.compositionId,
+            icd10Code: res.icd10Code,
+            icd10Display: res.icd10Display,
+            syncStatus: res.ok ? 'synced' : 'error',
+            lastSyncedAt: res.syncedAt,
+            lastEvent: res.transaction.summary,
+            lastError: res.ok ? undefined : res.transaction.errorMessage,
+          });
+          pushLog(
+            `[SATUSEHAT] ${res.transaction.summary} (${target.nama}, HTTP ${res.transaction.httpStatus}).`,
+            'Bridge SATUSEHAT FHIR',
+            'dokter'
+          );
+        })
+        .catch((err: unknown) => {
+          const msg = err instanceof Error ? err.message : 'Gagal kirim SKK ke SATUSEHAT';
+          patchCorpseSatusehat(corpseId, { syncStatus: 'error', lastError: msg });
+        });
     }
   };
 
@@ -503,6 +702,32 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
     pushLog(`Serah terima pulang selesai untuk ${target.nama}. ${slotLabel} kini Kosong / Tersedia.`);
     notify(`Serah terima ${target.nama} selesai. ${slotLabel} kembali kosong.`, 'success');
+
+    // Sync final Encounter (status=finished, dischargeDisposition=exp) to SATUSEHAT
+    patchCorpseSatusehat(corpseId, { syncStatus: 'syncing' });
+    void syncHandoverToSatusehat(target, target.slotId)
+      .then((res) => {
+        recordSatusehatTx(res.transaction);
+        patchCorpseSatusehat(corpseId, {
+          ihsNumber: res.ihsNumber,
+          encounterId: res.encounterId,
+          encounterStatus: 'finished',
+          syncStatus: res.ok ? 'synced' : 'error',
+          lastSyncedAt: res.dischargedAt,
+          lastEvent: res.transaction.summary,
+          lastError: res.ok ? undefined : res.transaction.errorMessage,
+        });
+        pushLog(
+          `[SATUSEHAT] ${res.transaction.summary} untuk ${target.nama} (HTTP ${res.transaction.httpStatus}).`,
+          'Bridge SATUSEHAT FHIR',
+          role
+        );
+      })
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : 'Gagal finalisasi Encounter SATUSEHAT';
+        patchCorpseSatusehat(corpseId, { syncStatus: 'error', lastError: msg });
+      });
+
     return true;
   };
 
@@ -529,6 +754,91 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       'perawat'
     );
     notify(`Order pemindahan ${payload.namaPasien} terkirim ke Kamar Jenazah.`, 'success');
+  };
+
+  const lookupPatientIhs: MorgueContextValue['lookupPatientIhs'] = async (nik, nama) => {
+    try {
+      const res = await lookupPatientIhsByNik(nik, nama);
+      recordSatusehatTx(res.transaction);
+      if (res.ok) {
+        pushLog(
+          `[SATUSEHAT] Pencarian Patient IHS dari NIK ${res.nik} berhasil -> ${res.ihsNumber}.`,
+          'Bridge SATUSEHAT FHIR',
+          role
+        );
+        return { ok: true, ihsNumber: res.ihsNumber };
+      }
+      return { ok: false, error: res.transaction.errorMessage || 'NIK tidak ditemukan' };
+    } catch (err: unknown) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Gagal menghubungi layanan SATUSEHAT',
+      };
+    }
+  };
+
+  const resyncCorpseSatusehat = async (corpseId: string) => {
+    const target = corpses.find((c) => c.id === corpseId);
+    if (!target) return;
+    patchCorpseSatusehat(corpseId, { syncStatus: 'syncing' });
+    try {
+      const admRes = await syncAdmissionToSatusehat(target);
+      recordSatusehatTx(admRes.transaction);
+
+      let meta: Partial<SatusehatRecordMeta> = {
+        ihsNumber: admRes.ihsNumber,
+        encounterId: admRes.encounterId,
+        locationId: admRes.locationId,
+        encounterStatus: target.status === 'sudah_pulang' ? 'finished' : 'in-progress',
+        syncStatus: admRes.ok ? 'synced' : 'error',
+        lastSyncedAt: admRes.syncedAt,
+        lastEvent: admRes.transaction.summary,
+      };
+
+      const enriched: CorpseRecord = {
+        ...target,
+        satusehat: { ...target.satusehat, ...meta, syncStatus: 'syncing' },
+      };
+
+      if (target.dokter.disetujui || target.dokter.penyebabKematian) {
+        const skkRes = await syncDeathCertificateToSatusehat(enriched);
+        recordSatusehatTx(skkRes.transaction);
+        meta = {
+          ...meta,
+          conditionId: skkRes.conditionId,
+          observationId: skkRes.observationId,
+          compositionId: skkRes.compositionId,
+          icd10Code: skkRes.icd10Code,
+          icd10Display: skkRes.icd10Display,
+          lastSyncedAt: skkRes.syncedAt,
+          lastEvent: skkRes.transaction.summary,
+          syncStatus: admRes.ok && skkRes.ok ? 'synced' : 'error',
+        };
+      }
+
+      if (target.status === 'sudah_pulang') {
+        const handRes = await syncHandoverToSatusehat(enriched, target.slotId);
+        recordSatusehatTx(handRes.transaction);
+        meta = {
+          ...meta,
+          encounterStatus: 'finished',
+          lastSyncedAt: handRes.dischargedAt,
+          lastEvent: handRes.transaction.summary,
+        };
+      }
+
+      patchCorpseSatusehat(corpseId, meta);
+      pushLog(
+        `[SATUSEHAT] Sinkronisasi ulang FHIR R4 untuk ${target.nama} berhasil (IHS ${meta.ihsNumber}).`,
+        'Bridge SATUSEHAT FHIR',
+        role
+      );
+      notify(`Data ${target.nama} berhasil disinkronkan ke SATUSEHAT (${meta.ihsNumber}).`, 'success');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Gagal sinkronisasi SATUSEHAT';
+      patchCorpseSatusehat(corpseId, { syncStatus: 'error', lastError: msg });
+      notify(`Sinkronisasi SATUSEHAT gagal: ${msg}`, 'warning');
+    }
   };
 
   const resetDemoData = () => {
@@ -567,6 +877,11 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         supervisorEditCorpse,
         createTransferOrder,
         resetDemoData,
+        satusehatStatus,
+        satusehatTransactions,
+        refreshSatusehat,
+        lookupPatientIhs,
+        resyncCorpseSatusehat,
       }}
     >
       {children}

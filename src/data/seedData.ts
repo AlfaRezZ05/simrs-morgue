@@ -248,6 +248,19 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
     serahTerima: {
       sudahDiserahkan: false,
     },
+    satusehat: {
+      ihsNumber: 'P03273081405',
+      encounterId: 'enc-ss-jnz-001-b01',
+      conditionId: 'cond-ss-jnz-001-j189',
+      observationId: 'obs-ss-jnz-001-visum',
+      compositionId: 'comp-ss-jnz-001-skk',
+      icd10Code: 'A41.9',
+      icd10Display: 'Sepsis, unspecified',
+      encounterStatus: 'in-progress',
+      syncStatus: 'synced',
+      lastSyncedAt: '09:05 WIB',
+      lastEvent: 'SKK & ICD-10 A41.9 terkirim ke SATUSEHAT',
+    },
   },
   {
     id: 'JNZ-002',
@@ -297,6 +310,14 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
     },
     serahTerima: {
       sudahDiserahkan: false,
+    },
+    satusehat: {
+      ihsNumber: 'P03273125108',
+      encounterId: 'enc-ss-jnz-002-b02',
+      encounterStatus: 'in-progress',
+      syncStatus: 'synced',
+      lastSyncedAt: '10:25 WIB',
+      lastEvent: 'Encounter KMJ terkirim (menunggu persetujuan SKK Dokter)',
     },
   },
   {
@@ -355,6 +376,19 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
     serahTerima: {
       sudahDiserahkan: false,
     },
+    satusehat: {
+      ihsNumber: 'P03204051903',
+      encounterId: 'enc-ss-jnz-004-b04',
+      conditionId: 'cond-ss-jnz-004-a150',
+      observationId: 'obs-ss-jnz-004-visum',
+      compositionId: 'comp-ss-jnz-004-skk',
+      icd10Code: 'A15.0',
+      icd10Display: 'Tuberculosis of lung',
+      encounterStatus: 'in-progress',
+      syncStatus: 'synced',
+      lastSyncedAt: '08:20 WIB',
+      lastEvent: 'SKK & ICD-10 A15.0 (Infeksius TB MDR) terkirim',
+    },
   },
   {
     id: 'JNZ-007',
@@ -405,6 +439,19 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
     },
     serahTerima: {
       sudahDiserahkan: false,
+    },
+    satusehat: {
+      ihsNumber: 'P03273026602',
+      encounterId: 'enc-ss-jnz-007-b07',
+      conditionId: 'cond-ss-jnz-007-i619',
+      observationId: 'obs-ss-jnz-007-visum',
+      compositionId: 'comp-ss-jnz-007-skk',
+      icd10Code: 'I61.9',
+      icd10Display: 'Intracerebral haemorrhage, unspecified',
+      encounterStatus: 'in-progress',
+      syncStatus: 'synced',
+      lastSyncedAt: '07:05 WIB',
+      lastEvent: 'SKK & ICD-10 I61.9 terkirim ke SATUSEHAT',
     },
   },
   // 1 Jenazah contoh di Unit Chiller Pendingin (CH01) — menunggu keluarga dari luar kota
@@ -461,6 +508,19 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
     },
     serahTerima: {
       sudahDiserahkan: false,
+    },
+    satusehat: {
+      ihsNumber: 'P03174011104',
+      encounterId: 'enc-ss-jnz-ch1-ch01',
+      conditionId: 'cond-ss-jnz-ch1-i500',
+      observationId: 'obs-ss-jnz-ch1-visum',
+      compositionId: 'comp-ss-jnz-ch1-skk',
+      icd10Code: 'I50.0',
+      icd10Display: 'Congestive heart failure',
+      encounterStatus: 'in-progress',
+      syncStatus: 'synced',
+      lastSyncedAt: '06:15 WIB',
+      lastEvent: 'Encounter Chiller 01 & SKK terkirim ke SATUSEHAT',
     },
   },
   // 1 Riwayat Jenazah Sudah Pulang Hari Ini
@@ -519,6 +579,19 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       waktuSerahTerima: '05:55 WIB',
       petugasPenyerah: 'Andrea Saputra (Petugas KMJ)',
       catatanSerahTerima: 'Jenazah & barang bawaan diserahkan lengkap ke pihak keluarga.',
+    },
+    satusehat: {
+      ihsNumber: 'P03273010906',
+      encounterId: 'enc-ss-jnz-000-fin',
+      conditionId: 'cond-ss-jnz-000-n185',
+      observationId: 'obs-ss-jnz-000-visum',
+      compositionId: 'comp-ss-jnz-000-skk',
+      icd10Code: 'N18.5',
+      icd10Display: 'Chronic kidney disease, stage 5',
+      encounterStatus: 'finished',
+      syncStatus: 'synced',
+      lastSyncedAt: '05:55 WIB',
+      lastEvent: 'Encounter selesai (finished · dischargeDisposition: exp)',
     },
   },
 ];

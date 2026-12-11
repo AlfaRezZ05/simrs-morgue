@@ -15,11 +15,13 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
   prefillOrder,
   onClose,
 }) => {
-  const { emptyBedSlots, emptyChillerSlots, allEmptySlots, admitCorpse } = useMorgue();
+  const { emptyBedSlots, emptyChillerSlots, allEmptySlots, admitCorpse, lookupPatientIhs } =
+    useMorgue();
   const [slotId, setSlotId] = useState<string>(initialSlotId || allEmptySlots[0] || 'B03');
   const [nama, setNama] = useState(prefillOrder?.namaPasien ?? '');
   const [noRm, setNoRm] = useState(prefillOrder?.noRm ?? '');
   const [nik, setNik] = useState('');
+  const [ihsLookupInfo, setIhsLookupInfo] = useState<string | null>(null);
   const [umur, setUmur] = useState(prefillOrder ? String(prefillOrder.umur) : '');
   const [jenisKelamin, setJenisKelamin] = useState<'Laki-laki' | 'Perempuan'>(
     prefillOrder?.jenisKelamin ?? 'Laki-laki'
@@ -232,10 +234,31 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               <span className="font-semibold text-[#34346A]">NIK Pasien (Opsional)</span>
               <input
                 value={nik}
-                onChange={(e) => setNik(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setNik(val);
+                  const digits = val.replace(/\D/g, '');
+                  if (digits.length === 16) {
+                    setIhsLookupInfo('Mencari IHS SATUSEHAT...');
+                    void lookupPatientIhs(digits, nama).then((res) => {
+                      setIhsLookupInfo(
+                        res.ok && res.ihsNumber
+                          ? `Terverifikasi SATUSEHAT · IHS: ${res.ihsNumber}`
+                          : res.error || null
+                      );
+                    });
+                  } else {
+                    setIhsLookupInfo(null);
+                  }
+                }}
                 placeholder="16 digit NIK"
                 className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
               />
+              {ihsLookupInfo && (
+                <span className="block text-[11px] font-medium text-emerald-700">
+                  {ihsLookupInfo}
+                </span>
+              )}
             </label>
             <label className="space-y-1">
               <span className="font-semibold text-[#34346A]">Alamat Singkat</span>

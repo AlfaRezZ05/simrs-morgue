@@ -53,6 +53,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
     completeHandover,
     supervisorEditCorpse,
     setActiveTab,
+    resyncCorpseSatusehat,
   } = useMorgue();
 
   const [showMoveBox, setShowMoveBox] = useState(false);
@@ -310,6 +311,19 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   <span className="font-semibold text-[#17172B]">{corpse.agama}</span>
                   <span className="text-[#6565A8]">Alamat</span>
                   <span className="font-medium text-[#17172B]">{corpse.alamat}</span>
+                  <span className="text-[#6565A8]">SATUSEHAT IHS</span>
+                  <span className="font-semibold text-emerald-700 inline-flex items-center gap-1.5 flex-wrap">
+                    <span className="font-mono">
+                      {corpse.satusehat?.ihsNumber || 'Menunggu'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void resyncCorpseSatusehat(corpse.id)}
+                      className="text-[10px] underline text-[#34346A] hover:text-[#6565A8] cursor-pointer"
+                    >
+                      Sinkronkan
+                    </button>
+                  </span>
                 </div>
               </div>
 

@@ -43,6 +43,7 @@ import { ProceduresBillingView } from './components/ProceduresBillingView';
 import { DocumentsMedicalView } from './components/DocumentsMedicalView';
 import { SummaryReportsView } from './components/SummaryReportsView';
 import { PrintableDocumentModal } from './components/PrintableDocumentModal';
+import { SatusehatModal } from './components/SatusehatModal';
 
 const ROLE_ICONS: Record<RoleId, React.ReactNode> = {
   petugas: <BedDouble className="w-4 h-4" />,
@@ -68,9 +69,11 @@ const MorgueDashboardShell: React.FC = () => {
     emptyChillerSlots,
     allEmptySlots,
     resetDemoData,
+    satusehatStatus,
   } = useMorgue();
 
   const [mapMode, setMapMode] = useState<'3d' | '2d'>('3d');
+  const [showSatusehatModal, setShowSatusehatModal] = useState(false);
   const [bedFilter, setBedFilter] = useState<
     'all' | 'occupied' | 'empty' | 'infectious' | 'waiting_cashier' | 'chiller'
   >('all');
@@ -253,6 +256,20 @@ const MorgueDashboardShell: React.FC = () => {
                 {chillerOccupiedCount}/{TOTAL_CHILLERS}
               </span>
             </div>
+            <button
+              type="button"
+              onClick={() => setShowSatusehatModal(true)}
+              title="Klik untuk melihat status & log transaksi FHIR R4 SATUSEHAT"
+              className="w-full pt-1.5 mt-1 border-t border-[#6565A8]/40 flex items-center justify-between text-[11px] hover:opacity-90 transition cursor-pointer"
+            >
+              <span className="text-emerald-300 inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                SATUSEHAT
+              </span>
+              <span className="font-semibold text-emerald-200">
+                {satusehatStatus?.hasLiveCredentials ? satusehatStatus.envName : 'FHIR R4 Aktif'}
+              </span>
+            </button>
           </div>
 
           <div className="flex gap-2">
@@ -554,6 +571,8 @@ const MorgueDashboardShell: React.FC = () => {
           onClose={() => setPrintState(null)}
         />
       )}
+
+      {showSatusehatModal && <SatusehatModal onClose={() => setShowSatusehatModal(false)} />}
 
       {/* Floating Toast */}
       {toast && (

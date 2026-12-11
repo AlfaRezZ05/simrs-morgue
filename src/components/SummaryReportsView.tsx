@@ -169,6 +169,11 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                       <p className="font-bold text-[#17172B]">{c.nama}</p>
                       <p className="text-[11px] text-[#6565A8]">
                         {c.noRm} · {c.umur} th
+                        {c.satusehat?.ihsNumber && (
+                          <span className="ml-1.5 text-emerald-700 font-medium">
+                            · IHS {c.satusehat.ihsNumber}
+                          </span>
+                        )}
                         {c.infeksius && (
                           <span className="ml-1.5 text-rose-600 font-bold">· MENULAR</span>
                         )}

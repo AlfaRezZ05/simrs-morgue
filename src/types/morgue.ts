@@ -92,6 +92,66 @@ export interface HandoverInfo {
   catatanSerahTerima?: string;
 }
 
+export type SatusehatMode = 'sandbox_simulation' | 'live_staging' | 'live_production';
+
+export type SatusehatSyncStatus = 'synced' | 'syncing' | 'pending' | 'error';
+
+export interface SatusehatRecordMeta {
+  ihsNumber?: string;
+  encounterId?: string;
+  locationId?: string;
+  conditionId?: string;
+  observationId?: string;
+  compositionId?: string;
+  icd10Code?: string;
+  icd10Display?: string;
+  procedureIds?: Partial<Record<ProcedureId, string>>;
+  encounterStatus?: 'in-progress' | 'finished';
+  syncStatus: SatusehatSyncStatus;
+  lastSyncedAt?: string;
+  lastEvent?: string;
+  lastError?: string;
+}
+
+export interface SatusehatStatusInfo {
+  connected: boolean;
+  mode: SatusehatMode;
+  envName: string;
+  orgId: string;
+  authUrl: string;
+  fhirBaseUrl: string;
+  hasLiveCredentials: boolean;
+  tokenActive: boolean;
+  transactionCount: number;
+}
+
+export interface SatusehatTransactionItem {
+  id: string;
+  timestamp: string;
+  action:
+    | 'patient_lookup'
+    | 'admission_encounter'
+    | 'location_transfer'
+    | 'procedure_sync'
+    | 'death_certificate'
+    | 'handover_discharge';
+  method: 'GET' | 'POST' | 'PUT';
+  endpoint: string;
+  resourceType: string;
+  resourceId: string;
+  corpseId?: string;
+  corpseName?: string;
+  ihsNumber?: string;
+  httpStatus: number;
+  ok: boolean;
+  mode: SatusehatMode;
+  latencyMs: number;
+  summary: string;
+  requestPayload?: unknown;
+  responsePayload?: unknown;
+  errorMessage?: string;
+}
+
 /**
  * Storage slot IDs:
  * - Bed 01..10: 'B01' .. 'B10'
@@ -122,6 +182,7 @@ export interface CorpseRecord {
   admin: AdminVerification;
   kasir: BillingInfo;
   serahTerima: HandoverInfo;
+  satusehat?: SatusehatRecordMeta;
 }
 
 export interface TransferOrder {
