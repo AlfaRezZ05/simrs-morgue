@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Eye, Lock, Snowflake, Sparkles } from 'lucide-react';
+import { Eye, Snowflake } from 'lucide-react';
 import { CorpseRecord } from '../types/morgue';
 import {
   BED_SLOTS,
   CHILLER_SLOTS,
-  formatSlotLabel,
   getSlotTemperature,
   isPaymentValidated,
 } from '../data/seedData';
@@ -1233,17 +1232,9 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       {/* Floating Minimal Top Info Bar */}
       <div className="px-1 pb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#34346A] text-white font-semibold shadow-xs">
-            <Lock className="w-3.5 h-3.5" />
-            Peta 3D Infinity — POV Atas
-          </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 backdrop-blur-sm text-cyan-800 border border-cyan-300/80 font-semibold">
             <Snowflake className="w-3.5 h-3.5" />
             4 Unit Chiller Aktif (1.8°C – 2.1°C)
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1 text-[#6565A8]">
-            <Sparkles className="w-3.5 h-3.5 text-[#6565A8]" />
-            Klik Bed atau Chiller untuk melihat animasi fokus & detail
           </span>
         </div>
 
@@ -1272,16 +1263,6 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
               'radial-gradient(ellipse 84% 82% at 50% 52%, rgba(0,0,0,1) 56%, rgba(0,0,0,0.82) 72%, rgba(0,0,0,0.28) 88%, rgba(0,0,0,0) 100%)',
           }}
         />
-
-        {/* Live Motion Status Banner when a Bed/Chiller is clicked */}
-        {activeMotionSlot && (
-          <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-[#17172B]/90 text-white text-xs font-semibold shadow-xl border border-[#A5A5DF]/60 flex items-center gap-2 animate-pulse">
-            <Sparkles className="w-3.5 h-3.5 text-[#D7D5FF]" />
-            <span>
-              Memfokuskan {formatSlotLabel(activeMotionSlot)} ({getSlotTemperature(activeMotionSlot)})...
-            </span>
-          </div>
-        )}
 
         {/* Room Zone Header Tags */}
         <div
@@ -1410,9 +1391,6 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
             Lunas / Siap Pulang
           </span>
         </div>
-        <span className="text-[#6565A8] font-medium">
-          Tampilan Statis Terkunci · Klik langsung unit untuk interaksi
-        </span>
       </div>
     </div>
   );

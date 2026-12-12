@@ -396,11 +396,11 @@ const MorgueDashboardShell: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-base sm:text-lg font-bold text-[#17172B]">
-                    Peta Visual 10 Bed &amp; 4 Chiller Pendingin (POV Atas Statis)
+                    Peta Bed &amp; Chiller
                   </h3>
                   <p className="text-xs text-[#6565A8]">
                     {emptyBedSlots.length} Bed kosong · {emptyChillerSlots.length} Chiller 2°C
-                    kosong · Klik unit untuk animasi detail
+                    kosong
                   </p>
                 </div>
 

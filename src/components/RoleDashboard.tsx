@@ -797,11 +797,10 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base sm:text-lg font-bold text-[#17172B]">
-            Peta Visual 10 Bed &amp; 4 Chiller Pendingin (POV Atas Statis)
+            Peta Bed &amp; Chiller
           </h3>
           <p className="text-xs text-[#6565A8]">
-            Klik langsung Bed (B01–B10) atau Chiller (CH01–CH04) untuk melihat animasi fokus &amp;
-            detail operasional.
+            10 Bed (B01–B10) · 4 Chiller Pendingin (CH01–CH04)
           </p>
         </div>
 
