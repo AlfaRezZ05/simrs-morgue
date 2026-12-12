@@ -52,8 +52,8 @@ interface Unit3DHandles {
 }
 
 // Static Top-Angled Overview POV (Locked: no manual pan/rotate/zoom)
-const OVERVIEW_CAM_POS = new THREE.Vector3(0, 17.4, 8.6);
-const OVERVIEW_LOOK_AT = new THREE.Vector3(0.2, 0.1, 0.2);
+const OVERVIEW_CAM_POS = new THREE.Vector3(0, 19.0, 9.4);
+const OVERVIEW_LOOK_AT = new THREE.Vector3(0.15, 0.1, 0.15);
 
 const BED_COL_X = [-5.8, -3.9, -2.0, -0.1, 1.8];
 const BED_ROW_Z = [-2.65, 2.65];
@@ -174,6 +174,55 @@ function createFloorTexture(): THREE.CanvasTexture {
       ctx.lineTo(cx - 10, cy + 18);
       ctx.stroke();
     }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function createInfiniteGridTexture(): THREE.CanvasTexture {
+  const w = 1536;
+  const h = 960;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle, airy studio grid lines
+    const step = 48;
+    ctx.strokeStyle = 'rgba(165, 165, 223, 0.24)';
+    ctx.lineWidth = 1.1;
+
+    for (let x = 0; x <= w; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= h; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Soft elliptical radial fade (cubic falloff) so grid dissolves completely inside viewport
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.translate(w / 2, h / 2);
+    ctx.scale(w / 2, h / 2);
+    const grad = ctx.createRadialGradient(0, 0, 0.22, 0, 0, 0.96);
+    grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    grad.addColorStop(0.35, 'rgba(0, 0, 0, 0.72)');
+    grad.addColorStop(0.62, 'rgba(0, 0, 0, 0.28)');
+    grad.addColorStop(0.84, 'rgba(0, 0, 0, 0.06)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -322,7 +371,8 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.06;
+    renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -353,11 +403,11 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     dirLight.shadow.mapSize.width = 2048;
     dirLight.shadow.mapSize.height = 2048;
     dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 42;
-    dirLight.shadow.camera.left = -12;
-    dirLight.shadow.camera.right = 12;
-    dirLight.shadow.camera.top = 10;
-    dirLight.shadow.camera.bottom = -10;
+    dirLight.shadow.camera.far = 45;
+    dirLight.shadow.camera.left = -15;
+    dirLight.shadow.camera.right = 15;
+    dirLight.shadow.camera.top = 12;
+    dirLight.shadow.camera.bottom = -12;
     dirLight.shadow.bias = -0.0005;
     scene.add(dirLight);
 
@@ -394,25 +444,56 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       roughness: 0.2,
     });
 
-    // === Architectural Room Shell (Static Clean Top-Down Frame) ===
+    // === Infinite Seamless Studio Floor (Blends into #F5F2FF page background) ===
+    const infiniteGridTex = createInfiniteGridTexture();
+    const infiniteGridPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(34, 21),
+      new THREE.MeshBasicMaterial({
+        map: infiniteGridTex,
+        transparent: true,
+        depthWrite: false,
+      })
+    );
+    infiniteGridPlane.rotation.x = -Math.PI / 2;
+    infiniteGridPlane.position.y = -0.02;
+    scene.add(infiniteGridPlane);
+
+    // Transparent shadow-catcher ground so room walls & units cast soft shadows onto #F5F2FF
+    const shadowCatcher = new THREE.Mesh(
+      new THREE.PlaneGeometry(46, 36),
+      new THREE.ShadowMaterial({ color: 0x34346a, opacity: 0.09 })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    shadowCatcher.position.y = -0.012;
+    shadowCatcher.receiveShadow = true;
+    scene.add(shadowCatcher);
+
+    // === Architectural Room Shell (Flush on Infinite Studio Plane) ===
     const roomW = 17.8;
     const roomD = 10.2;
 
-    const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(roomW + 0.5, 0.44, roomD + 0.5),
-      matSecondaryDark
+    // Ultra-subtle flush perimeter trim so room melts smoothly into the studio floor
+    const floorTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(roomW + 0.24, 0.025, roomD + 0.24),
+      matWall
     );
-    plinth.position.y = -0.22;
-    plinth.receiveShadow = true;
-    scene.add(plinth);
+    floorTrim.position.y = -0.008;
+    floorTrim.receiveShadow = true;
+    scene.add(floorTrim);
 
     const floorTex = createFloorTexture();
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(roomW, roomD),
-      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.62, metalness: 0.04 })
+      new THREE.MeshStandardMaterial({
+        map: floorTex,
+        emissive: 0xf5f2ff,
+        emissiveIntensity: 0.26,
+        roughness: 0.8,
+        metalness: 0.02,
+      })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0.002;
+    floor.position.y = 0.006;
     floor.receiveShadow = true;
     scene.add(floor);
 
@@ -1119,6 +1200,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('click', onClick);
       floorTex.dispose();
+      infiniteGridTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -1145,15 +1227,15 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
   const activeMotionSlot = animatingSlotId || selectedSlotId;
 
   return (
-    <div className="rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
-      {/* Top Info Bar (Static POV Badge + Label Toggle) */}
-      <div className="px-4 py-3 border-b border-[#D7D5FF] bg-[#FAF9FF] flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div className="relative bg-transparent">
+      {/* Floating Minimal Top Info Bar */}
+      <div className="px-1 pb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#34346A] text-white font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#34346A] text-white font-semibold shadow-xs">
             <Lock className="w-3.5 h-3.5" />
-            Peta 3D Statis — POV Atas
+            Peta 3D Infinity — POV Atas
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-300 font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 backdrop-blur-sm text-cyan-800 border border-cyan-300/80 font-semibold">
             <Snowflake className="w-3.5 h-3.5" />
             4 Unit Chiller Aktif (1.8°C – 2.1°C)
           </span>
@@ -1165,10 +1247,10 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
 
         <button
           onClick={() => setShowLabels((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold border transition cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold border transition cursor-pointer backdrop-blur-sm ${
             showLabels
-              ? 'bg-[#D7D5FF] text-[#17172B] border-[#6565A8]'
-              : 'bg-white text-[#6565A8] border-[#A5A5DF]'
+              ? 'bg-[#D7D5FF]/90 text-[#17172B] border-[#6565A8]'
+              : 'bg-white/80 text-[#6565A8] border-[#A5A5DF]'
           }`}
         >
           <Eye className="w-3.5 h-3.5" />
@@ -1176,15 +1258,18 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         </button>
       </div>
 
-      {/* Static Top-Down 3D Stage */}
-      <div
-        className="relative w-full h-[460px] sm:h-[530px] overflow-hidden select-none"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 40%, #FAF8FF 0%, #ECE8FF 68%, #DFD9FF 100%)',
-        }}
-      >
-        <div ref={mountRef} className="w-full h-full" />
+      {/* Seamless Infinity 3D Stage (Blends directly into #F5F2FF page background) */}
+      <div className="relative w-full h-[500px] sm:h-[580px] overflow-hidden select-none bg-transparent">
+        <div
+          ref={mountRef}
+          className="w-full h-full"
+          style={{
+            maskImage:
+              'radial-gradient(ellipse 84% 82% at 50% 52%, rgba(0,0,0,1) 56%, rgba(0,0,0,0.82) 72%, rgba(0,0,0,0.28) 88%, rgba(0,0,0,0) 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 84% 82% at 50% 52%, rgba(0,0,0,1) 56%, rgba(0,0,0,0.82) 72%, rgba(0,0,0,0.28) 88%, rgba(0,0,0,0) 100%)',
+          }}
+        />
 
         {/* Live Motion Status Banner when a Bed/Chiller is clicked */}
         {activeMotionSlot && (
@@ -1295,8 +1380,8 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         })}
       </div>
 
-      {/* Legend Bar */}
-      <div className="px-4 py-3 border-t border-[#D7D5FF] bg-white flex flex-wrap items-center justify-between gap-3 text-xs">
+      {/* Floating Translucent Legend Bar */}
+      <div className="mt-1 px-4 py-2.5 rounded-2xl bg-white/75 backdrop-blur-md border border-[#D7D5FF]/70 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-4 text-[#17172B]">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-3 h-3 rounded-full bg-[#A5A5DF] border border-[#6565A8]" />
