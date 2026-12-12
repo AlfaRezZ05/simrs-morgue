@@ -383,7 +383,7 @@ const MorgueDashboardShell: React.FC = () => {
               setMapMode={setMapMode}
               bedFilter={bedFilter}
               setBedFilter={setBedFilter}
-              selectedSlotId={selectedSlotId}
+              selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
               onSelectSlot={handleSelectSlot}
               onOpenAdmitModal={(slotId, order) => setAdmitModal({ slotId, order })}
               onOpenPrint={(corpse, docType) => setPrintState({ corpse, docType })}
@@ -457,7 +457,7 @@ const MorgueDashboardShell: React.FC = () => {
               {mapMode === '3d' ? (
                 <Morgue3DViewer
                   corpses={corpses}
-                  selectedSlotId={selectedSlotId}
+                  selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
                   filterStatus={bedFilter}
                   onSelectSlot={handleSelectSlot}
                   onSwitchTo2D={() => setMapMode('2d')}
@@ -465,7 +465,7 @@ const MorgueDashboardShell: React.FC = () => {
               ) : (
                 <BedGrid2D
                   corpses={corpses}
-                  selectedSlotId={selectedSlotId}
+                  selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
                   filterStatus={bedFilter}
                   onSelectSlot={handleSelectSlot}
                 />

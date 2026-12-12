@@ -275,6 +275,8 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     }
     clickTimerRef.current = window.setTimeout(() => {
       onSelectSlot(slotId);
+      setAnimatingSlotId(null);
+      stateRef.current.animatingSlotId = null;
     }, 460);
   };
 
