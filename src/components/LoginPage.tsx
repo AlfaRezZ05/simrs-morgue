@@ -103,7 +103,7 @@ export const LoginPage: React.FC = () => {
 
       {/* Center Login Panel (Role Selection + Credentials Only) */}
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-6">
-        <div className="w-full max-w-md rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-6">
+        <div className="animate-modal-pop w-full max-w-md rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-6">
           <div className="space-y-1">
             <h1 className="text-xl font-bold text-slate-900">Masuk ke SIMRS</h1>
             <p className="text-xs text-slate-500">
@@ -231,7 +231,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             {showDemoList && (
-              <div className="rounded-lg bg-slate-50 border border-slate-200 divide-y divide-slate-200 text-xs overflow-hidden">
+              <div className="animate-view-enter rounded-lg bg-slate-50 border border-slate-200 divide-y divide-slate-200 text-xs overflow-hidden">
                 {ROLES.map((r) => {
                   const acc = ROLE_ACCOUNTS[r.id];
                   return (

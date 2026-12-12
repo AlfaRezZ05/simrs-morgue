@@ -30,19 +30,131 @@
   }
 }
 
-@keyframes modalPopIn {
-  0% {
-    opacity: 0;
-    transform: translateY(14px) scale(0.96);
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Fallback for browsers without CSS linear() */
+  --ease-spring-snappy: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --ease-spring-soft: cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    /* Smooth, critically-subtle spring for tactile UI transforms (zero wild wobble) */
+    --ease-spring-snappy: linear(
+      0, 0.012 1.2%, 0.048 2.5%, 0.19 5.5%, 0.56 12%, 0.84 19%,
+      0.99 26%, 1.045 33%, 1.04 42%, 1.014 55%, 1.001 70%, 1
+    );
+    --ease-spring-soft: linear(
+      0, 0.009 1.5%, 0.036 3.2%, 0.15 7%, 0.48 15%, 0.78 24%,
+      0.95 34%, 1.022 45%, 1.018 58%, 1.004 75%, 1
+    );
   }
-  100% {
+}
+
+/* Tactile micro-press on interactive controls (individual compositor property `scale` never collides with `transform`) */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale, translate;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  button:not(:disabled):active {
+    scale: 0.975;
+  }
+}
+
+@keyframes fadeInOpacity {
+  from {
+    opacity: 0;
+  }
+  to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalPopTransform {
+  from {
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes viewFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes toastPopTransform {
+  from {
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-backdrop-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fadeInOpacity 180ms ease-out both;
   }
 }
 
 .animate-modal-pop {
-  animation: modalPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      fadeInOpacity 170ms ease-out both,
+      modalPopTransform 280ms var(--ease-spring-soft) both;
+  }
+}
+
+.animate-view-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: viewFadeSlideIn 240ms var(--ease-out-expo) both;
+  }
+}
+
+.animate-toast-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      fadeInOpacity 160ms ease-out both,
+      toastPopTransform 300ms var(--ease-spring-snappy) both;
+  }
+}
+
+/* Lightweight staggered entrance for card grids (capped short so UI feels snappy) */
+.animate-stagger > * {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: viewFadeSlideIn 260ms var(--ease-out-expo) both;
+  }
+}
+.animate-stagger > *:nth-child(2) { animation-delay: 30ms; }
+.animate-stagger > *:nth-child(3) { animation-delay: 60ms; }
+.animate-stagger > *:nth-child(4) { animation-delay: 90ms; }
+.animate-stagger > *:nth-child(5) { animation-delay: 120ms; }
+.animate-stagger > *:nth-child(6) { animation-delay: 150ms; }
+
+/* Subtle GPU hover elevation for interactive cards & bed tiles */
+.motion-card {
+  transition: translate 200ms var(--ease-out-expo), scale 180ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo), border-color 180ms ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-card:hover {
+    translate: 0 -2px;
+  }
+  .motion-card:active {
+    translate: 0 0;
+    scale: 0.985;
+  }
 }
 
 /* Custom subtle scrollbars */

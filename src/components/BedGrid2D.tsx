@@ -55,7 +55,7 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
         <button
           key={slotId}
           onClick={() => onSelectSlot(slotId)}
-          className={`group text-left rounded-2xl p-4 border-2 border-dashed transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[188px] ${
+          className={`motion-card group text-left rounded-2xl p-4 border-2 border-dashed cursor-pointer flex flex-col justify-between min-h-[188px] ${
             isChiller
               ? 'bg-cyan-50/40 border-cyan-400 hover:border-cyan-600 hover:bg-cyan-50'
               : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80'
@@ -116,7 +116,7 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
       <button
         key={slotId}
         onClick={() => onSelectSlot(slotId)}
-        className={`group text-left rounded-2xl p-4 border-2 transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[188px] hover:shadow-lg hover:-translate-y-0.5 ${cardTone} ${
+        className={`motion-card group text-left rounded-2xl p-4 border-2 cursor-pointer flex flex-col justify-between min-h-[188px] hover:shadow-lg ${cardTone} ${
           isSelected ? 'ring-2 ring-[#635F9E] shadow-md' : ''
         } ${!matchesFilter ? 'opacity-30' : ''}`}
       >
@@ -191,7 +191,7 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
           </h4>
           <span className="text-xs text-slate-500">Klik bed untuk melihat detail atau menerima jenazah</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 animate-stagger">
           {BED_SLOTS.map((slotId) => renderCard(slotId, false))}
         </div>
       </div>
@@ -207,7 +207,7 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
             Untuk penyimpanan berpendingin / menunggu keluarga dari luar kota
           </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 animate-stagger">
           {CHILLER_SLOTS.map((ch) => renderCard(ch.id, true, ch.temp))}
         </div>
       </div>

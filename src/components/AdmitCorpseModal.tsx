@@ -64,7 +64,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      className="animate-backdrop-in fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
       onClick={onClose}
     >
       <div

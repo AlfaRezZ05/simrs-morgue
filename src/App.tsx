@@ -377,6 +377,8 @@ const MorgueDashboardShell: React.FC = () => {
             </span>
           </div>
 
+          {/* === ACTIVE TAB CONTENT (Smooth View Entrance) === */}
+          <div key={activeTab} className="animate-view-enter space-y-5">
           {/* === TAB: DASHBOARD KHUSUS ROLE === */}
           {activeTab === 'dashboard' && (
             <RoleDashboard
@@ -455,22 +457,24 @@ const MorgueDashboardShell: React.FC = () => {
                 </div>
               </div>
 
-              {mapMode === '3d' ? (
-                <Morgue3DViewer
-                  corpses={corpses}
-                  selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
-                  filterStatus={bedFilter}
-                  onSelectSlot={handleSelectSlot}
-                  onSwitchTo2D={() => setMapMode('2d')}
-                />
-              ) : (
-                <BedGrid2D
-                  corpses={corpses}
-                  selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
-                  filterStatus={bedFilter}
-                  onSelectSlot={handleSelectSlot}
-                />
-              )}
+              <div key={mapMode} className="animate-view-enter">
+                {mapMode === '3d' ? (
+                  <Morgue3DViewer
+                    corpses={corpses}
+                    selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
+                    filterStatus={bedFilter}
+                    onSelectSlot={handleSelectSlot}
+                    onSwitchTo2D={() => setMapMode('2d')}
+                  />
+                ) : (
+                  <BedGrid2D
+                    corpses={corpses}
+                    selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
+                    filterStatus={bedFilter}
+                    onSelectSlot={handleSelectSlot}
+                  />
+                )}
+              </div>
 
               {/* Quick Strip of all 10 Beds + 4 Chillers */}
               {mapMode === '3d' && (
@@ -486,7 +490,7 @@ const MorgueDashboardShell: React.FC = () => {
                         <button
                           key={sid}
                           onClick={() => handleSelectSlot(sid)}
-                          className={`px-2.5 py-2 rounded-lg border text-left transition cursor-pointer ${
+                          className={`motion-card px-2.5 py-2 rounded-lg border text-left cursor-pointer ${
                             occ
                               ? occ.infeksius
                                 ? 'bg-red-50/70 border-red-200 hover:border-red-400'
@@ -543,6 +547,7 @@ const MorgueDashboardShell: React.FC = () => {
               onOpenPrint={(corpse, docType) => setPrintState({ corpse, docType })}
             />
           )}
+          </div>
         </main>
       </div>
 
@@ -579,7 +584,8 @@ const MorgueDashboardShell: React.FC = () => {
       {toast && (
         <div className="no-print fixed bottom-5 right-5 z-50 max-w-sm">
           <div
-            className={`px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2.5 ${
+            key={toast.text}
+            className={`animate-toast-in px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2.5 ${
               toast.tone === 'success'
                 ? 'bg-slate-900 text-white border-slate-700'
                 : toast.tone === 'warning'

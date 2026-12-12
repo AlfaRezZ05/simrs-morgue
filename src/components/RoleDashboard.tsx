@@ -674,10 +674,10 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
   return (
     <div className="space-y-5">
       {/* Top 4 Role-Tailored KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 animate-stagger">
         <button
           onClick={() => setBedFilter(bedFilter === 'occupied' ? 'all' : 'occupied')}
-          className={`text-left rounded-2xl bg-white p-4 border transition cursor-pointer shadow-xs hover:shadow-md ${
+          className={`motion-card text-left rounded-xl bg-white p-4 border cursor-pointer shadow-xs hover:shadow-md ${
             bedFilter === 'occupied'
               ? 'border-[#635F9E] ring-2 ring-[#8B87C4]/25'
               : 'border-slate-200'
@@ -698,10 +698,10 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
 
         <button
           onClick={() => setBedFilter(bedFilter === 'chiller' ? 'all' : 'chiller')}
-          className={`text-left rounded-2xl bg-white p-4 border transition cursor-pointer shadow-xs hover:shadow-md ${
+          className={`motion-card text-left rounded-xl bg-white p-4 border cursor-pointer shadow-xs hover:shadow-md ${
             bedFilter === 'chiller'
-              ? 'border-cyan-600 ring-2 ring-cyan-200'
-              : 'border-cyan-300/80'
+              ? 'border-sky-600 ring-2 ring-sky-200'
+              : 'border-slate-200'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -721,7 +721,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
 
         <button
           onClick={() => setBedFilter(bedFilter === 'infectious' ? 'all' : 'infectious')}
-          className={`text-left rounded-2xl bg-white p-4 border transition cursor-pointer shadow-xs hover:shadow-md ${
+          className={`motion-card text-left rounded-xl bg-white p-4 border cursor-pointer shadow-xs hover:shadow-md ${
             bedFilter === 'infectious'
               ? 'border-rose-500 ring-2 ring-rose-200'
               : 'border-slate-200'
@@ -754,7 +754,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
         ) : (
           <button
             onClick={() => setActiveTab('penerimaan')}
-            className="text-left rounded-2xl bg-white p-4 border border-amber-300 transition cursor-pointer shadow-xs hover:shadow-md"
+            className="motion-card text-left rounded-xl bg-white p-4 border border-slate-200 cursor-pointer shadow-xs hover:shadow-md"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">Order Ruangan Masuk</span>
@@ -841,22 +841,24 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
       </div>
 
       {/* Main Visual Map */}
-      {mapMode === '3d' ? (
-        <Morgue3DViewer
-          corpses={corpses}
-          selectedSlotId={selectedSlotId}
-          filterStatus={bedFilter}
-          onSelectSlot={onSelectSlot}
-          onSwitchTo2D={() => setMapMode('2d')}
-        />
-      ) : (
-        <BedGrid2D
-          corpses={corpses}
-          selectedSlotId={selectedSlotId}
-          filterStatus={bedFilter}
-          onSelectSlot={onSelectSlot}
-        />
-      )}
+      <div key={mapMode} className="animate-view-enter">
+        {mapMode === '3d' ? (
+          <Morgue3DViewer
+            corpses={corpses}
+            selectedSlotId={selectedSlotId}
+            filterStatus={bedFilter}
+            onSelectSlot={onSelectSlot}
+            onSwitchTo2D={() => setMapMode('2d')}
+          />
+        ) : (
+          <BedGrid2D
+            corpses={corpses}
+            selectedSlotId={selectedSlotId}
+            filterStatus={bedFilter}
+            onSelectSlot={onSelectSlot}
+          />
+        )}
+      </div>
 
       {/* Kepala Instalasi Exclusive Panel: Chiller Temp Monitor + Live Activity Audit */}
       {role === 'kepala' && (

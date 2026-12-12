@@ -264,7 +264,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     const h = handlesMapRef.current.get(slotId);
     if (h) {
       h.rippleProgress = 0.01;
-      h.pullVelocity = 0.24; // energetic spring impulse!
+      h.pullVelocity = 3.8; // tactile spring impulse (units/sec)
     }
     setAnimatingSlotId(slotId);
     stateRef.current.animatingSlotId = slotId;
@@ -276,7 +276,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       onSelectSlot(slotId);
       setAnimatingSlotId(null);
       stateRef.current.animatingSlotId = null;
-    }, 460);
+    }, 420);
   };
 
   useEffect(() => {
@@ -367,7 +367,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -401,8 +401,9 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.28);
     dirLight.position.set(-6, 18, 9);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 2048;
-    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.radius = 2.5;
     dirLight.shadow.camera.near = 2;
     dirLight.shadow.camera.far = 45;
     dirLight.shadow.camera.left = -15;
@@ -984,12 +985,14 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       h.rippleMat.color.setHex(palette.led);
     });
 
-    // === Static Pointer Raycasting (NO Drag / NO Zoom — Pure Click & Hover!) ===
+    // === Frame-Throttled Pointer Raycasting (Zero per-event layout thrashing) ===
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    let pendingPointer: { x: number; y: number } | null = null;
 
     const getHitSlotId = (clientX: number, clientY: number): string | null => {
       const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
@@ -1002,11 +1005,15 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      const hitId = getHitSlotId(e.clientX, e.clientY);
-      if (hitId !== stateRef.current.hoveredSlotId) {
-        stateRef.current.hoveredSlotId = hitId;
-        setHoveredSlotId(hitId);
-        renderer.domElement.style.cursor = hitId ? 'pointer' : 'default';
+      pendingPointer = { x: e.clientX, y: e.clientY };
+    };
+
+    const onPointerLeave = () => {
+      pendingPointer = null;
+      if (stateRef.current.hoveredSlotId !== null) {
+        stateRef.current.hoveredSlotId = null;
+        setHoveredSlotId(null);
+        renderer.domElement.style.cursor = 'default';
       }
     };
 
@@ -1017,17 +1024,23 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       }
     };
 
-    renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointermove', onPointerMove, { passive: true });
+    renderer.domElement.addEventListener('pointerleave', onPointerLeave, { passive: true });
     renderer.domElement.addEventListener('click', onClick);
+
+    let cw = Math.max(200, container.clientWidth);
+    let ch = Math.max(200, container.clientHeight);
+    const labelCache = new Map<string, string>();
 
     const onResize = () => {
       if (!container) return;
-      const w = Math.max(200, container.clientWidth);
-      const h = Math.max(200, container.clientHeight);
-      camera.fov = computeFov(w, h);
-      camera.aspect = w / h;
+      cw = Math.max(200, container.clientWidth);
+      ch = Math.max(200, container.clientHeight);
+      camera.fov = computeFov(cw, ch);
+      camera.aspect = cw / ch;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(cw, ch);
+      labelCache.clear();
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
@@ -1039,55 +1052,76 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       beds: new THREE.Vector3(-2.0, 2.35, -5.05),
       chiller: new THREE.Vector3(6.35, 2.55, -4.95),
     };
+    const zoneEntries = Object.entries(zoneAnchors);
 
-    // === Silky 60 FPS Cinematic Motion Loop ===
+    // === Frame-Rate Independent, Low-Overhead Motion Loop ===
     const tempVec = new THREE.Vector3();
+    const spotTargetVec = new THREE.Vector3();
     const desiredCamPos = OVERVIEW_CAM_POS.clone();
     const desiredLookAt = OVERVIEW_LOOK_AT.clone();
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const damp = (lambda: number, dt: number) => 1 - Math.exp(-lambda * dt);
+
     let rafId = 0;
+    let isRunning = true;
     const clock = new THREE.Clock();
 
     const animate = () => {
+      if (!isRunning) return;
       rafId = requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
+      // Process at most 1 hover raycast per frame
+      if (pendingPointer) {
+        const hitId = getHitSlotId(pendingPointer.x, pendingPointer.y);
+        pendingPointer = null;
+        if (hitId !== stateRef.current.hoveredSlotId) {
+          stateRef.current.hoveredSlotId = hitId;
+          setHoveredSlotId(hitId);
+          renderer.domElement.style.cursor = hitId ? 'pointer' : 'default';
+        }
+      }
+
       const activeFocusId = stateRef.current.selectedSlotId || stateRef.current.animatingSlotId;
       const focusedHandle = activeFocusId ? handlesMap.get(activeFocusId) : undefined;
 
-      // Smooth Cinematic Camera Auto-Focus on Click, Returns to Static Top POV on Close
+      const camStep = prefersReducedMotion ? 1 : damp(7.2, dt);
+      const spotStep = prefersReducedMotion ? 1 : damp(8.5, dt);
+      const partStep = prefersReducedMotion ? 1 : damp(10.5, dt);
+
+      // Smooth frame-rate independent camera auto-focus
       if (focusedHandle) {
         desiredCamPos.copy(focusedHandle.focusCamPos);
         desiredLookAt.copy(focusedHandle.focusLookAt);
-        focusSpot.position.lerp(
-          new THREE.Vector3(focusedHandle.wx, 3.6, focusedHandle.wz),
-          0.12
-        );
-        focusSpot.intensity += (2.2 - focusSpot.intensity) * 0.12;
+        spotTargetVec.set(focusedHandle.wx, 3.6, focusedHandle.wz);
+        focusSpot.position.lerp(spotTargetVec, spotStep);
+        focusSpot.intensity += (2.2 - focusSpot.intensity) * spotStep;
       } else {
         desiredCamPos.copy(OVERVIEW_CAM_POS);
         desiredLookAt.copy(OVERVIEW_LOOK_AT);
-        focusSpot.intensity += (0 - focusSpot.intensity) * 0.1;
+        focusSpot.intensity += (0 - focusSpot.intensity) * spotStep;
       }
 
-      camera.position.lerp(desiredCamPos, 0.09);
-      currentLookAt.lerp(desiredLookAt, 0.09);
+      camera.position.lerp(desiredCamPos, camStep);
+      currentLookAt.lerp(desiredLookAt, camStep);
       camera.lookAt(currentLookAt);
 
-      const cw = container.clientWidth;
-      const ch = container.clientHeight;
+      const springK = 185; // snappy, subtle physical spring
+      const springC = 22.5; // slight satisfying overshoot (~5%) with smooth settle
 
       handlesMap.forEach((h) => {
         const isActive = activeFocusId === h.slotId;
         const isHovered = stateRef.current.hoveredSlotId === h.slotId;
 
-        // Spring-damped slide motion
         const targetPull =
           h.kind === 'chiller'
             ? isActive
               ? 1.55
               : isHovered
-                ? 0.32
+                ? 0.34
                 : 0
             : isActive
               ? 0.88
@@ -1095,24 +1129,32 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
                 ? 0.22
                 : 0;
 
-        // Spring physics for tactile overshoot motion
-        const stiffness = 0.16;
-        const damping = 0.72;
-        const force = (targetPull - h.pullCurrent) * stiffness;
-        h.pullVelocity = (h.pullVelocity + force) * damping;
-        h.pullCurrent += h.pullVelocity;
+        // Time-stepped second-order spring physics (identical feel on 60Hz / 120Hz / 144Hz)
+        if (prefersReducedMotion) {
+          h.pullCurrent = targetPull;
+          h.pullVelocity = 0;
+        } else {
+          const accel = (targetPull - h.pullCurrent) * springK - h.pullVelocity * springC;
+          h.pullVelocity += accel * dt;
+          h.pullCurrent += h.pullVelocity * dt;
+          if (Math.abs(targetPull - h.pullCurrent) < 0.0005 && Math.abs(h.pullVelocity) < 0.0005) {
+            h.pullCurrent = targetPull;
+            h.pullVelocity = 0;
+          }
+        }
 
-        // Subtle buoyant vertical elevation when active
-        const targetLift = isActive ? 0.12 + Math.sin(elapsed * 4.2) * 0.025 : isHovered ? 0.03 : 0;
-        h.liftCurrent += (targetLift - h.liftCurrent) * 0.14;
+        // Gentle vertical elevation when active/hovered
+        const bob = !prefersReducedMotion && isActive ? Math.sin(elapsed * 3.6) * 0.02 : 0;
+        const targetLift = isActive ? 0.11 + bob : isHovered ? 0.035 : 0;
+        h.liftCurrent += (targetLift - h.liftCurrent) * partStep;
 
         if (h.kind === 'bed') {
           h.moverGroup.position.z = h.wz + h.dir * h.pullCurrent;
           h.moverGroup.position.y = h.liftCurrent;
         } else {
           // Chiller vault door swings smoothly open + tray glides out along -X
-          const targetDoor = isActive ? -Math.PI * 0.62 : isHovered ? -Math.PI * 0.16 : 0;
-          h.doorAngleCurrent += (targetDoor - h.doorAngleCurrent) * 0.14;
+          const targetDoor = isActive ? -Math.PI * 0.62 : isHovered ? -Math.PI * 0.18 : 0;
+          h.doorAngleCurrent += (targetDoor - h.doorAngleCurrent) * partStep;
           if (h.doorPivot) {
             h.doorPivot.rotation.y = h.doorAngleCurrent;
           }
@@ -1120,13 +1162,13 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
           h.moverGroup.position.y = 0.42 + h.liftCurrent * 0.4;
           if (h.chamberGlowMat) {
             const wantGlow = isActive ? 0.82 : isHovered ? 0.48 : 0.25;
-            h.chamberGlowMat.opacity += (wantGlow - h.chamberGlowMat.opacity) * 0.14;
+            h.chamberGlowMat.opacity += (wantGlow - h.chamberGlowMat.opacity) * partStep;
           }
         }
 
         // Expanding floor ripple wave upon click
         if (h.rippleProgress > 0) {
-          h.rippleProgress += dt * 1.45;
+          h.rippleProgress += dt * (prefersReducedMotion ? 4.0 : 1.55);
           if (h.rippleProgress >= 1) {
             h.rippleProgress = 0;
             h.rippleMat.opacity = 0;
@@ -1134,71 +1176,106 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
             const ease = 1 - Math.pow(1 - h.rippleProgress, 3);
             const scale = 0.85 + ease * 1.65;
             h.rippleMesh.scale.set(scale, scale, 1);
-            h.rippleMat.opacity = (1 - h.rippleProgress) * 0.85;
+            h.rippleMat.opacity = (1 - h.rippleProgress) * 0.8;
           }
         }
 
         // Infectious pulse or active beacon glow
         if (h.isolationRim.visible) {
-          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4.0);
+          const pulse = prefersReducedMotion ? 0.65 : 0.5 + 0.5 * Math.sin(elapsed * 3.5);
           h.ringMat.opacity = 0.45 + 0.55 * pulse;
-          h.ledMat.emissiveIntensity = 1.0 + 1.2 * pulse;
+          h.ledMat.emissiveIntensity = 1.0 + 1.1 * pulse;
         } else if (isActive) {
-          h.ledMat.emissiveIntensity = 1.8 + 0.5 * Math.sin(elapsed * 5.0);
+          h.ledMat.emissiveIntensity = prefersReducedMotion
+            ? 1.9
+            : 1.8 + 0.45 * Math.sin(elapsed * 4.5);
         }
 
-        // Project crisp HTML badge
+        // Project crisp HTML badge (skip DOM write if unchanged)
         const el = labelElsRef.current[h.slotId];
         if (el) {
           if (!stateRef.current.showLabels) {
-            el.style.opacity = '0';
-            el.style.pointerEvents = 'none';
+            if (labelCache.get(h.slotId) !== 'hidden') {
+              el.style.opacity = '0';
+              el.style.pointerEvents = 'none';
+              labelCache.set(h.slotId, 'hidden');
+            }
           } else {
             tempVec.copy(h.labelAnchor);
             tempVec.project(camera);
             if (tempVec.z < 1) {
-              const x = (tempVec.x * 0.5 + 0.5) * cw;
-              const y = (-tempVec.y * 0.5 + 0.5) * ch;
-              el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-              el.style.opacity = '1';
-              el.style.pointerEvents = 'auto';
-            } else {
+              const x = ((tempVec.x * 0.5 + 0.5) * cw).toFixed(1);
+              const y = ((-tempVec.y * 0.5 + 0.5) * ch).toFixed(1);
+              const sig = `${x},${y}`;
+              if (labelCache.get(h.slotId) !== sig) {
+                el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+                el.style.opacity = '1';
+                el.style.pointerEvents = 'auto';
+                labelCache.set(h.slotId, sig);
+              }
+            } else if (labelCache.get(h.slotId) !== 'hidden') {
               el.style.opacity = '0';
               el.style.pointerEvents = 'none';
+              labelCache.set(h.slotId, 'hidden');
             }
           }
         }
       });
 
-      // Project zone tags
-      Object.entries(zoneAnchors).forEach(([key, anchor]) => {
+      // Project zone tags (skip DOM write if unchanged)
+      for (let i = 0; i < zoneEntries.length; i++) {
+        const [key, anchor] = zoneEntries[i];
         const el = zoneLabelElsRef.current[key];
-        if (!el) return;
+        if (!el) continue;
+        const cacheKey = `z:${key}`;
         if (!stateRef.current.showLabels || cw < 560) {
-          el.style.opacity = '0';
-          return;
+          if (labelCache.get(cacheKey) !== 'hidden') {
+            el.style.opacity = '0';
+            labelCache.set(cacheKey, 'hidden');
+          }
+          continue;
         }
         tempVec.copy(anchor);
         tempVec.project(camera);
         if (tempVec.z < 1) {
-          const x = (tempVec.x * 0.5 + 0.5) * cw;
-          const y = (-tempVec.y * 0.5 + 0.5) * ch;
-          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-          el.style.opacity = '0.94';
-        } else {
+          const x = ((tempVec.x * 0.5 + 0.5) * cw).toFixed(1);
+          const y = ((-tempVec.y * 0.5 + 0.5) * ch).toFixed(1);
+          const sig = `${x},${y}`;
+          if (labelCache.get(cacheKey) !== sig) {
+            el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+            el.style.opacity = '0.94';
+            labelCache.set(cacheKey, sig);
+          }
+        } else if (labelCache.get(cacheKey) !== 'hidden') {
           el.style.opacity = '0';
+          labelCache.set(cacheKey, 'hidden');
         }
-      });
+      }
 
       renderer.render(scene, camera);
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        isRunning = false;
+        cancelAnimationFrame(rafId);
+      } else if (!isRunning) {
+        isRunning = true;
+        clock.getDelta(); // discard hidden duration so dt stays clean
+        animate();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     animate();
 
     return () => {
+      isRunning = false;
       cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       ro.disconnect();
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
       renderer.domElement.removeEventListener('click', onClick);
       floorTex.dispose();
       infiniteGridTex.dispose();

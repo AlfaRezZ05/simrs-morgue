@@ -28,7 +28,7 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-start justify-center p-3 sm:p-6 overflow-y-auto print:static print:p-0 print:bg-white"
+      className="animate-backdrop-in fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-start justify-center p-3 sm:p-6 overflow-y-auto print:static print:p-0 print:bg-white"
       onClick={onClose}
     >
       <div
