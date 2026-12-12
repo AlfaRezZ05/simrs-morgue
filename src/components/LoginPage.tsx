@@ -83,30 +83,30 @@ export const LoginPage: React.FC = () => {
       className="min-h-screen w-full relative flex flex-col justify-between bg-cover bg-center bg-no-repeat"
       style={{ backgroundImage: `url(${latarRS})` }}
     >
-      {/* Subtle Indigo Overlay for Clean Contrast */}
-      <div className="absolute inset-0 bg-[#17172B]/65 backdrop-blur-[2px]" aria-hidden="true" />
+      {/* Subtle Slate Overlay for Clean Contrast */}
+      <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-[2px]" aria-hidden="true" />
 
       {/* Header */}
       <header className="relative z-10 w-full px-6 sm:px-10 py-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#34346A] border border-[#A5A5DF]/50 flex items-center justify-center font-bold text-sm text-[#D7D5FF] shadow-md">
+          <div className="w-10 h-10 rounded-lg bg-[#635F9E] border border-[#8B87C4]/40 flex items-center justify-center font-bold text-sm text-white shadow-sm">
             FM
           </div>
           <div>
             <p className="text-sm sm:text-base font-bold text-white leading-tight">
               {HOSPITAL_INFO.shortName}
             </p>
-            <p className="text-xs text-[#D7D5FF]">SIMRS · Instalasi Kamar Jenazah</p>
+            <p className="text-xs text-slate-300">SIMRS · Instalasi Kamar Jenazah</p>
           </div>
         </div>
       </header>
 
       {/* Center Login Panel (Role Selection + Credentials Only) */}
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-6">
-        <div className="w-full max-w-md rounded-2xl bg-white/95 backdrop-blur-md border border-[#A5A5DF]/70 shadow-2xl p-6 sm:p-8 space-y-6">
+        <div className="w-full max-w-md rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-6">
           <div className="space-y-1">
-            <h1 className="text-xl font-bold text-[#17172B]">Masuk ke SIMRS</h1>
-            <p className="text-xs text-[#6565A8]">
+            <h1 className="text-xl font-bold text-slate-900">Masuk ke SIMRS</h1>
+            <p className="text-xs text-slate-500">
               Pilih peran petugas, lalu masukkan username dan password.
             </p>
           </div>
@@ -114,8 +114,8 @@ export const LoginPage: React.FC = () => {
           {/* 6-Role Selector */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#34346A]">Pilih Role</span>
-              <span className="text-[11px] text-[#6565A8]">{activeRoleMeta.label}</span>
+              <span className="text-xs font-semibold text-slate-700">Pilih Role</span>
+              <span className="text-[11px] text-slate-500">{activeRoleMeta.label}</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {ROLES.map((r) => {
@@ -125,10 +125,10 @@ export const LoginPage: React.FC = () => {
                     key={r.id}
                     type="button"
                     onClick={() => handleSelectRole(r.id)}
-                    className={`px-2.5 py-2.5 rounded-xl text-xs font-medium border transition text-center cursor-pointer ${
+                    className={`px-2.5 py-2 rounded-lg text-xs font-medium border transition text-center cursor-pointer ${
                       active
-                        ? 'bg-[#34346A] text-white border-[#34346A] shadow-xs'
-                        : 'bg-[#FAF9FF] text-[#17172B] border-[#D7D5FF] hover:border-[#6565A8] hover:bg-[#F5F2FF]'
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-100'
                     }`}
                   >
                     {r.shortLabel}
@@ -141,7 +141,7 @@ export const LoginPage: React.FC = () => {
           {/* Username & Password Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="login-username" className="block text-xs font-semibold text-[#17172B]">
+              <label htmlFor="login-username" className="block text-xs font-semibold text-slate-800">
                 Username
               </label>
               <input
@@ -153,12 +153,12 @@ export const LoginPage: React.FC = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={activeAccount.username}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#A5A5DF] text-sm text-[#17172B] placeholder:text-[#A5A5DF] focus:outline-none focus:border-[#34346A] focus:ring-2 focus:ring-[#D7D5FF] disabled:bg-slate-100 transition"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#635F9E] focus:ring-2 focus:ring-[#8B87C4]/25 disabled:bg-slate-100 transition"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="login-password" className="block text-xs font-semibold text-[#17172B]">
+              <label htmlFor="login-password" className="block text-xs font-semibold text-slate-800">
                 Password
               </label>
               <div className="relative">
@@ -171,12 +171,12 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-white border border-[#A5A5DF] text-sm text-[#17172B] placeholder:text-[#A5A5DF] focus:outline-none focus:border-[#34346A] focus:ring-2 focus:ring-[#D7D5FF] disabled:bg-slate-100 transition"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#635F9E] focus:ring-2 focus:ring-[#8B87C4]/25 disabled:bg-slate-100 transition"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6565A8] hover:text-[#17172B] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 cursor-pointer"
                   aria-label={showPass ? 'Sembunyikan password' : 'Lihat password'}
                 >
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -185,8 +185,8 @@ export const LoginPage: React.FC = () => {
             </div>
 
             {errorMsg && (
-              <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-800 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <div className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-800 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                 <span>
                   {errorMsg}
                   {lockSecondsLeft > 0 && (
@@ -199,7 +199,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={lockSecondsLeft > 0 || submitting}
-              className="w-full py-3 rounded-full bg-[#34346A] text-white text-sm font-semibold hover:bg-[#6565A8] disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-lg bg-[#635F9E] text-white text-sm font-semibold hover:bg-[#524E8A] disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <Lock className="w-4 h-4" />
               {lockSecondsLeft > 0
@@ -211,12 +211,12 @@ export const LoginPage: React.FC = () => {
           </form>
 
           {/* Discreet Demo Credentials */}
-          <div className="pt-3 border-t border-[#D7D5FF]/80 space-y-2.5">
+          <div className="pt-3 border-t border-slate-200 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <button
                 type="button"
                 onClick={() => setShowDemoList((v) => !v)}
-                className="text-[#6565A8] hover:text-[#17172B] font-medium cursor-pointer"
+                className="text-slate-500 hover:text-slate-900 font-medium cursor-pointer"
               >
                 {showDemoList ? 'Tutup daftar akun uji' : 'Daftar akun uji (6 role)'}
               </button>
@@ -224,14 +224,14 @@ export const LoginPage: React.FC = () => {
                 type="button"
                 disabled={lockSecondsLeft > 0}
                 onClick={() => handleQuickFill(selectedRole)}
-                className="text-[#34346A] hover:underline font-semibold disabled:opacity-40 cursor-pointer"
+                className="text-[#524E8A] hover:underline font-semibold disabled:opacity-40 cursor-pointer"
               >
                 Isi akun {activeRoleMeta.shortLabel}
               </button>
             </div>
 
             {showDemoList && (
-              <div className="rounded-xl bg-[#FAF9FF] border border-[#D7D5FF] divide-y divide-[#D7D5FF]/50 text-xs overflow-hidden">
+              <div className="rounded-lg bg-slate-50 border border-slate-200 divide-y divide-slate-200 text-xs overflow-hidden">
                 {ROLES.map((r) => {
                   const acc = ROLE_ACCOUNTS[r.id];
                   return (
@@ -239,10 +239,10 @@ export const LoginPage: React.FC = () => {
                       key={r.id}
                       type="button"
                       onClick={() => handleQuickFill(r.id)}
-                      className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#D7D5FF]/40 transition text-left cursor-pointer"
+                      className="w-full px-3 py-2 flex items-center justify-between hover:bg-slate-100 transition text-left cursor-pointer"
                     >
-                      <span className="font-medium text-[#17172B]">{r.shortLabel}</span>
-                      <span className="font-mono text-[11px] text-[#6565A8]">
+                      <span className="font-medium text-slate-900">{r.shortLabel}</span>
+                      <span className="font-mono text-[11px] text-slate-500">
                         {acc.username} · {acc.passwordPlainForDemoHint}
                       </span>
                     </button>
@@ -255,7 +255,7 @@ export const LoginPage: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#D7D5FF]/85">
+      <footer className="relative z-10 w-full px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
         <span className="font-medium text-white">{HOSPITAL_INFO.fullName}</span>
         <span>{HOSPITAL_INFO.address}</span>
       </footer>

@@ -64,16 +64,16 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#17172B]/35 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="animate-modal-pop w-full max-w-2xl rounded-2xl bg-white border border-[#A5A5DF] shadow-2xl overflow-hidden my-auto"
+        className="animate-modal-pop w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div
           className={`text-white px-5 py-4 flex items-center justify-between gap-3 ${
-            isChiller ? 'bg-gradient-to-r from-[#34346A] to-cyan-800' : 'bg-[#34346A]'
+            isChiller ? 'bg-gradient-to-r from-slate-900 to-sky-900' : 'bg-[#635F9E]'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -84,7 +84,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               <h2 className="text-base sm:text-lg font-bold">
                 Penerimaan Jenazah Baru — {formatSlotLabel(slotId)}
               </h2>
-              <p className="text-xs text-[#D7D5FF]">
+              <p className="text-xs text-[#E6E4F7]">
                 {isChiller
                   ? `Penempatan di Unit Chiller Pendingin (${getSlotTemperature(slotId)})`
                   : prefillOrder
@@ -95,7 +95,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
@@ -105,11 +105,11 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
         <form onSubmit={handleSubmit} className="p-5 max-h-[75vh] overflow-y-auto space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">Penempatan Bed / Chiller *</span>
+              <span className="font-semibold text-[#524E8A]">Penempatan Bed / Chiller *</span>
               <select
                 value={slotId}
                 onChange={(e) => setSlotId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F5F2FF] border border-[#A5A5DF] font-semibold text-[#17172B]"
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-900"
               >
                 {emptyBedSlots.length > 0 && (
                   <optgroup label="10 Bed Jenazah (Kosong)">
@@ -132,11 +132,11 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">Asal Ruangan *</span>
+              <span className="font-semibold text-[#524E8A]">Asal Ruangan *</span>
               <select
                 value={asalRuangan}
                 onChange={(e) => setAsalRuangan(e.target.value as OriginUnit)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF] text-[#17172B]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900"
               >
                 <option value="IGD">IGD</option>
                 <option value="ICU">ICU</option>
@@ -145,41 +145,41 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">Detail Ruangan / Asal</span>
+              <span className="font-semibold text-[#524E8A]">Detail Ruangan / Asal</span>
               <input
                 value={detailRuangan}
                 onChange={(e) => setDetailRuangan(e.target.value)}
                 placeholder="Mis. Ruang Melati 302 / Kiriman Polisi"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">Nama Lengkap Jenazah *</span>
+              <span className="font-semibold text-[#524E8A]">Nama Lengkap Jenazah *</span>
               <input
                 required
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
                 placeholder="Contoh: Tn. Agus Prasetyo"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">No. Rekam Medis (RM)</span>
+              <span className="font-semibold text-[#524E8A]">No. Rekam Medis (RM)</span>
               <input
                 value={noRm}
                 onChange={(e) => setNoRm(e.target.value)}
                 placeholder="Otomatis jika dikosongkan"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">Umur (Th) *</span>
+              <span className="font-semibold text-[#524E8A]">Umur (Th) *</span>
               <input
                 type="number"
                 required
@@ -188,26 +188,26 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
                 value={umur}
                 onChange={(e) => setUmur(e.target.value)}
                 placeholder="60"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">Jenis Kelamin</span>
+              <span className="font-semibold text-[#524E8A]">Jenis Kelamin</span>
               <select
                 value={jenisKelamin}
                 onChange={(e) => setJenisKelamin(e.target.value as 'Laki-laki' | 'Perempuan')}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               >
                 <option value="Laki-laki">Laki-laki</option>
                 <option value="Perempuan">Perempuan</option>
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">Agama</span>
+              <span className="font-semibold text-[#524E8A]">Agama</span>
               <select
                 value={agama}
                 onChange={(e) => setAgama(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               >
                 <option value="Islam">Islam</option>
                 <option value="Kristen">Kristen</option>
@@ -218,20 +218,20 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">Jam Meninggal *</span>
+              <span className="font-semibold text-[#524E8A]">Jam Meninggal *</span>
               <input
                 type="time"
                 required
                 value={jamMeninggal}
                 onChange={(e) => setJamMeninggal(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">NIK Pasien (Opsional)</span>
+              <span className="font-semibold text-[#524E8A]">NIK Pasien (Opsional)</span>
               <input
                 value={nik}
                 onChange={(e) => {
@@ -252,7 +252,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
                   }
                 }}
                 placeholder="16 digit NIK"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
               {ihsLookupInfo && (
                 <span className="block text-[11px] font-medium text-emerald-700">
@@ -261,36 +261,36 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               )}
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#34346A]">Alamat Singkat</span>
+              <span className="font-semibold text-[#524E8A]">Alamat Singkat</span>
               <input
                 value={alamat}
                 onChange={(e) => setAlamat(e.target.value)}
                 placeholder="Contoh: Jl. Merdeka No. 10, Bandung"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>
           </div>
 
           <div
             className={`rounded-2xl p-3.5 border transition ${
-              infeksius ? 'bg-rose-50 border-rose-300' : 'bg-[#F5F2FF] border-[#D7D5FF]'
+              infeksius ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertTriangle
-                  className={`w-4 h-4 ${infeksius ? 'text-rose-600' : 'text-[#6565A8]'}`}
+                  className={`w-4 h-4 ${infeksius ? 'text-rose-600' : 'text-slate-500'}`}
                 />
-                <span className="font-bold text-[#17172B]">Status Penyakit Menular / Infeksius</span>
+                <span className="font-bold text-slate-900">Status Penyakit Menular / Infeksius</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setInfeksius(false)}
-                  className={`px-3 py-1 rounded-full font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
                     !infeksius
-                      ? 'bg-[#34346A] text-white'
-                      : 'bg-white text-[#6565A8] border border-[#A5A5DF]'
+                      ? 'bg-[#635F9E] text-white'
+                      : 'bg-white text-slate-500 border border-slate-200'
                   }`}
                 >
                   Non-Menular
@@ -298,7 +298,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setInfeksius(true)}
-                  className={`px-3 py-1 rounded-full font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
                     infeksius
                       ? 'bg-rose-600 text-white'
                       : 'bg-white text-rose-700 border border-rose-300'
@@ -319,28 +319,28 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
           </div>
 
           <label className="block space-y-1">
-            <span className="font-semibold text-[#34346A]">Pencatatan Barang Bawaan Jenazah</span>
+            <span className="font-semibold text-[#524E8A]">Pencatatan Barang Bawaan Jenazah</span>
             <textarea
               rows={2}
               value={barangBawaan}
               onChange={(e) => setBarangBawaan(e.target.value)}
               placeholder="Contoh: 1 jam tangan, cincin emas, KTP asli, dompet"
-              className="w-full px-3 py-2 rounded-xl bg-white border border-[#A5A5DF]"
+              className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200"
             />
           </label>
 
-          <div className="pt-2 border-t border-[#D7D5FF] flex items-center justify-end gap-2">
+          <div className="pt-2 border-t border-slate-200 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-full border border-[#A5A5DF] bg-white text-[#17172B] font-semibold hover:bg-[#F5F2FF] cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 font-semibold hover:bg-slate-50 cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={allEmptySlots.length === 0}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#34346A] text-white font-semibold hover:bg-[#6565A8] disabled:opacity-40 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#635F9E] text-white font-semibold hover:bg-[#635F9E] disabled:opacity-40 transition cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               Simpan &amp; Tempatkan ke {formatSlotLabel(slotId)}

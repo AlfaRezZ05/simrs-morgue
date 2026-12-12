@@ -72,48 +72,48 @@ function getKindPalette(kind: VisualKind, isChiller: boolean) {
   switch (kind) {
     case 'empty':
       return {
-        led: isChiller ? 0x06b6d4 : 0xa5a5df,
+        led: isChiller ? 0x0284c7 : 0x94a3b8,
         shroud: 0xffffff,
-        pad: isChiller ? 0xe0f7fa : 0xebe7ff,
-        ring: isChiller ? 0x06b6d4 : 0xa5a5df,
-        dotHex: isChiller ? '#0891B2' : '#A5A5DF',
-        pillBorder: isChiller ? '#0891B2' : '#A5A5DF',
+        pad: isChiller ? 0xe0f2fe : 0xf1f5f9,
+        ring: isChiller ? 0x0284c7 : 0x94a3b8,
+        dotHex: isChiller ? '#0284C7' : '#94A3B8',
+        pillBorder: isChiller ? '#BAE6FD' : '#CBD5E1',
       };
     case 'infectious':
       return {
-        led: 0xf43f5e,
-        shroud: 0xbe123c,
-        pad: 0xffe4e6,
-        ring: 0xe11d48,
-        dotHex: '#E11D48',
-        pillBorder: '#E11D48',
+        led: 0xdc2626,
+        shroud: 0xb91c1c,
+        pad: 0xfee2e2,
+        ring: 0xdc2626,
+        dotHex: '#DC2626',
+        pillBorder: '#FCA5A5',
       };
     case 'waiting_cashier':
       return {
-        led: 0xf59e0b,
-        shroud: 0x4c4c8a,
+        led: 0xd97706,
+        shroud: 0x334155,
         pad: 0xfef3c7,
         ring: 0xd97706,
         dotHex: '#D97706',
-        pillBorder: '#D97706',
+        pillBorder: '#FCD34D',
       };
     case 'ready_paid':
       return {
-        led: 0x10b981,
-        shroud: 0x34346a,
+        led: 0x059669,
+        shroud: 0x635f9e,
         pad: 0xd1fae5,
         ring: 0x059669,
         dotHex: '#059669',
-        pillBorder: '#059669',
+        pillBorder: '#6EE7B7',
       };
     default:
       return {
-        led: isChiller ? 0x0284c7 : 0x6565a8,
-        shroud: isChiller ? 0x34346a : 0x6565a8,
-        pad: isChiller ? 0xcffafe : 0xd7d5ff,
-        ring: isChiller ? 0x0284c7 : 0x6565a8,
-        dotHex: isChiller ? '#0284C7' : '#6565A8',
-        pillBorder: isChiller ? '#0284C7' : '#6565A8',
+        led: isChiller ? 0x0284c7 : 0x635f9e,
+        shroud: isChiller ? 0x1e293b : 0x635f9e,
+        pad: isChiller ? 0xe0f2fe : 0xefedf8,
+        ring: isChiller ? 0x0284c7 : 0x635f9e,
+        dotHex: isChiller ? '#0284C7' : '#635F9E',
+        pillBorder: isChiller ? '#7DD3FC' : '#C7C4EB',
       };
   }
 }
@@ -124,20 +124,20 @@ function createFloorTexture(): THREE.CanvasTexture {
   c.height = 768;
   const ctx = c.getContext('2d');
   if (ctx) {
-    // Base light lavender floor
-    ctx.fillStyle = '#F5F2FF';
+    // Base clinical slate-50 floor
+    ctx.fillStyle = '#F9F8FC';
     ctx.fillRect(0, 0, c.width, c.height);
 
     // Chiller Cold Zone Floor Tint (Right side: x ~ 70% to 98%)
-    ctx.fillStyle = '#ECFEFF';
+    ctx.fillStyle = '#F0F9FF';
     ctx.fillRect(c.width * 0.69, 20, c.width * 0.295, c.height - 40);
-    ctx.strokeStyle = 'rgba(8, 145, 178, 0.35)';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(2, 132, 199, 0.28)';
+    ctx.lineWidth = 3;
     ctx.strokeRect(c.width * 0.69, 20, c.width * 0.295, c.height - 40);
 
     // Clean tile grid lines
-    ctx.strokeStyle = 'rgba(165, 165, 223, 0.32)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+    ctx.lineWidth = 1.25;
     const step = 64;
     for (let x = 0; x <= c.width; x += step) {
       ctx.beginPath();
@@ -153,15 +153,15 @@ function createFloorTexture(): THREE.CanvasTexture {
     }
 
     // Central Corridor Runner (Bed area to Chiller Zone)
-    ctx.fillStyle = '#E6E1FF';
+    ctx.fillStyle = '#EEF2F6';
     ctx.fillRect(0, c.height * 0.39, c.width * 0.69, c.height * 0.22);
-    ctx.fillStyle = 'rgba(101, 101, 168, 0.45)';
-    ctx.fillRect(16, c.height * 0.39, c.width * 0.69 - 16, 4);
-    ctx.fillRect(16, c.height * 0.61 - 4, c.width * 0.69 - 16, 4);
+    ctx.fillStyle = 'rgba(100, 116, 139, 0.32)';
+    ctx.fillRect(16, c.height * 0.39, c.width * 0.69 - 16, 3);
+    ctx.fillRect(16, c.height * 0.61 - 3, c.width * 0.69 - 16, 3);
 
     // Subtle corridor direction arrows (IGD entrance -> center)
-    ctx.strokeStyle = 'rgba(52, 52, 106, 0.3)';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+    ctx.lineWidth = 3.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (let i = 0; i < 3; i++) {
@@ -192,7 +192,7 @@ function createInfiniteGridTexture(): THREE.CanvasTexture {
 
     // Subtle, airy studio grid lines
     const step = 48;
-    ctx.strokeStyle = 'rgba(165, 165, 223, 0.24)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
     ctx.lineWidth = 1.1;
 
     for (let x = 0; x <= w; x += step) {
@@ -395,10 +395,10 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     camera.lookAt(currentLookAt);
 
     // === Studio Lighting Rig ===
-    const hemiLight = new THREE.HemisphereLight(0xf8f6ff, 0x34346a, 1.05);
+    const hemiLight = new THREE.HemisphereLight(0xf9f8fc, 0x334155, 1.08);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.3);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.28);
     dirLight.position.set(-6, 18, 9);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 2048;
@@ -412,40 +412,40 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     dirLight.shadow.bias = -0.0005;
     scene.add(dirLight);
 
-    const fillLight = new THREE.DirectionalLight(0xd7d5ff, 0.55);
+    const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.55);
     fillLight.position.set(10, 12, -8);
     scene.add(fillLight);
 
     // Dedicated dynamic spotlight that follows the clicked/focused Bed or Chiller
-    const focusSpot = new THREE.PointLight(0xd7d5ff, 0, 8.5, 1.6);
+    const focusSpot = new THREE.PointLight(0xefedf8, 0, 8.5, 1.6);
     focusSpot.position.set(0, 4.5, 0);
     scene.add(focusSpot);
 
     // === Shared Materials ===
-    const matPrimaryDark = new THREE.MeshStandardMaterial({ color: 0x17172b, roughness: 0.42, metalness: 0.25 });
-    const matSecondaryDark = new THREE.MeshStandardMaterial({ color: 0x34346a, roughness: 0.38, metalness: 0.22 });
-    const matMediumIndigo = new THREE.MeshStandardMaterial({ color: 0x6565a8, roughness: 0.45, metalness: 0.14 });
-    const matPeriwinkle = new THREE.MeshStandardMaterial({ color: 0xa5a5df, roughness: 0.35, metalness: 0.25 });
-    const matLavender = new THREE.MeshStandardMaterial({ color: 0xd7d5ff, roughness: 0.48, metalness: 0.08 });
-    const matStainless = new THREE.MeshStandardMaterial({ color: 0xeef2f9, roughness: 0.24, metalness: 0.6 });
-    const matChillerBody = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.3, metalness: 0.45 });
+    const matPrimaryDark = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.42, metalness: 0.25 });
+    const matSecondaryDark = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.2 });
+    const matMediumIndigo = new THREE.MeshStandardMaterial({ color: 0x635f9e, roughness: 0.45, metalness: 0.14 });
+    const matPeriwinkle = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.25 });
+    const matLavender = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.48, metalness: 0.08 });
+    const matStainless = new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.24, metalness: 0.6 });
+    const matChillerBody = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.3, metalness: 0.45 });
     const matChillerDoor = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.65 });
     const matWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.05 });
-    const matWall = new THREE.MeshStandardMaterial({ color: 0xebe8ff, roughness: 0.72, metalness: 0.02 });
+    const matWall = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.72, metalness: 0.02 });
     const matScreen = new THREE.MeshStandardMaterial({
-      color: 0xd7d5ff,
-      emissive: 0x6565a8,
+      color: 0xefedf8,
+      emissive: 0x635f9e,
       emissiveIntensity: 0.65,
       roughness: 0.2,
     });
     const matColdScreen = new THREE.MeshStandardMaterial({
-      color: 0xa5f3fc,
-      emissive: 0x06b6d4,
-      emissiveIntensity: 0.9,
+      color: 0xbae6fd,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.85,
       roughness: 0.2,
     });
 
-    // === Infinite Seamless Studio Floor (Blends into #F5F2FF page background) ===
+    // === Infinite Seamless Studio Floor (Blends into #F9F8FC page background) ===
     const infiniteGridTex = createInfiniteGridTexture();
     const infiniteGridPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(34, 21),
@@ -459,10 +459,10 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     infiniteGridPlane.position.y = -0.02;
     scene.add(infiniteGridPlane);
 
-    // Transparent shadow-catcher ground so room walls & units cast soft shadows onto #F5F2FF
+    // Transparent shadow-catcher ground so room walls & units cast soft shadows onto #F9F8FC
     const shadowCatcher = new THREE.Mesh(
       new THREE.PlaneGeometry(46, 36),
-      new THREE.ShadowMaterial({ color: 0x34346a, opacity: 0.09 })
+      new THREE.ShadowMaterial({ color: 0x0f172a, opacity: 0.08 })
     );
     shadowCatcher.rotation.x = -Math.PI / 2;
     shadowCatcher.position.y = -0.012;
@@ -487,7 +487,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       new THREE.PlaneGeometry(roomW, roomD),
       new THREE.MeshStandardMaterial({
         map: floorTex,
-        emissive: 0xf5f2ff,
+        emissive: 0xf9f8fc,
         emissiveIntensity: 0.26,
         roughness: 0.8,
         metalness: 0.02,
@@ -1211,13 +1211,13 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
 
   if (webglError) {
     return (
-      <div className="rounded-2xl bg-white border border-[#A5A5DF] p-8 text-center space-y-3">
-        <p className="text-base font-semibold text-[#17172B]">
+      <div className="rounded-xl bg-white border border-slate-200 p-8 text-center space-y-3">
+        <p className="text-base font-semibold text-slate-900">
           Perangkat ini tidak mendukung WebGL 3D secara penuh.
         </p>
         <button
           onClick={onSwitchTo2D}
-          className="px-5 py-2.5 rounded-full bg-[#34346A] text-white text-sm font-medium hover:bg-[#6565A8] transition cursor-pointer"
+          className="px-4 py-2 rounded-lg bg-[#635F9E] text-white text-sm font-medium hover:bg-[#524E8A] transition cursor-pointer"
         >
           Buka Peta Bed & Chiller Mode 2D
         </button>
@@ -1232,18 +1232,18 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       {/* Floating Minimal Top Info Bar */}
       <div className="px-1 pb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 backdrop-blur-sm text-cyan-800 border border-cyan-300/80 font-semibold">
-            <Snowflake className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white text-sky-800 border border-slate-200 font-medium">
+            <Snowflake className="w-3.5 h-3.5 text-sky-600" />
             4 Unit Chiller Aktif (1.8°C – 2.1°C)
           </span>
         </div>
 
         <button
           onClick={() => setShowLabels((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold border transition cursor-pointer backdrop-blur-sm ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium border transition cursor-pointer ${
             showLabels
-              ? 'bg-[#D7D5FF]/90 text-[#17172B] border-[#6565A8]'
-              : 'bg-white/80 text-[#6565A8] border-[#A5A5DF]'
+              ? 'bg-slate-900 text-white border-slate-900'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
           }`}
         >
           <Eye className="w-3.5 h-3.5" />
@@ -1251,7 +1251,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         </button>
       </div>
 
-      {/* Seamless Infinity 3D Stage (Blends directly into #F5F2FF page background) */}
+      {/* Seamless Infinity 3D Stage (Blends directly into #F9F8FC page background) */}
       <div className="relative w-full h-[500px] sm:h-[580px] overflow-hidden select-none bg-transparent">
         <div
           ref={mountRef}
@@ -1269,7 +1269,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
           ref={(el) => {
             zoneLabelElsRef.current.beds = el;
           }}
-          className="pointer-events-none absolute top-0 left-0 px-3 py-1 rounded-full bg-[#34346A]/90 text-white text-[11px] font-semibold tracking-wide shadow-sm whitespace-nowrap"
+          className="pointer-events-none absolute top-0 left-0 px-2.5 py-0.5 rounded-md bg-slate-800/90 text-white text-[11px] font-medium tracking-wide shadow-xs whitespace-nowrap"
           style={{ opacity: 0 }}
         >
           Zona 10 Bed Jenazah (B01 – B10)
@@ -1278,7 +1278,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
           ref={(el) => {
             zoneLabelElsRef.current.chiller = el;
           }}
-          className="pointer-events-none absolute top-0 left-0 px-3 py-1 rounded-full bg-cyan-700/95 text-white text-[11px] font-semibold tracking-wide shadow-sm whitespace-nowrap flex items-center gap-1"
+          className="pointer-events-none absolute top-0 left-0 px-2.5 py-0.5 rounded-md bg-sky-700/90 text-white text-[11px] font-medium tracking-wide shadow-xs whitespace-nowrap flex items-center gap-1"
           style={{ opacity: 0 }}
         >
           <Snowflake className="w-3 h-3" />
@@ -1288,7 +1288,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
           ref={(el) => {
             zoneLabelElsRef.current.pemulasaraan = el;
           }}
-          className="pointer-events-none absolute top-0 left-0 px-2.5 py-0.5 rounded-full bg-[#17172B]/80 text-white text-[11px] font-medium whitespace-nowrap"
+          className="pointer-events-none absolute top-0 left-0 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[11px] font-medium whitespace-nowrap"
           style={{ opacity: 0 }}
         >
           Pemulasaraan
@@ -1297,13 +1297,13 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
           ref={(el) => {
             zoneLabelElsRef.current.petugas = el;
           }}
-          className="pointer-events-none absolute top-0 left-0 px-2.5 py-0.5 rounded-full bg-[#17172B]/80 text-white text-[11px] font-medium whitespace-nowrap"
+          className="pointer-events-none absolute top-0 left-0 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[11px] font-medium whitespace-nowrap"
           style={{ opacity: 0 }}
         >
           Pos Petugas
         </div>
 
-        {/* Floating Projected Clickable Pills for All 10 Beds + 4 Chillers */}
+        {/* Floating Projected Clickable Labels for All 10 Beds + 4 Chillers */}
         {slotDataList.map(({ slotId, isChiller, occupant, palette, matchesFilter }) => {
           const isSelected = activeMotionSlot === slotId;
           const isHovered = hoveredSlotId === slotId;
@@ -1328,32 +1328,32 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
                 stateRef.current.hoveredSlotId = null;
                 setHoveredSlotId(null);
               }}
-              className={`absolute top-0 left-0 px-2.5 py-1 rounded-full text-xs font-semibold shadow-md border flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all duration-150 ${
+              className={`absolute top-0 left-0 px-2 py-0.5 rounded-md text-xs font-semibold shadow-sm border flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all duration-150 ${
                 isSelected
-                  ? 'bg-[#34346A] text-white border-[#17172B] ring-2 ring-[#A5A5DF] scale-110 z-20'
+                  ? 'bg-slate-900 text-white border-slate-900 ring-2 ring-[#8B87C4]/40 scale-105 z-20'
                   : isHovered
-                    ? 'bg-[#D7D5FF] text-[#17172B] border-[#6565A8] scale-105 z-10'
+                    ? 'bg-[#F4F3FA] text-slate-900 border-[#7E7AB8] scale-105 z-10'
                     : isChiller
-                      ? 'bg-cyan-50/95 text-cyan-950'
-                      : 'bg-white/95 text-[#17172B]'
+                      ? 'bg-sky-50/95 text-sky-950'
+                      : 'bg-white/95 text-slate-900'
               } ${!matchesFilter ? 'opacity-35' : ''}`}
               style={{
-                borderColor: isSelected ? '#17172B' : palette.pillBorder,
+                borderColor: isSelected ? '#0F172A' : palette.pillBorder,
                 opacity: 0,
               }}
             >
               <span
-                className="w-2.5 h-2.5 rounded-full shrink-0"
+                className="w-2 h-2 rounded-full shrink-0"
                 style={{ backgroundColor: palette.dotHex }}
               />
               <span>{slotId}</span>
               <span
                 className={`hidden md:inline font-normal text-[11px] max-w-[72px] truncate ${
                   isSelected
-                    ? 'text-[#D7D5FF]'
+                    ? 'text-slate-300'
                     : isChiller
-                      ? 'text-cyan-800'
-                      : 'text-[#6565A8]'
+                      ? 'text-sky-700'
+                      : 'text-slate-500'
                 }`}
               >
                 · {shortName}
@@ -1363,31 +1363,31 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         })}
       </div>
 
-      {/* Floating Translucent Legend Bar */}
-      <div className="mt-1 px-4 py-2.5 rounded-2xl bg-white/75 backdrop-blur-md border border-[#D7D5FF]/70 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-4 text-[#17172B]">
+      {/* Legend Bar */}
+      <div className="mt-1 px-4 py-2.5 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-4 text-slate-700">
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded-full bg-[#A5A5DF] border border-[#6565A8]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
             Bed Kosong
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded-full bg-[#6565A8]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#635F9E]" />
             Bed Terisi
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded-full bg-[#0891B2]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-sky-600" />
             Chiller Pendingin (2°C)
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded-full bg-[#E11D48]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-red-600" />
             Infeksius / Menular
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded-full bg-[#D97706]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-600" />
             Tunggu Kasir
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded-full bg-[#059669]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
             Lunas / Siap Pulang
           </span>
         </div>

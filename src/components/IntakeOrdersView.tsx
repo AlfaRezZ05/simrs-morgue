@@ -122,8 +122,8 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div className="lg:col-span-6 rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden">
-        <div className="px-5 py-4 bg-[#34346A] text-white flex items-center justify-between gap-2">
+      <div className="lg:col-span-6 rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+        <div className="px-5 py-4 bg-[#635F9E] text-white flex items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold flex items-center gap-2">
               {isNurseView ? <Send className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
@@ -131,13 +131,13 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                 ? 'Kirim Order Pemindahan Pasien Meninggal'
                 : 'Form Penerimaan Jenazah Langsung'}
             </h2>
-            <p className="text-xs text-[#D7D5FF] mt-0.5">
+            <p className="text-xs text-[#E6E4F7] mt-0.5">
               {isNurseView
                 ? 'Perawat IGD / Rawat Inap / ICU mengirim permintaan jemput ke Kamar Jenazah'
                 : 'Terima jenazah langsung ke 10 Bed atau 4 Chiller Pendingin (2°C)'}
             </p>
           </div>
-          <span className="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold shrink-0">
+          <span className="px-3 py-1 rounded-lg bg-white/15 text-xs font-semibold shrink-0">
             {emptyBedSlots.length} Bed · {emptyChillerSlots.length} Chiller
           </span>
         </div>
@@ -146,35 +146,35 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
           <form onSubmit={handleOrderSubmit} className="p-5 space-y-3.5 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Nama Pasien Meninggal *</span>
+                <span className="font-semibold text-[#524E8A]">Nama Pasien Meninggal *</span>
                 <input
                   required
                   value={ordNama}
                   onChange={(e) => setOrdNama(e.target.value)}
                   placeholder="Contoh: Ny. Kartini Sari"
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">No. RM</span>
+                <span className="font-semibold text-[#524E8A]">No. RM</span>
                 <input
                   value={ordRm}
                   onChange={(e) => setOrdRm(e.target.value)}
                   placeholder="RM-2026-04xxx"
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Asal Ruangan *</span>
+                <span className="font-semibold text-[#524E8A]">Asal Ruangan *</span>
                 <select
                   value={ordAsal}
                   onChange={(e) =>
                     setOrdAsal(e.target.value as Exclude<OriginUnit, 'Kiriman Luar RS'>)
                   }
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 >
                   <option value="IGD">IGD</option>
                   <option value="ICU">ICU</option>
@@ -182,65 +182,65 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Kamar / Bed Asal</span>
+                <span className="font-semibold text-[#524E8A]">Kamar / Bed Asal</span>
                 <input
                   value={ordDetail}
                   onChange={(e) => setOrdDetail(e.target.value)}
                   placeholder="Mis. Ruang Mawar 205"
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Jam Meninggal *</span>
+                <span className="font-semibold text-[#524E8A]">Jam Meninggal *</span>
                 <input
                   type="time"
                   required
                   value={ordJam}
                   onChange={(e) => setOrdJam(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Umur (Th) *</span>
+                <span className="font-semibold text-[#524E8A]">Umur (Th) *</span>
                 <input
                   type="number"
                   required
                   value={ordUmur}
                   onChange={(e) => setOrdUmur(e.target.value)}
                   placeholder="62"
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Jenis Kelamin</span>
+                <span className="font-semibold text-[#524E8A]">Jenis Kelamin</span>
                 <select
                   value={ordJk}
                   onChange={(e) => setOrdJk(e.target.value as 'Laki-laki' | 'Perempuan')}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 >
                   <option value="Laki-laki">Laki-laki</option>
                   <option value="Perempuan">Perempuan</option>
                 </select>
               </label>
               <label className="space-y-1 col-span-2 sm:col-span-1">
-                <span className="font-semibold text-[#34346A]">Perawat Pengirim</span>
+                <span className="font-semibold text-[#524E8A]">Perawat Pengirim</span>
                 <input
                   value={ordPerawat}
                   onChange={(e) => setOrdPerawat(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
             </div>
 
             <div
               className={`rounded-xl p-3 border ${
-                ordInf ? 'bg-rose-50 border-rose-300' : 'bg-[#F5F2FF] border-[#D7D5FF]'
+                ordInf ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200'
               }`}
             >
-              <label className="flex items-center gap-2 font-semibold text-[#17172B] cursor-pointer">
+              <label className="flex items-center gap-2 font-semibold text-slate-900 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={ordInf}
@@ -260,18 +260,18 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
             </div>
 
             <label className="block space-y-1">
-              <span className="font-semibold text-[#34346A]">Catatan Barang Bawaan Pasien</span>
+              <span className="font-semibold text-[#524E8A]">Catatan Barang Bawaan Pasien</span>
               <input
                 value={ordBarang}
                 onChange={(e) => setOrdBarang(e.target.value)}
                 placeholder="Mis. KTP, jam tangan, kartu BPJS"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>
 
             <button
               type="submit"
-              className="w-full py-2.5 rounded-full bg-[#34346A] text-white font-semibold hover:bg-[#6565A8] transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-lg bg-[#635F9E] text-white font-semibold hover:bg-[#635F9E] transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               Kirim Order ke Kamar Jenazah
@@ -281,12 +281,12 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
           <form onSubmit={handleDirectAdmit} className="p-5 space-y-3.5 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Pilih Bed / Chiller Kosong *</span>
+                <span className="font-semibold text-[#524E8A]">Pilih Bed / Chiller Kosong *</span>
                 <select
                   value={allEmptySlots.includes(dirSlot) ? dirSlot : allEmptySlots[0] ?? ''}
                   onChange={(e) => setDirSlot(e.target.value)}
                   disabled={allEmptySlots.length === 0}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#F5F2FF] border border-[#A5A5DF] font-semibold text-[#17172B]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-900"
                 >
                   {emptyBedSlots.length > 0 && (
                     <optgroup label="10 Bed Jenazah (Kosong)">
@@ -309,11 +309,11 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Asal Jenazah *</span>
+                <span className="font-semibold text-[#524E8A]">Asal Jenazah *</span>
                 <select
                   value={dirAsal}
                   onChange={(e) => setDirAsal(e.target.value as OriginUnit)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 >
                   <option value="IGD">IGD</option>
                   <option value="ICU">ICU</option>
@@ -325,77 +325,77 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Nama Lengkap Jenazah *</span>
+                <span className="font-semibold text-[#524E8A]">Nama Lengkap Jenazah *</span>
                 <input
                   required
                   value={dirNama}
                   onChange={(e) => setDirNama(e.target.value)}
                   placeholder="Nama jenazah / Mr. X"
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">No. RM (Opsional)</span>
+                <span className="font-semibold text-[#524E8A]">No. RM (Opsional)</span>
                 <input
                   value={dirRm}
                   onChange={(e) => setDirRm(e.target.value)}
                   placeholder="Otomatis jika dikosongkan"
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-3 gap-3">
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Umur (Th) *</span>
+                <span className="font-semibold text-[#524E8A]">Umur (Th) *</span>
                 <input
                   type="number"
                   required
                   value={dirUmur}
                   onChange={(e) => setDirUmur(e.target.value)}
                   placeholder="55"
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Jenis Kelamin</span>
+                <span className="font-semibold text-[#524E8A]">Jenis Kelamin</span>
                 <select
                   value={dirJk}
                   onChange={(e) => setDirJk(e.target.value as 'Laki-laki' | 'Perempuan')}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 >
                   <option value="Laki-laki">Laki-laki</option>
                   <option value="Perempuan">Perempuan</option>
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#34346A]">Jam Wafat *</span>
+                <span className="font-semibold text-[#524E8A]">Jam Wafat *</span>
                 <input
                   type="time"
                   required
                   value={dirJam}
                   onChange={(e) => setDirJam(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
                 />
               </label>
             </div>
 
             <label className="block space-y-1">
-              <span className="font-semibold text-[#34346A]">Detail Ruangan / Instansi Pengirim</span>
+              <span className="font-semibold text-[#524E8A]">Detail Ruangan / Instansi Pengirim</span>
               <input
                 value={dirDetail}
                 onChange={(e) => setDirDetail(e.target.value)}
                 placeholder="Mis. Kiriman Ambulans Puskesmas / Ruang Dahlia 102"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>
 
             <div
               className={`rounded-xl p-3 border ${
-                dirInf ? 'bg-rose-50 border-rose-300' : 'bg-[#F5F2FF] border-[#D7D5FF]'
+                dirInf ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200'
               }`}
             >
-              <label className="flex items-center gap-2 font-semibold text-[#17172B] cursor-pointer">
+              <label className="flex items-center gap-2 font-semibold text-slate-900 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={dirInf}
@@ -415,19 +415,19 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
             </div>
 
             <label className="block space-y-1">
-              <span className="font-semibold text-[#34346A]">Pencatatan Barang Bawaan</span>
+              <span className="font-semibold text-[#524E8A]">Pencatatan Barang Bawaan</span>
               <input
                 value={dirBarang}
                 onChange={(e) => setDirBarang(e.target.value)}
                 placeholder="Catat barang pribadi / identitas yang menyertai jenazah"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#A5A5DF]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>
 
             <button
               type="submit"
               disabled={allEmptySlots.length === 0}
-              className="w-full py-2.5 rounded-full bg-[#34346A] text-white font-semibold hover:bg-[#6565A8] disabled:opacity-40 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-lg bg-[#635F9E] text-white font-semibold hover:bg-[#635F9E] disabled:opacity-40 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <BedDouble className="w-4 h-4" />
               Terima Jenazah &amp; Tempatkan ke Unit
@@ -437,17 +437,17 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
       </div>
 
       {/* Right Column: Order Pemindahan dari Perawat Ruangan */}
-      <div className="lg:col-span-6 rounded-2xl bg-white border border-[#A5A5DF]/70 shadow-sm overflow-hidden flex flex-col">
-        <div className="px-5 py-4 border-b border-[#D7D5FF] bg-[#FAF9FF] flex items-center justify-between gap-2">
+      <div className="lg:col-span-6 rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-[#17172B]">
+            <h2 className="text-base font-bold text-slate-900">
               Antrean Order Pemindahan dari Ruangan
             </h2>
-            <p className="text-xs text-[#6565A8]">
+            <p className="text-xs text-slate-500">
               Pantau order dari IGD / ICU / Rawat Inap dan status penempatan di Bed atau Chiller
             </p>
           </div>
-          <span className="px-3 py-1 rounded-full bg-[#D7D5FF] text-[#17172B] text-xs font-bold shrink-0">
+          <span className="px-3 py-1 rounded-lg bg-[#F4F3FA] text-slate-900 text-xs font-bold shrink-0">
             {pendingOrders.length} Menunggu
           </span>
         </div>
@@ -459,37 +459,37 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
               <div
                 key={ord.id}
                 className={`rounded-2xl p-4 border transition ${
-                  isPending ? 'bg-[#FAF9FF] border-[#6565A8]' : 'bg-white border-[#D7D5FF]'
+                  isPending ? 'bg-slate-50/80 border-slate-300' : 'bg-white border-slate-200'
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-bold text-[#17172B]">{ord.namaPasien}</span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#D7D5FF] text-[#17172B]">
+                      <span className="text-sm font-bold text-slate-900">{ord.namaPasien}</span>
+                      <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[#F4F3FA] text-slate-900">
                         {ord.asalRuangan}
                       </span>
                       {ord.infeksius && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-600 text-white">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-rose-600 text-white">
                           <AlertTriangle className="w-3 h-3" />
                           Menular
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#6565A8] mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       {ord.noRm} · {ord.umur} th ({ord.jenisKelamin}) · {ord.detailRuangan}
                     </p>
                   </div>
 
                   {isPending ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-800">
                       <Clock className="w-3 h-3" />
                       Menunggu Diterima KMJ
                     </span>
                   ) : (
                     <button
                       onClick={() => ord.assignedSlotId && onSelectSlot(ord.assignedSlotId)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Sudah di {formatSlotLabel(ord.assignedSlotId)}
@@ -497,10 +497,10 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                   )}
                 </div>
 
-                <div className="mt-2.5 pt-2.5 border-t border-[#D7D5FF]/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6565A8]">
+                <div className="mt-2.5 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                   <div>
                     <p>
-                      Wafat: <strong className="text-[#17172B]">{ord.jamMeninggal} WIB</strong> ·
+                      Wafat: <strong className="text-slate-900">{ord.jamMeninggal} WIB</strong> ·
                       Order: {ord.waktuOrder} ({ord.pengirimPerawat})
                     </p>
                     <p className="mt-0.5">Barang: {ord.barangBawaan}</p>
@@ -509,7 +509,7 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
                   {isPending && role !== 'perawat' && allEmptySlots.length > 0 && (
                     <button
                       onClick={() => onOpenAdmitModal(allEmptySlots[0], ord)}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#34346A] text-white text-xs font-semibold hover:bg-[#6565A8] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#635F9E] text-white text-xs font-semibold hover:bg-[#635F9E] transition cursor-pointer"
                     >
                       Terima &amp; Masuk Unit
                       <ArrowRight className="w-3.5 h-3.5" />
