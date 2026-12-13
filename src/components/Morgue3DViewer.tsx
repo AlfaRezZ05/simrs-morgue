@@ -253,6 +253,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     animatingSlotId: null as string | null,
     hoveredSlotId: null as string | null,
     filterStatus,
+    matchesFilterMap: {} as Record<string, boolean>,
     showLabels: true,
     triggerSlotClick: (_slotId: string) => {},
   });
@@ -328,7 +329,14 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
   }, [corpses, filterStatus]);
 
   // Sync live state updates into Three.js materials/visibility
+  const matchesFilterMap: Record<string, boolean> = {};
+  slotDataList.forEach(({ slotId, matchesFilter }) => {
+    matchesFilterMap[slotId] = matchesFilter;
+  });
+  stateRef.current.matchesFilterMap = matchesFilterMap;
+
   useEffect(() => {
+    const isFiltered = filterStatus !== 'all';
     slotDataList.forEach(({ slotId, occupant, kind, palette, matchesFilter }) => {
       const h = handlesMapRef.current.get(slotId);
       if (!h) return;
@@ -340,15 +348,15 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       h.shroudMat.color.setHex(palette.shroud);
       h.ledMat.color.setHex(palette.led);
       h.ledMat.emissive.setHex(palette.led);
-      h.ledMat.emissiveIntensity = matchesFilter ? 1.25 : 0.2;
+      h.ledMat.emissiveIntensity = matchesFilter ? (isFiltered ? 1.85 : 1.25) : 0.12;
 
       h.padMat.color.setHex(palette.pad);
-      h.padMat.opacity = matchesFilter ? 0.94 : 0.3;
+      h.padMat.opacity = matchesFilter ? (isFiltered ? 1.0 : 0.94) : 0.14;
       h.ringMat.color.setHex(palette.ring);
-      h.ringMat.opacity = matchesFilter ? 0.85 : 0.18;
+      h.ringMat.opacity = matchesFilter ? (isFiltered ? 0.96 : 0.85) : 0.08;
       h.rippleMat.color.setHex(palette.led);
     });
-  }, [slotDataList]);
+  }, [slotDataList, filterStatus]);
 
   // Build Static Top-POV Three.js Scene Once
   useEffect(() => {
@@ -1143,9 +1151,17 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
           }
         }
 
-        // Gentle vertical elevation when active/hovered
+        // Gentle vertical elevation when active/hovered/filter-highlighted
+        const isFiltered = stateRef.current.filterStatus !== 'all';
+        const matchesFilter = stateRef.current.matchesFilterMap[h.slotId] ?? true;
         const bob = !prefersReducedMotion && isActive ? Math.sin(elapsed * 3.6) * 0.02 : 0;
-        const targetLift = isActive ? 0.11 + bob : isHovered ? 0.035 : 0;
+        const targetLift = isActive
+          ? 0.11 + bob
+          : isHovered
+            ? 0.035
+            : isFiltered && matchesFilter
+              ? 0.05
+              : 0;
         h.liftCurrent += (targetLift - h.liftCurrent) * partStep;
 
         if (h.kind === 'bed') {
@@ -1180,15 +1196,22 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
           }
         }
 
-        // Infectious pulse or active beacon glow
-        if (h.isolationRim.visible) {
+        // Infectious pulse, filter highlight pulse, or active beacon glow
+        if (!matchesFilter) {
+          h.ringMat.opacity = 0.08;
+          h.ledMat.emissiveIntensity = 0.12;
+        } else if (h.isolationRim.visible) {
           const pulse = prefersReducedMotion ? 0.65 : 0.5 + 0.5 * Math.sin(elapsed * 3.5);
-          h.ringMat.opacity = 0.45 + 0.55 * pulse;
-          h.ledMat.emissiveIntensity = 1.0 + 1.1 * pulse;
+          h.ringMat.opacity = 0.5 + 0.5 * pulse;
+          h.ledMat.emissiveIntensity = 1.05 + 1.1 * pulse;
         } else if (isActive) {
           h.ledMat.emissiveIntensity = prefersReducedMotion
             ? 1.9
             : 1.8 + 0.45 * Math.sin(elapsed * 4.5);
+        } else if (isFiltered) {
+          const pulse = prefersReducedMotion ? 0.7 : 0.5 + 0.5 * Math.sin(elapsed * 3.2);
+          h.ringMat.opacity = 0.7 + 0.3 * pulse;
+          h.ledMat.emissiveIntensity = 1.45 + 0.55 * pulse;
         }
 
         // Project crisp HTML badge (skip DOM write if unchanged)
@@ -1206,10 +1229,11 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
             if (tempVec.z < 1) {
               const x = ((tempVec.x * 0.5 + 0.5) * cw).toFixed(1);
               const y = ((-tempVec.y * 0.5 + 0.5) * ch).toFixed(1);
-              const sig = `${x},${y}`;
+              const targetOpacity = matchesFilter ? '1' : '0.24';
+              const sig = `${x},${y},${targetOpacity}`;
               if (labelCache.get(h.slotId) !== sig) {
                 el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-                el.style.opacity = '1';
+                el.style.opacity = targetOpacity;
                 el.style.pointerEvents = 'auto';
                 labelCache.set(h.slotId, sig);
               }
@@ -1410,10 +1434,12 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
                   ? 'bg-slate-900 text-white border-slate-900 ring-2 ring-[#8B87C4]/40 scale-105 z-20'
                   : isHovered
                     ? 'bg-[#F4F3FA] text-slate-900 border-[#7E7AB8] scale-105 z-10'
-                    : isChiller
-                      ? 'bg-sky-50/95 text-sky-950'
-                      : 'bg-white/95 text-slate-900'
-              } ${!matchesFilter ? 'opacity-35' : ''}`}
+                    : filterStatus !== 'all' && matchesFilter
+                      ? 'bg-white text-slate-900 ring-2 ring-[#635F9E]/55 shadow-md z-10'
+                      : isChiller
+                        ? 'bg-sky-50/95 text-sky-950'
+                        : 'bg-white/95 text-slate-900'
+              }`}
               style={{
                 borderColor: isSelected ? '#0F172A' : palette.pillBorder,
                 opacity: 0,

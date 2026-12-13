@@ -59,9 +59,13 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
             isChiller
               ? 'bg-cyan-50/40 border-cyan-400 hover:border-cyan-600 hover:bg-cyan-50'
               : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80'
-          } ${isSelected ? 'ring-2 ring-[#635F9E] shadow-md' : 'hover:shadow-md'} ${
-            !matchesFilter ? 'opacity-30' : ''
-          }`}
+          } ${
+            isSelected
+              ? 'ring-2 ring-[#635F9E] shadow-md'
+              : filterStatus !== 'all' && matchesFilter
+                ? 'ring-2 ring-[#635F9E]/45 shadow-sm'
+                : 'hover:shadow-md'
+          } ${!matchesFilter ? 'opacity-30' : ''}`}
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
@@ -117,7 +121,11 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
         key={slotId}
         onClick={() => onSelectSlot(slotId)}
         className={`motion-card group text-left rounded-2xl p-4 border-2 cursor-pointer flex flex-col justify-between min-h-[188px] hover:shadow-lg ${cardTone} ${
-          isSelected ? 'ring-2 ring-[#635F9E] shadow-md' : ''
+          isSelected
+            ? 'ring-2 ring-[#635F9E] shadow-md'
+            : filterStatus !== 'all' && matchesFilter
+              ? 'ring-2 ring-[#635F9E]/45 shadow-sm'
+              : ''
         } ${!matchesFilter ? 'opacity-30' : ''}`}
       >
         <div className="space-y-2">
