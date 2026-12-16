@@ -82,24 +82,24 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Jenazah Masuk Hari Ini</span>
+            <span className="text-xs font-medium text-slate-500">Masuk Hari Ini</span>
             <div className="w-9 h-9 rounded-xl bg-[#F4F3FA] text-[#524E8A] flex items-center justify-center">
               <LogIn className="w-4 h-4" />
             </div>
           </div>
           <p className="text-2xl font-bold text-slate-900 mt-2">{totalMasukHariIni}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Total penerimaan tercatat</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Total tercatat</p>
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Sudah Serah Terima Pulang</span>
+            <span className="text-xs font-medium text-slate-500">Sudah Pulang</span>
             <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
               <LogOut className="w-4 h-4" />
             </div>
           </div>
           <p className="text-2xl font-bold text-slate-900 mt-2">{totalKeluarHariIni}</p>
-          <p className="text-[11px] text-emerald-700 mt-0.5">Selesai &amp; diserahkan ke keluarga</p>
+          <p className="text-[11px] text-emerald-700 mt-0.5">Diserahkan ke keluarga</p>
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
@@ -115,18 +115,18 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
               · {sisaChiller}/{TOTAL_CHILLERS} Chiller
             </span>
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Unit kosong siap digunakan</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Unit siap pakai</p>
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Akumulasi Biaya Hari Ini</span>
+            <span className="text-xs font-medium text-slate-500">Total Biaya</span>
             <div className="w-9 h-9 rounded-xl bg-[#635F9E] text-white flex items-center justify-center">
               <ClipboardList className="w-4 h-4" />
             </div>
           </div>
           <p className="text-xl font-bold text-slate-900 mt-2">{formatRupiah(totalTagihanHariIni)}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Termasuk pemulasaraan &amp; chiller</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Pemulasaraan &amp; chiller</p>
         </div>
       </div>
 
@@ -134,10 +134,10 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
         <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900">
-              Rekap Harian Jenazah Masuk &amp; Keluar
+              Rekap Harian Jenazah
             </h2>
             <p className="text-xs text-slate-500">
-              Daftar seluruh jenazah di Bed, Chiller Pendingin, maupun yang telah serah terima pulang
+              Unit Bed, Chiller, dan serah terima pulang
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -345,7 +345,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Activity className="w-4 h-4 text-slate-500" />
-              Log Aktivitas Operasional &amp; Keamanan Terbaru
+              Log Aktivitas Terbaru
             </h3>
             <button
               type="button"

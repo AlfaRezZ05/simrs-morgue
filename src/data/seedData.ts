@@ -52,73 +52,61 @@ export const ROLES: RoleDefinition[] = [
     id: 'petugas',
     label: 'Petugas Kamar Jenazah',
     shortLabel: 'Petugas KMJ',
-    title: 'Dashboard Operasional Kamar Jenazah',
-    description:
-      'Menerima jenazah masuk, menempatkan ke 10 Bed atau 4 Chiller pendingin, mencentang tindakan pemulasaraan, pindah lokasi, dan mencatat serah terima pulang.',
+    title: 'Operasional Kamar Jenazah',
+    description: 'Penempatan Bed/Chiller, pemulasaraan, dan serah terima.',
     defaultTab: 'dashboard',
     allowedTabs: ['dashboard', 'peta', 'penerimaan', 'pemulasaraan', 'laporan'],
-    accentNote:
-      'Kelola penempatan 10 Bed & 4 Chiller, terima order dari ruangan, dan catat tindakan pemulasaraan.',
+    accentNote: 'Kelola 10 Bed, 4 Chiller, order ruangan & pemulasaraan.',
   },
   {
     id: 'dokter',
     label: 'Dokter (DPJP / Forensik)',
     shortLabel: 'Dokter',
-    title: 'Dashboard Medis & Surat Keterangan Kematian',
-    description:
-      'Melihat data pasien meninggal, mengisi penyebab kematian & catatan pemeriksaan luar/visum, serta menyetujui Surat Keterangan Kematian.',
+    title: 'Medis & Surat Kematian',
+    description: 'Diagnosa penyebab kematian, visum, dan persetujuan SKK.',
     defaultTab: 'dashboard',
     allowedTabs: ['dashboard', 'dokumen', 'peta'],
-    accentNote:
-      'Prioritas hari ini: tinjau pasien meninggal yang menunggu tanda tangan Surat Keterangan Kematian.',
+    accentNote: 'Tinjau antrean pasien yang menunggu persetujuan SKK.',
   },
   {
     id: 'admin',
     label: 'Admin Kamar Jenazah',
     shortLabel: 'Admin KMJ',
-    title: 'Dashboard Administrasi Keluarga & Ambulans',
-    description:
-      'Memverifikasi KTP/KK keluarga pengambil, mengatur jadwal ambulans, dan mencetak Surat Keterangan Kematian serta Surat Jalan (setelah divalidasi kasir).',
+    title: 'Administrasi & Ambulans',
+    description: 'Verifikasi KTP/KK, jadwal ambulans, dan cetak surat.',
     defaultTab: 'dashboard',
     allowedTabs: ['dashboard', 'dokumen', 'peta', 'laporan'],
-    accentNote:
-      'Pastikan KTP/KK keluarga terverifikasi dan validasi Kasir berstatus Lunas/Jaminan sebelum cetak Surat Jalan.',
+    accentNote: 'Verifikasi KTP/KK keluarga & pastikan validasi Kasir sebelum cetak Surat Jalan.',
   },
   {
     id: 'kepala',
     label: 'Kepala Instalasi',
     shortLabel: 'Kepala Inst.',
-    title: 'Dashboard Supervisi & Monitoring Instalasi',
-    description:
-      'Memantau ringkasan harian, okupansi 10 Bed & 4 Chiller secara visual, audit aktivitas petugas, serta mengoreksi kesalahan input data.',
+    title: 'Supervisi & Monitoring',
+    description: 'Pantau okupansi unit, audit log, dan koreksi data.',
     defaultTab: 'dashboard',
     allowedTabs: ['dashboard', 'peta', 'penerimaan', 'pemulasaraan', 'dokumen', 'laporan'],
-    accentNote:
-      'Akses supervisi penuh aktif: Anda dapat memantau seluruh unit dan mengoreksi kesalahan input petugas.',
+    accentNote: 'Akses supervisi penuh untuk monitoring unit & koreksi data.',
   },
   {
     id: 'perawat',
     label: 'Perawat Ruangan',
     shortLabel: 'Perawat',
-    title: 'Dashboard Order Pemindahan Pasien Meninggal',
-    description:
-      'Mengirim permintaan (order) pemindahan pasien meninggal dari IGD, ICU, atau Rawat Inap dan memantau penempatan jenazah pada Bed / Chiller.',
+    title: 'Order Pemindahan Pasien',
+    description: 'Kirim order pemindahan dari ruangan dan pantau kapasitas.',
     defaultTab: 'dashboard',
     allowedTabs: ['dashboard', 'penerimaan', 'peta'],
-    accentNote:
-      'Pantau ketersediaan Bed & Chiller secara langsung sebelum dan sesudah mengirim order pemindahan.',
+    accentNote: 'Pantau ketersediaan Bed & Chiller lalu kirim order pemindahan.',
   },
   {
     id: 'kasir',
     label: 'Kasir (Billing)',
     shortLabel: 'Kasir',
-    title: 'Dashboard Kasir & Validasi Pembayaran',
-    description:
-      'Melihat rincian biaya pemulasaraan, peti, chiller, dan ambulans lalu menekan Validasi Lunas / BPJS-Asuransi / Gratis untuk membuka cetak Surat Jalan.',
+    title: 'Kasir & Validasi Billing',
+    description: 'Rincian biaya pemulasaraan & validasi pembayaran.',
     defaultTab: 'dashboard',
     allowedTabs: ['dashboard', 'pemulasaraan', 'peta', 'laporan'],
-    accentNote:
-      'Kunci cetak Surat Jalan akan otomatis terbuka segera setelah Anda memvalidasi pembayaran pasien.',
+    accentNote: 'Validasi pembayaran untuk membuka kunci cetak Surat Jalan.',
   },
 ];
 

@@ -61,9 +61,9 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
       {/* Left Selector */}
       <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-4 py-3.5 bg-[#635F9E] text-white">
-          <h2 className="text-sm font-bold">Daftar Jenazah Aktif ({activeCorpses.length})</h2>
+          <h2 className="text-sm font-bold">Jenazah Aktif ({activeCorpses.length})</h2>
           <p className="text-[11px] text-[#E6E4F7]">
-            Pilih jenazah (Bed / Chiller) untuk pemulasaraan &amp; validasi kasir
+            Pemulasaraan &amp; validasi kasir
           </p>
         </div>
         <div className="p-3 space-y-2">

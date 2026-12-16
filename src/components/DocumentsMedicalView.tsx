@@ -92,9 +92,9 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-4 py-3.5 bg-[#635F9E] text-white">
-          <h2 className="text-sm font-bold">Pilih Data Jenazah ({list.length})</h2>
+          <h2 className="text-sm font-bold">Data Jenazah ({list.length})</h2>
           <p className="text-[11px] text-[#E6E4F7]">
-            Kelola Surat Kematian (Dokter) &amp; Surat Jalan (Admin)
+            SKK (Dokter) &amp; Surat Jalan (Admin)
           </p>
         </div>
         <div className="p-3 space-y-2 max-h-[640px] overflow-y-auto">
