@@ -7,7 +7,6 @@ import {
   formatSlotLabel,
   getActiveProceduresList,
   getPaymentStatusLabel,
-  getSlotTemperature,
 } from '../data/seedData';
 import { HOSPITAL_INFO } from '../data/authAccounts';
 
@@ -35,21 +34,22 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
         className="animate-modal-pop w-full max-w-3xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden print-only-sheet"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Top Action Bar (hidden on print) */}
         <div className="no-print px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-sm font-bold">
               {isDeathCert
-                ? 'Pratinjau Cetak — Surat Keterangan Kematian'
-                : 'Pratinjau Cetak — Berita Acara Serah Terima & Surat Jalan Jenazah'}
+                ? 'Pratinjau Cetak — Surat Keterangan Kematian (SKK)'
+                : 'Pratinjau Cetak — Berita Acara Serah Terima Jenazah (SJ)'}
             </p>
             <p className="text-[11px] text-[#E6E4F7]">
-              Format A4 siap cetak atau simpan PDF ({HOSPITAL_INFO.shortName})
+              Format A4 standar rumah sakit siap cetak atau simpan PDF
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#635F9E] hover:bg-slate-400 hover:text-slate-900 text-white text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#635F9E] hover:bg-[#524E8A] text-white text-xs font-semibold transition cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               Cetak / Simpan PDF
@@ -64,110 +64,117 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
           </div>
         </div>
 
-        <div className="p-7 sm:p-10 text-slate-900 space-y-6 text-xs sm:text-[13px] leading-relaxed">
-          {/* Kop Surat RSU Famindrea Medika */}
-          <div className="border-b-2 border-slate-900 pb-4 flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#524E8A]">
-                Sistem Informasi Manajemen Rumah Sakit (SIMRS)
+        {/* Printable Official A4 Sheet */}
+        <div className="p-8 sm:p-11 text-slate-900 space-y-5 text-[13px] leading-relaxed font-serif">
+          {/* Official Centered Kop Surat with Double Border */}
+          <div className="border-b-4 border-double border-slate-900 pb-3.5 flex items-center gap-4">
+            <div className="w-16 h-16 rounded-xl border-2 border-slate-900 flex flex-col items-center justify-center shrink-0 bg-slate-50 font-sans">
+              <span className="text-sm font-extrabold tracking-tight text-slate-900">RSU</span>
+              <span className="text-[10px] font-bold text-[#524E8A]">FAMINDREA</span>
+            </div>
+            <div className="flex-1 text-center pr-4 sm:pr-12">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                INSTALASI PEMULASARAAN JENAZAH &amp; KEDOKTERAN FORENSIK
               </p>
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900">
+              <h1 className="text-lg sm:text-xl font-extrabold uppercase tracking-wide text-slate-900 leading-tight mt-0.5">
                 {HOSPITAL_INFO.fullName}
               </h1>
-              <p className="text-[11px] text-slate-500">
-                {HOSPITAL_INFO.tagline} · {HOSPITAL_INFO.address}
+              <p className="text-[11px] text-slate-700 mt-0.5">{HOSPITAL_INFO.address}</p>
+              <p className="text-xs font-bold tracking-[0.35em] uppercase text-slate-900 mt-0.5">
+                SURABAYA
               </p>
-            </div>
-            <div className="w-14 h-14 rounded-2xl bg-slate-50 border-2 border-[#635F9E] flex flex-col items-center justify-center shrink-0">
-              <span className="text-xs font-bold text-[#524E8A]">RSU</span>
-              <span className="text-[10px] font-semibold text-slate-500">FM</span>
             </div>
           </div>
 
-          <div className="text-center space-y-1">
-            <h2 className="text-base sm:text-lg font-bold uppercase tracking-wide underline underline-offset-4">
+          {/* Document Title & Number */}
+          <div className="text-center pt-1 pb-1">
+            <h2 className="text-base sm:text-[17px] font-bold uppercase tracking-wide underline underline-offset-4">
               {isDeathCert
                 ? 'SURAT KETERANGAN KEMATIAN'
-                : 'BERITA ACARA SERAH TERIMA & SURAT JALAN JENAZAH'}
+                : 'BERITA ACARA SERAH TERIMA JENAZAH'}
             </h2>
-            <p className="text-xs text-[#524E8A] font-medium">
-              Nomor:{' '}
-              {isDeathCert ? corpse.dokter.nomorSuratKematian : corpse.admin.nomorSuratJalan}
+            <p className="text-xs font-semibold text-slate-800 mt-1">
+              Nomor : {isDeathCert ? corpse.dokter.nomorSuratKematian : corpse.admin.nomorSuratJalan}
             </p>
           </div>
 
           {isDeathCert ? (
-            <>
-              <p>
-                Yang bertanda tangan di bawah ini, Dokter pada{' '}
-                <strong>{HOSPITAL_INFO.shortName}</strong>, menerangkan dengan sesungguhnya bahwa
-                pasien dengan identitas sebagai berikut:
-              </p>
-
-              <table className="w-full border-collapse">
-                <tbody className="divide-y divide-slate-200">
-                  {[
-                    ['Nama Lengkap', corpse.nama],
-                    ['Nomor Rekam Medis (RM)', corpse.noRm],
-                    ['NIK', corpse.nik],
-                    ['No. IHS SATUSEHAT', corpse.satusehat?.ihsNumber || '-'],
-                    ['Umur / Jenis Kelamin', `${corpse.umur} Tahun / ${corpse.jenisKelamin}`],
-                    ['Agama', corpse.agama],
-                    ['Alamat', corpse.alamat],
-                    ['Asal Ruangan Perawatan', `${corpse.asalRuangan} (${corpse.detailRuangan})`],
-                    [
-                      'Lokasi Penyimpanan KMJ',
-                      `${formatSlotLabel(corpse.slotId)} (${getSlotTemperature(corpse.slotId)})`,
-                    ],
-                    [
-                      'Tanggal & Jam Meninggal',
-                      `${corpse.tanggalMeninggal}, Pukul ${corpse.jamMeninggal} WIB`,
-                    ],
-                    [
-                      'Status Penyakit Menular',
-                      corpse.infeksius
-                        ? 'PENYAKIT MENULAR (INFEKSIUS) — Protokol Pemulasaraan Khusus'
-                        : 'Non-Menular (Non-Infeksius)',
-                    ],
-                  ].map(([k, v]) => (
-                    <tr key={k}>
-                      <td className="py-1.5 pr-3 font-semibold text-[#524E8A] w-52 align-top">
-                        {k}
-                      </td>
-                      <td className="py-1.5 w-3 align-top">:</td>
-                      <td className="py-1.5 font-medium text-slate-900">{v}</td>
+            /* ================= FORMAT SURAT KETERANGAN KEMATIAN (SKK) ================= */
+            <div className="space-y-4">
+              <div>
+                <p>Saya yang bertanda tangan di bawah ini :</p>
+                <table className="w-full mt-1.5 ml-2">
+                  <tbody>
+                    <tr>
+                      <td className="py-0.5 w-40 align-top">Nama</td>
+                      <td className="py-0.5 w-4 align-top">:</td>
+                      <td className="py-0.5 font-bold">{corpse.dokter.namaDokter}</td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2">
-                <div>
-                  <p className="font-bold text-[#524E8A]">Diagnosa / Penyebab Kematian:</p>
-                  <p className="mt-0.5">
-                    {corpse.dokter.penyebabKematian || 'Belum diisi oleh dokter pemeriksa.'}
-                  </p>
-                </div>
-                <div className="pt-2 border-t border-slate-200">
-                  <p className="font-bold text-[#524E8A]">Catatan Pemeriksaan Luar / Visum:</p>
-                  <p className="mt-0.5">
-                    {corpse.dokter.catatanVisum || 'Tidak ada catatan khusus.'}
-                  </p>
-                </div>
+                    <tr>
+                      <td className="py-0.5 align-top">NIP</td>
+                      <td className="py-0.5 align-top">:</td>
+                      <td className="py-0.5">19860421 201402 1 002</td>
+                    </tr>
+                    <tr>
+                      <td className="py-0.5 align-top">Jabatan</td>
+                      <td className="py-0.5 align-top">:</td>
+                      <td className="py-0.5">Dokter Penanggung Jawab (DPJP) / Forensik {HOSPITAL_INFO.shortName}</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
 
-              <p>
-                Demikian Surat Keterangan Kematian ini dibuat dengan sebenarnya untuk dapat
-                dipergunakan sebagaimana mestinya oleh pihak keluarga dan instansi terkait.
+              <div>
+                <p>Menyatakan bahwa,</p>
+                <p className="mt-1">
+                  <strong className="underline underline-offset-2">TELAH MENINGGAL DUNIA</strong>, Saudara/i :
+                </p>
+                <table className="w-full mt-1.5 ml-2">
+                  <tbody>
+                    {[
+                      ['Nama Lengkap', corpse.nama, true],
+                      ['Nomor KTP (NIK)', corpse.nik || '-', false],
+                      ['No. Rekam Medis', corpse.noRm, false],
+                      ['Jenis Kelamin', corpse.jenisKelamin, false],
+                      ['Pada Umur', `${corpse.umur} Tahun`, false],
+                      ['Agama', corpse.agama, false],
+                      ['Asal Ruangan', `${corpse.asalRuangan} (${corpse.detailRuangan})`, false],
+                      ['Alamat', corpse.alamat || '-', false],
+                    ].map(([label, val, bold]) => (
+                      <tr key={label as string}>
+                        <td className="py-0.5 w-40 align-top">{label as string}</td>
+                        <td className="py-0.5 w-4 align-top">:</td>
+                        <td className={`py-0.5 ${bold ? 'font-bold' : ''}`}>{val as string}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="indent-8 text-justify">
+                Pada tanggal <strong>{corpse.tanggalMeninggal}</strong> tepatnya pada jam{' '}
+                <strong>{corpse.jamMeninggal} WIB</strong> dikarenakan{' '}
+                <strong>{corpse.dokter.penyebabKematian || 'dalam pemeriksaan medis'}</strong>.
+                {corpse.dokter.catatanVisum ? ` Catatan pemeriksaan luar/visum: ${corpse.dokter.catatanVisum}.` : ''}
+                {corpse.infeksius
+                  ? ' Status medis: Penyakit Menular (Infeksius) — wajib mengikuti protokol pemulasaraan khusus.'
+                  : ''}
               </p>
 
+              <p className="indent-8 text-justify">
+                Demikian Surat Keterangan Kematian ini kami terbitkan untuk dapat digunakan semestinya dan
+                sebijak-bijaknya.
+              </p>
+
+              {/* Right-aligned Signature Block */}
               <div className="pt-6 flex justify-end">
-                <div className="w-64 text-center space-y-2">
+                <div className="w-64 text-center space-y-1">
                   <p>Surabaya, {corpse.tanggalMeninggal}</p>
-                  <p className="font-semibold">Dokter Pemeriksa / DPJP,</p>
-                  <div className="h-16 flex items-center justify-center">
+                  <p>Mengetahui,</p>
+                  <p className="font-semibold">Dokter Penanggung Jawab (DPJP)</p>
+                  <div className="h-16 flex items-center justify-center font-sans">
                     {corpse.dokter.disetujui ? (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-emerald-500 text-emerald-700 text-[11px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-emerald-600 text-emerald-700 text-[10px] font-bold">
                         <BadgeCheck className="w-3.5 h-3.5" />
                         DISETUJUI DIGITAL ({corpse.dokter.waktuPersetujuan})
                       </span>
@@ -177,124 +184,154 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                       </span>
                     )}
                   </div>
-                  <p className="font-bold underline underline-offset-4">
-                    {corpse.dokter.namaDokter}
-                  </p>
+                  <p className="font-bold underline underline-offset-4">{corpse.dokter.namaDokter}</p>
+                  <p className="text-xs">NIP. 19860421 201402 1 002</p>
                 </div>
               </div>
-            </>
+            </div>
           ) : (
-            <>
-              <div className="rounded-xl border-2 border-emerald-600 bg-emerald-50/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold">
-                  <BadgeCheck className="w-5 h-5 text-emerald-600" />
-                  <span>
-                    VALIDASI KASIR:{' '}
-                    {getPaymentStatusLabel(corpse.kasir.statusPembayaran).toUpperCase()}
-                  </span>
-                </div>
-                <span className="text-[11px] text-emerald-800 font-semibold">
-                  Waktu Validasi: {corpse.kasir.waktuValidasi || '-'} · Total:{' '}
-                  {formatRupiah(totalCost)}
-                </span>
-              </div>
-
-              <p>
-                Pada hari ini, <strong>{corpse.tanggalMeninggal}</strong>, Instalasi Kamar Jenazah{' '}
-                <strong>{HOSPITAL_INFO.shortName}</strong> telah melaksanakan pemulasaraan dan
-                menyerahkan jenazah beserta barang bawaannya untuk dibawa pulang dengan rincian:
+            /* ================= FORMAT BERITA ACARA SERAH TERIMA JENAZAH (SJ) ================= */
+            <div className="space-y-3.5">
+              <p className="indent-8 text-justify">
+                Pada hari ini, tanggal <strong>{corpse.tanggalMeninggal}</strong> bertempat di Instalasi
+                Kamar Jenazah <strong>{HOSPITAL_INFO.shortName} Surabaya</strong>, kami yang bertanda
+                tangan di bawah ini :
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-slate-200 p-3.5 space-y-1.5">
-                  <p className="font-bold text-[#524E8A] border-b border-slate-200 pb-1">
-                    I. Identitas Jenazah
-                  </p>
-                  <p>
-                    <span className="text-slate-500">Nama:</span> <strong>{corpse.nama}</strong>
-                  </p>
-                  <p>
-                    <span className="text-slate-500">No. RM:</span> {corpse.noRm}
-                  </p>
-                  <p>
-                    <span className="text-slate-500">Umur / JK:</span> {corpse.umur} th /{' '}
-                    {corpse.jenisKelamin}
-                  </p>
-                  <p>
-                    <span className="text-slate-500">Unit Penyimpanan:</span>{' '}
-                    {corpse.storageKind === 'chiller'
-                      ? 'Unit Chiller Pendingin (2°C)'
-                      : 'Bed Kamar Jenazah'}
-                  </p>
-                  <p>
-                    <span className="text-slate-500">Status Medis:</span>{' '}
-                    <strong>{corpse.infeksius ? 'Penyakit Menular' : 'Non-Menular'}</strong>
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-slate-200 p-3.5 space-y-1.5">
-                  <p className="font-bold text-[#524E8A] border-b border-slate-200 pb-1">
-                    II. Pihak Keluarga Penerima
-                  </p>
-                  <p>
-                    <span className="text-slate-500">Nama Penerima:</span>{' '}
-                    <strong>{corpse.admin.namaKeluarga || '-'}</strong>
-                  </p>
-                  <p>
-                    <span className="text-slate-500">Hubungan:</span>{' '}
-                    {corpse.admin.hubunganKeluarga || '-'}
-                  </p>
-                  <p>
-                    <span className="text-slate-500">No. KTP:</span>{' '}
-                    {corpse.admin.noKtpKeluarga || '-'} (
-                    {corpse.admin.ktpKkTerverifikasi ? 'Terverifikasi' : 'Belum Verifikasi'})
-                  </p>
-                  <p>
-                    <span className="text-slate-500">No. HP:</span>{' '}
-                    {corpse.admin.noHpKeluarga || '-'}
-                  </p>
-                  <p>
-                    <span className="text-slate-500">Tujuan:</span>{' '}
-                    {corpse.admin.tujuanPemakaman || '-'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-1.5">
-                <p>
-                  <strong className="text-[#524E8A]">Tindakan Pemulasaraan Selesai:</strong>{' '}
-                  {activeProcs.length > 0 ? activeProcs.join(', ') : 'Tidak ada tindakan tambahan'}
-                  {corpse.storageKind === 'chiller' ? ', Penyimpanan Chiller Pendingin (2°C)' : ''}
-                </p>
-                <p>
-                  <strong className="text-[#524E8A]">Jadwal / Unit Ambulans:</strong>{' '}
-                  {corpse.admin.jadwalAmbulans}
-                </p>
-                <p>
-                  <strong className="text-[#524E8A]">Barang Bawaan Diserahkan:</strong>{' '}
-                  {corpse.barangBawaan}
+              {/* PIHAK PERTAMA */}
+              <div className="ml-2 space-y-1">
+                <table className="w-full">
+                  <tbody>
+                    <tr>
+                      <td className="py-0.5 w-40 align-top">Nama</td>
+                      <td className="py-0.5 w-4 align-top">:</td>
+                      <td className="py-0.5 font-bold">
+                        {corpse.serahTerima.petugasPenyerah || 'Andrea Saputra'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-0.5 align-top">Jabatan</td>
+                      <td className="py-0.5 align-top">:</td>
+                      <td className="py-0.5">Petugas Instalasi Kamar Jenazah</td>
+                    </tr>
+                    <tr>
+                      <td className="py-0.5 align-top">Alamat</td>
+                      <td className="py-0.5 align-top">:</td>
+                      <td className="py-0.5">Jl. Raya ITS, Keputih, Kec. Sukolilo, Surabaya</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p className="pt-0.5">
+                  Dalam hal ini untuk dan atas nama <strong>{HOSPITAL_INFO.shortName}</strong>, yang
+                  selanjutnya disebut sebagai{' '}
+                  <strong className="underline underline-offset-2">PIHAK PERTAMA</strong>.
                 </p>
               </div>
 
-              <div className="pt-6 grid grid-cols-3 gap-4 text-center">
-                <div className="space-y-14">
-                  <p className="font-semibold">Keluarga Penerima,</p>
-                  <p className="font-bold underline underline-offset-4">
-                    {corpse.admin.namaKeluarga || '( .......................... )'}
-                  </p>
+              {/* PIHAK KEDUA */}
+              <div className="ml-2 space-y-1">
+                <table className="w-full">
+                  <tbody>
+                    <tr>
+                      <td className="py-0.5 w-40 align-top">Nama</td>
+                      <td className="py-0.5 w-4 align-top">:</td>
+                      <td className="py-0.5 font-bold">{corpse.admin.namaKeluarga || '-'}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-0.5 align-top">No. KTP / NIK</td>
+                      <td className="py-0.5 align-top">:</td>
+                      <td className="py-0.5">
+                        {corpse.admin.noKtpKeluarga || '-'} (
+                        {corpse.admin.ktpKkTerverifikasi ? 'Terverifikasi' : 'Belum Verifikasi'})
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-0.5 align-top">Hubungan Keluarga</td>
+                      <td className="py-0.5 align-top">:</td>
+                      <td className="py-0.5">{corpse.admin.hubunganKeluarga || '-'}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-0.5 align-top">No. Telepon</td>
+                      <td className="py-0.5 align-top">:</td>
+                      <td className="py-0.5">{corpse.admin.noHpKeluarga || '-'}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-0.5 align-top">Tujuan Pemakaman</td>
+                      <td className="py-0.5 align-top">:</td>
+                      <td className="py-0.5">{corpse.admin.tujuanPemakaman || '-'}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p className="pt-0.5">
+                  Yang selanjutnya disebut sebagai{' '}
+                  <strong className="underline underline-offset-2">PIHAK KEDUA</strong>.
+                </p>
+              </div>
+
+              {/* JENAZAH YANG DISERAHKAN */}
+              <div className="ml-2 space-y-1">
+                <p>
+                  <strong>PIHAK PERTAMA</strong> menyerahkan jenazah :
+                </p>
+                <table className="w-full">
+                  <tbody>
+                    {[
+                      ['Nama Jenazah', corpse.nama, true],
+                      ['No. RM / NIK', `${corpse.noRm} / ${corpse.nik || '-'}`, false],
+                      ['Umur / Jenis Kelamin', `${corpse.umur} Tahun / ${corpse.jenisKelamin}`, false],
+                      [
+                        'Unit & Tindakan',
+                        `${formatSlotLabel(corpse.slotId)} — ${activeProcs.length > 0 ? activeProcs.join(', ') : 'Tanpa tindakan tambahan'}`,
+                        false,
+                      ],
+                      ['Barang Bawaan', corpse.barangBawaan || '-', false],
+                      ['Jadwal Ambulans', corpse.admin.jadwalAmbulans || '-', false],
+                      [
+                        'Validasi Kasir',
+                        `${getPaymentStatusLabel(corpse.kasir.statusPembayaran)} (${formatRupiah(totalCost)})`,
+                        true,
+                      ],
+                    ].map(([label, val, bold]) => (
+                      <tr key={label as string}>
+                        <td className="py-0.5 w-40 align-top">{label as string}</td>
+                        <td className="py-0.5 w-4 align-top">:</td>
+                        <td className={`py-0.5 ${bold ? 'font-bold' : ''}`}>{val as string}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="text-justify pt-1">
+                Dengan diserahterimakannya jenazah a.n. <strong>{corpse.nama}</strong> oleh Pihak
+                Pertama kepada Pihak Kedua, maka tanggung jawab selanjutnya berada pada Pihak Kedua.
+                Demikian Berita Acara Serah Terima Jenazah ini dibuat untuk ditandatangani oleh kedua
+                belah pihak.
+              </p>
+
+              {/* Signature Block: PIHAK KEDUA (Left), PIHAK PERTAMA (Right), SAKSI (Bottom Center) */}
+              <div className="pt-4 space-y-6">
+                <div className="grid grid-cols-2 gap-8 text-center">
+                  <div className="space-y-14">
+                    <p className="font-bold uppercase">PIHAK KEDUA</p>
+                    <p className="font-bold underline underline-offset-4">
+                      {corpse.admin.namaKeluarga || '( .................................... )'}
+                    </p>
+                  </div>
+                  <div className="space-y-14">
+                    <p className="font-bold uppercase">PIHAK PERTAMA</p>
+                    <p className="font-bold underline underline-offset-4">
+                      {corpse.serahTerima.petugasPenyerah || 'Andrea Saputra'}
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-14">
-                  <p className="font-semibold">Petugas Kamar Jenazah,</p>
-                  <p className="font-bold underline underline-offset-4">
-                    {corpse.serahTerima.petugasPenyerah || 'Andrea Saputra'}
-                  </p>
-                </div>
-                <div className="space-y-14">
-                  <p className="font-semibold">Admin Kamar Jenazah,</p>
+
+                <div className="text-center space-y-14">
+                  <p className="font-bold uppercase">SAKSI / ADMIN KAMAR JENAZAH</p>
                   <p className="font-bold underline underline-offset-4">Mirna Safitri, A.Md.RMIK</p>
                 </div>
               </div>
-            </>
+            </div>
           )}
         </div>
       </div>
