@@ -10,7 +10,7 @@ import {
   isPaymentValidated,
 } from '../data/seedData';
 import { verifyRoleCredentials } from '../data/authAccounts';
-import { buildCsvContent, escapeCsvCell } from '../utils/exportCsv';
+import { buildCsvContent, buildExcelHtmlTemplate, escapeCsvCell } from '../utils/exportCsv';
 
 describe('Morgue Billing & Slot Helpers', () => {
   it('detects chiller slots vs bed slots accurately', () => {
@@ -81,9 +81,24 @@ describe('CSV Export Utility', () => {
     expect(escapeCsvCell(null)).toBe('');
   });
 
-  it('builds CSV with UTF-8 BOM and CRLF line endings', () => {
+  it('builds CSV with UTF-8 BOM, sep=; hint, and semicolon delimiter', () => {
     const csv = buildCsvContent(['Nama', 'Biaya'], [['Tn. Budi', 150000]]);
-    expect(csv.startsWith('\uFEFF')).toBe(true);
-    expect(csv).toContain('Nama,Biaya\r\nTn. Budi,150000');
+    expect(csv.startsWith('\uFEFFsep=;\r\n')).toBe(true);
+    expect(csv).toContain('Nama;Biaya\r\nTn. Budi;150000');
+  });
+
+  it('builds styled Excel HTML template with Kop RS and text-formatted cells', () => {
+    const html = buildExcelHtmlTemplate(
+      'REKAP TEST',
+      'Subtitle test',
+      [
+        { header: 'NIK', isText: true },
+        { header: 'Nama' },
+      ],
+      [['3578010101800001', 'Tn. Budi']]
+    );
+    expect(html).toContain('RUMAH SAKIT UMUM FAMINDREA MEDIKA');
+    expect(html).toContain("mso-number-format:'\\@'");
+    expect(html).toContain('3578010101800001');
   });
 });
