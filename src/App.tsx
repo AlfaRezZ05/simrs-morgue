@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   BarChart3,
   BedDouble,
@@ -34,8 +34,10 @@ import { HOSPITAL_INFO } from './data/authAccounts';
 import { CorpseRecord, NavTab, PrintDocType, RoleId, TransferOrder } from './types/morgue';
 import { LoginPage } from './components/LoginPage';
 import { RoleDashboard } from './components/RoleDashboard';
-import { Morgue3DViewer } from './components/Morgue3DViewer';
 import { BedGrid2D } from './components/BedGrid2D';
+const Morgue3DViewer = lazy(() =>
+  import('./components/Morgue3DViewer').then((m) => ({ default: m.Morgue3DViewer }))
+);
 import { BedDetailModal } from './components/BedDetailModal';
 import { AdmitCorpseModal } from './components/AdmitCorpseModal';
 import { IntakeOrdersView } from './components/IntakeOrdersView';
@@ -459,13 +461,21 @@ const MorgueDashboardShell: React.FC = () => {
 
               <div key={mapMode} className="animate-view-enter">
                 {mapMode === '3d' ? (
-                  <Morgue3DViewer
-                    corpses={corpses}
-                    selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
-                    filterStatus={bedFilter}
-                    onSelectSlot={handleSelectSlot}
-                    onSwitchTo2D={() => setMapMode('2d')}
-                  />
+                  <Suspense
+                    fallback={
+                      <div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs text-slate-500 animate-pulse">
+                        Memuat peta visual 3D kamar jenazah...
+                      </div>
+                    }
+                  >
+                    <Morgue3DViewer
+                      corpses={corpses}
+                      selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
+                      filterStatus={bedFilter}
+                      onSelectSlot={handleSelectSlot}
+                      onSwitchTo2D={() => setMapMode('2d')}
+                    />
+                  </Suspense>
                 ) : (
                   <BedGrid2D
                     corpses={corpses}
