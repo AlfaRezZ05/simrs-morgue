@@ -265,7 +265,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               <input
                 value={alamat}
                 onChange={(e) => setAlamat(e.target.value)}
-                placeholder="Contoh: Jl. Merdeka No. 10, Bandung"
+                placeholder="Contoh: Jl. Raya ITS No. 10, Surabaya"
                 className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200"
               />
             </label>

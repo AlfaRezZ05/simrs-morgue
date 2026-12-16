@@ -5,7 +5,7 @@ export const HOSPITAL_INFO = {
   fullName: 'RUMAH SAKIT UMUM FAMINDREA MEDIKA',
   tagline: 'Instalasi Pemulasaraan Jenazah & Kedokteran Forensik',
   originNote: 'Gabungan nama: Indra, Faila, Mirna, Farel & Andrea',
-  address: 'Jl. Kesehatan Medika No. 88, Bandung · Telp. (022) 420-8899',
+  address: 'Jl. Raya ITS, Keputih, Kec. Sukolilo, Surabaya, Jawa Timur 60117 · Telp. (031) 5994251-54',
 };
 
 export interface AccountRecord {

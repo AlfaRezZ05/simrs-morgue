@@ -163,7 +163,7 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
 
               <div className="pt-6 flex justify-end">
                 <div className="w-64 text-center space-y-2">
-                  <p>Bandung, {corpse.tanggalMeninggal}</p>
+                  <p>Surabaya, {corpse.tanggalMeninggal}</p>
                   <p className="font-semibold">Dokter Pemeriksa / DPJP,</p>
                   <div className="h-16 flex items-center justify-center">
                     {corpse.dokter.disetujui ? (
