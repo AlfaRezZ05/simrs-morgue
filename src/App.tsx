@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   BedDouble,
@@ -46,6 +46,7 @@ import { DocumentsMedicalView } from './components/DocumentsMedicalView';
 import { SummaryReportsView } from './components/SummaryReportsView';
 import { PrintableDocumentModal } from './components/PrintableDocumentModal';
 import { SatusehatModal } from './components/SatusehatModal';
+import { ViewerErrorBoundary } from './components/ViewerErrorBoundary';
 
 const ROLE_ICONS: Record<RoleId, React.ReactNode> = {
   petugas: <BedDouble className="w-4 h-4" />,
@@ -93,6 +94,24 @@ const MorgueDashboardShell: React.FC = () => {
     () => ROLES.find((r) => r.id === role) ?? ROLES[0],
     [role]
   );
+
+  // Close topmost open modal on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (printState) {
+        setPrintState(null);
+      } else if (showSatusehatModal) {
+        setShowSatusehatModal(false);
+      } else if (admitModal) {
+        setAdmitModal(null);
+      } else if (selectedSlotId) {
+        setSelectedSlotId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [printState, showSatusehatModal, admitModal, selectedSlotId]);
 
   // Require login first
   if (!currentUser) {
@@ -461,21 +480,23 @@ const MorgueDashboardShell: React.FC = () => {
 
               <div key={mapMode} className="animate-view-enter">
                 {mapMode === '3d' ? (
-                  <Suspense
-                    fallback={
-                      <div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs text-slate-500 animate-pulse">
-                        Memuat peta visual 3D kamar jenazah...
-                      </div>
-                    }
-                  >
-                    <Morgue3DViewer
-                      corpses={corpses}
-                      selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
-                      filterStatus={bedFilter}
-                      onSelectSlot={handleSelectSlot}
-                      onSwitchTo2D={() => setMapMode('2d')}
-                    />
-                  </Suspense>
+                  <ViewerErrorBoundary onFallback2D={() => setMapMode('2d')}>
+                    <Suspense
+                      fallback={
+                        <div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs text-slate-500 animate-pulse">
+                          Memuat peta visual 3D kamar jenazah...
+                        </div>
+                      }
+                    >
+                      <Morgue3DViewer
+                        corpses={corpses}
+                        selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
+                        filterStatus={bedFilter}
+                        onSelectSlot={handleSelectSlot}
+                        onSwitchTo2D={() => setMapMode('2d')}
+                      />
+                    </Suspense>
+                  </ViewerErrorBoundary>
                 ) : (
                   <BedGrid2D
                     corpses={corpses}
@@ -600,7 +621,7 @@ const MorgueDashboardShell: React.FC = () => {
                 ? 'bg-slate-900 text-white border-slate-700'
                 : toast.tone === 'warning'
                   ? 'bg-amber-600 text-white border-amber-500'
-                  : 'bg-[#635F9E] text-white border-teal-600'
+                  : 'bg-[#635F9E] text-white border-[#524E8A]'
             }`}
           >
             <CheckCircle2 className="w-4 h-4 text-[#C7C4EB] shrink-0" />

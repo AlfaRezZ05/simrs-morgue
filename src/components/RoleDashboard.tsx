@@ -35,6 +35,7 @@ import {
 } from '../data/seedData';
 import { CorpseRecord, PrintDocType, TransferOrder } from '../types/morgue';
 import { BedGrid2D } from './BedGrid2D';
+import { ViewerErrorBoundary } from './ViewerErrorBoundary';
 const Morgue3DViewer = lazy(() =>
   import('./Morgue3DViewer').then((m) => ({ default: m.Morgue3DViewer }))
 );
@@ -845,21 +846,23 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
       {/* Main Visual Map */}
       <div key={mapMode} className="animate-view-enter">
         {mapMode === '3d' ? (
-          <Suspense
-            fallback={
-              <div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs text-slate-500 animate-pulse">
-                Memuat peta visual 3D kamar jenazah...
-              </div>
-            }
-          >
-            <Morgue3DViewer
-              corpses={corpses}
-              selectedSlotId={selectedSlotId}
-              filterStatus={bedFilter}
-              onSelectSlot={onSelectSlot}
-              onSwitchTo2D={() => setMapMode('2d')}
-            />
-          </Suspense>
+          <ViewerErrorBoundary onFallback2D={() => setMapMode('2d')}>
+            <Suspense
+              fallback={
+                <div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs text-slate-500 animate-pulse">
+                  Memuat peta visual 3D kamar jenazah...
+                </div>
+              }
+            >
+              <Morgue3DViewer
+                corpses={corpses}
+                selectedSlotId={selectedSlotId}
+                filterStatus={bedFilter}
+                onSelectSlot={onSelectSlot}
+                onSwitchTo2D={() => setMapMode('2d')}
+              />
+            </Suspense>
+          </ViewerErrorBoundary>
         ) : (
           <BedGrid2D
             corpses={corpses}
