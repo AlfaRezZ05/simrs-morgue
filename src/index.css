@@ -31,6 +31,47 @@
   }
 }
 
+@keyframes floral-breathe {
+  0%, 100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.075) translate3d(-0.4%, -0.5%, 0);
+  }
+}
+
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 40px), 108vh, 0) rotate(var(--drift-rot, 220deg));
+    opacity: 0;
+  }
+}
+
+.animate-floral-breathe {
+  animation: floral-breathe 18s ease-in-out infinite;
+}
+
+.animate-petal-drift {
+  animation: petal-drift var(--drift-dur, 20s) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-floral-breathe,
+  .animate-petal-drift {
+    animation: none;
+  }
+}
+
 :root {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
