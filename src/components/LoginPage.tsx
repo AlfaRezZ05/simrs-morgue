@@ -13,9 +13,9 @@ const LOCKOUT_SECONDS = 30;
 export const LoginPage: React.FC = () => {
   const { login } = useMorgue();
 
-  const [selectedRole, setSelectedRole] = useState<RoleId>('petugas');
-  const [username, setUsername] = useState(ROLE_ACCOUNTS.petugas.username);
-  const [password, setPassword] = useState(ROLE_ACCOUNTS.petugas.passwordPlainForDemoHint);
+  const [selectedRole, setSelectedRole] = useState<RoleId | null>(null);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -23,8 +23,8 @@ export const LoginPage: React.FC = () => {
   const [lockSecondsLeft, setLockSecondsLeft] = useState(0);
   const [showDemoList, setShowDemoList] = useState(false);
 
-  const activeRoleMeta = ROLES.find((r) => r.id === selectedRole) ?? ROLES[0];
-  const activeAccount = ROLE_ACCOUNTS[selectedRole];
+  const activeRoleMeta = selectedRole ? ROLES.find((r) => r.id === selectedRole) ?? null : null;
+  const activeAccount = selectedRole ? ROLE_ACCOUNTS[selectedRole] : null;
 
   useEffect(() => {
     if (lockSecondsLeft <= 0) return;
@@ -59,6 +59,10 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (lockSecondsLeft > 0 || submitting) return;
+    if (!selectedRole) {
+      setErrorMsg('Silakan pilih role terlebih dahulu.');
+      return;
+    }
     setErrorMsg(null);
     setSubmitting(true);
 
@@ -115,7 +119,9 @@ export const LoginPage: React.FC = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700">Pilih Role</span>
-              <span className="text-[11px] text-slate-500">{activeRoleMeta.label}</span>
+              <span className="text-[11px] text-slate-500">
+                {activeRoleMeta ? activeRoleMeta.label : 'Belum dipilih'}
+              </span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {ROLES.map((r) => {
@@ -152,7 +158,7 @@ export const LoginPage: React.FC = () => {
                 disabled={lockSecondsLeft > 0}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder={activeAccount.username}
+                placeholder={activeAccount ? activeAccount.username : 'Pilih role terlebih dahulu'}
                 className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#635F9E] focus:ring-2 focus:ring-[#8B87C4]/25 disabled:bg-slate-100 transition"
               />
             </div>
