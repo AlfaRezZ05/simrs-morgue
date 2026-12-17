@@ -44,6 +44,7 @@ import { ProceduresBillingView } from './components/ProceduresBillingView';
 import { DocumentsMedicalView } from './components/DocumentsMedicalView';
 import { SummaryReportsView } from './components/SummaryReportsView';
 import { PrintableDocumentModal } from './components/PrintableDocumentModal';
+import { WhiteChrysanthemum } from './components/WhiteChrysanthemum';
 import { SatusehatModal } from './components/SatusehatModal';
 import { ViewerErrorBoundary } from './components/ViewerErrorBoundary';
 import { HospitalLogo } from './components/HospitalLogo';
