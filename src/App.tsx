@@ -190,41 +190,41 @@ const MorgueDashboardShell: React.FC = () => {
     : null;
 
   return (
-    <div className="min-h-screen bg-[#F7F5F2] text-slate-900 flex flex-col lg:flex-row">
-      {/* Left Sidebar (Soft Lavender-White) — Desktop */}
-      <aside className="no-print hidden lg:flex lg:w-64 lg:flex-col bg-[#F0ECE6] text-slate-800 shrink-0 sticky top-0 h-screen justify-between p-4 border-r border-[#DBD4CC]">
+    <div className="min-h-screen bg-[#ECE8E1] text-[#3E251E] flex flex-col lg:flex-row">
+      {/* Left Sidebar (Yale Blue High-Contrast) — Desktop */}
+      <aside className="no-print hidden lg:flex lg:w-64 lg:flex-col bg-[#0F3B59] text-white shrink-0 sticky top-0 h-screen justify-between p-4 border-r border-[#0A2A40]">
         <div className="space-y-5">
           {/* Hospital Brand */}
           <div className="flex items-center gap-3 px-1">
-            <HospitalLogo className="w-10 h-10 shrink-0" />
+            <HospitalLogo className="w-10 h-10 shrink-0 ring-1 ring-[#DBA12C]/50 rounded-xl" />
             <div className="min-w-0">
-              <h1 className="text-sm font-bold leading-tight text-slate-900">
+              <h1 className="text-sm font-bold leading-tight text-white">
                 {HOSPITAL_INFO.shortName}
               </h1>
-              <p className="text-[11px] text-slate-500 truncate">SIMRS Kamar Jenazah</p>
+              <p className="text-[11px] text-[#DBA12C] font-medium truncate">SIMRS Kamar Jenazah</p>
             </div>
           </div>
 
           {/* Logged-in Account Badge */}
-          <div className="rounded-xl bg-white border border-[#DBD4CC] p-3 space-y-1">
+          <div className="rounded-xl bg-[#0A2A40] border border-[#7D929E]/35 p-3 space-y-1">
             <div className="flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-lg bg-[#E6E1DA] text-[#0A2A40] flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-[#DBA12C] text-[#0A2A40] flex items-center justify-center shrink-0">
                 {ROLE_ICONS[role]}
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-900 truncate">{currentUser.displayName}</p>
-                <p className="text-[10px] text-slate-500 truncate">{activeRoleMeta.label}</p>
+                <p className="text-xs font-semibold text-white truncate">{currentUser.displayName}</p>
+                <p className="text-[10px] text-[#D8E0E5] truncate">{activeRoleMeta.label}</p>
               </div>
             </div>
-            <p className="text-[10px] text-slate-500 pt-1 flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
+            <p className="text-[10px] text-[#7D929E] pt-1 flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
               Masuk {currentUser.loginAt}
             </p>
           </div>
 
           {/* Role-Tailored Menu */}
           <nav className="space-y-1">
-            <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-[#7D929E] mb-2">
               Menu {activeRoleMeta.shortLabel}
             </p>
             {visibleNavItems.map((item) => {
@@ -233,10 +233,10 @@ const MorgueDashboardShell: React.FC = () => {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer ${
                     active
-                      ? 'bg-[#0F3B59] text-white'
-                      : 'text-slate-600 hover:bg-[#E6E1DA] hover:text-slate-900'
+                      ? 'bg-[#DBA12C] text-[#0A2A40] font-bold shadow-sm'
+                      : 'text-[#D8E0E5] font-medium hover:bg-[#174D73] hover:text-white'
                   }`}
                 >
                   <span className="flex items-center gap-2.5 truncate">
@@ -245,8 +245,8 @@ const MorgueDashboardShell: React.FC = () => {
                   </span>
                   {item.badge !== undefined && (
                     <span
-                      className={`px-1.5 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${
-                        active ? 'bg-white/20 text-white' : 'bg-[#E6E1DA] text-[#0A2A40]'
+                      className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${
+                        active ? 'bg-[#0F3B59] text-white' : 'bg-[#0A2A40] text-[#DBA12C]'
                       }`}
                     >
                       {item.badge}
@@ -260,19 +260,19 @@ const MorgueDashboardShell: React.FC = () => {
 
         {/* Bottom Status & Logout */}
         <div className="space-y-2.5">
-          <div className="rounded-xl bg-white border border-[#DBD4CC] p-3 text-xs space-y-1.5">
+          <div className="rounded-xl bg-[#0A2A40] border border-[#7D929E]/35 p-3 text-xs space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Bed Terisi</span>
-              <span className="font-semibold text-slate-900">
+              <span className="text-[#D8E0E5]">Bed Terisi</span>
+              <span className="font-bold text-white">
                 {bedOccupiedCount}/{TOTAL_BEDS}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sky-700 inline-flex items-center gap-1">
+              <span className="text-sky-300 inline-flex items-center gap-1">
                 <Snowflake className="w-3 h-3" />
                 Chiller (2°C)
               </span>
-              <span className="font-semibold text-sky-800">
+              <span className="font-bold text-sky-200">
                 {chillerOccupiedCount}/{TOTAL_CHILLERS}
               </span>
             </div>
@@ -280,13 +280,13 @@ const MorgueDashboardShell: React.FC = () => {
               type="button"
               onClick={() => setShowSatusehatModal(true)}
               title="Klik untuk melihat status & log transaksi FHIR R4 SATUSEHAT"
-              className="w-full pt-1.5 mt-1 border-t border-slate-100 flex items-center justify-between text-[11px] hover:opacity-80 transition cursor-pointer"
+              className="w-full pt-1.5 mt-1 border-t border-[#7D929E]/25 flex items-center justify-between text-[11px] hover:opacity-85 transition cursor-pointer"
             >
-              <span className="text-emerald-700 inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span className="text-emerald-300 inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 SATUSEHAT
               </span>
-              <span className="font-medium text-emerald-700">
+              <span className="font-semibold text-emerald-300">
                 {satusehatStatus?.hasLiveCredentials ? satusehatStatus.envName : 'FHIR R4 Aktif'}
               </span>
             </button>
@@ -296,14 +296,14 @@ const MorgueDashboardShell: React.FC = () => {
             <button
               onClick={resetDemoData}
               title="Reset Data Contoh"
-              className="flex-1 py-2 px-2.5 rounded-lg border border-[#DBD4CC] bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 text-xs font-medium flex items-center justify-center gap-1 transition cursor-pointer"
+              className="flex-1 py-2 px-2.5 rounded-lg border border-[#7D929E]/40 bg-[#0A2A40] text-[#D8E0E5] hover:bg-[#174D73] hover:text-white text-xs font-medium flex items-center justify-center gap-1 transition cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset
             </button>
             <button
               onClick={logout}
-              className="flex-1 py-2 px-2.5 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-medium flex items-center justify-center gap-1 transition cursor-pointer"
+              className="flex-1 py-2 px-2.5 rounded-lg bg-rose-600/90 border border-rose-500 hover:bg-rose-600 text-white text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Keluar
@@ -315,15 +315,15 @@ const MorgueDashboardShell: React.FC = () => {
       {/* Main Content Area */}
       <div className="no-print flex-1 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3 space-y-2.5">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#DBD4CC] px-4 sm:px-6 py-3 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <HospitalLogo className="lg:hidden w-9 h-9 shrink-0" />
               <div className="min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F3B59] truncate">
                   {HOSPITAL_INFO.shortName} · {currentUser.unit}
                 </p>
-                <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                <h2 className="text-sm sm:text-base font-bold text-[#3E251E] truncate">
                   {activeRoleMeta.title}
                 </h2>
               </div>

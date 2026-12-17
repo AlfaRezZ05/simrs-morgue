@@ -133,8 +133,8 @@ export const LoginPage: React.FC = () => {
                     onClick={() => handleSelectRole(r.id)}
                     className={`px-2.5 py-2 rounded-lg text-xs font-medium border transition text-center cursor-pointer ${
                       active
-                        ? 'bg-[#3E251E] text-white border-[#3E251E]'
-                        : 'bg-[#F7F5F2] text-[#3E251E] border-[#DBD4CC] hover:border-[#7D929E] hover:bg-[#F0ECE6]'
+                        ? 'bg-[#0F3B59] text-white border-[#0F3B59] shadow-sm font-semibold'
+                        : 'bg-[#F0ECE6] text-[#3E251E] border-[#DBD4CC] hover:border-[#0F3B59] hover:bg-[#E6E1DA]'
                     }`}
                   >
                     {r.shortLabel}
@@ -207,7 +207,7 @@ export const LoginPage: React.FC = () => {
               disabled={lockSecondsLeft > 0 || submitting}
               className="w-full py-2.5 rounded-lg bg-[#0F3B59] text-white text-sm font-semibold hover:bg-[#0A2A40] disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Lock className="w-4 h-4" />
+              <Lock className="w-4 h-4 text-[#DBA12C]" />
               {lockSecondsLeft > 0
                 ? `Terkunci (${lockSecondsLeft}d)`
                 : submitting
