@@ -83,7 +83,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
         <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Masuk Hari Ini</span>
-            <div className="w-9 h-9 rounded-xl bg-[#ECE7C4] text-[#0A3323] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#E0FAFF] text-[#2A3B63] flex items-center justify-center">
               <LogIn className="w-4 h-4" />
             </div>
           </div>
@@ -121,7 +121,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
         <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Total Biaya</span>
-            <div className="w-9 h-9 rounded-xl bg-[#105666] text-white flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#7B75C9] text-white flex items-center justify-center">
               <ClipboardList className="w-4 h-4" />
             </div>
           </div>
@@ -147,14 +147,14 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                 exportCorpsesToCsv(filteredCorpses);
                 notify(`Rekap ${filteredCorpses.length} data jenazah berhasil diunduh (Excel).`, 'success');
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#105666] text-white hover:bg-[#0A3323] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#7B75C9] text-white hover:bg-[#2A3B63] transition cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               Export Excel
             </button>
             <button
               onClick={resetDemoData}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-[#0A3323] hover:bg-[#ECE7C4] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-[#2A3B63] hover:bg-[#E0FAFF] transition cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Data Contoh
@@ -171,7 +171,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama, No. RM, NIK, atau slot..."
-              className="w-full pl-8 pr-8 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#105666]"
+              className="w-full pl-8 pr-8 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#7B75C9]"
             />
             {searchQuery && (
               <button
@@ -212,7 +212,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[#105666] text-white">
+              <tr className="bg-[#7B75C9] text-white">
                 <th className="py-3 px-4 font-semibold">Lokasi / Status</th>
                 <th className="py-3 px-4 font-semibold">Nama &amp; No. RM</th>
                 <th className="py-3 px-4 font-semibold">Asal Ruangan</th>
@@ -241,7 +241,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
                             chiller
                               ? 'bg-cyan-100 text-cyan-900 hover:bg-cyan-200'
-                              : 'bg-[#ECE7C4] text-slate-900 hover:bg-slate-400'
+                              : 'bg-[#E0FAFF] text-slate-900 hover:bg-slate-400'
                           }`}
                         >
                           {chiller && <Snowflake className="w-3 h-3" />}
@@ -273,7 +273,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                       <p className="text-[11px] text-slate-500">{c.detailRuangan}</p>
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap font-medium">{c.jamMasuk} WIB</td>
-                    <td className="py-3 px-4 whitespace-nowrap font-bold text-[#0A3323]">
+                    <td className="py-3 px-4 whitespace-nowrap font-bold text-[#2A3B63]">
                       {formatRupiah(calculateTotalCost(c.tindakan, c.storageKind))}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
@@ -291,7 +291,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           onClick={() => onOpenPrint(c, 'surat_kematian')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[#0A3323] font-semibold hover:bg-slate-100 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[#2A3B63] font-semibold hover:bg-slate-100 cursor-pointer"
                         >
                           <Printer className="w-3 h-3" />
                           SKK
@@ -299,7 +299,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                         {paid && (
                           <button
                             onClick={() => onOpenPrint(c, 'surat_jalan')}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#105666] text-white font-semibold hover:bg-[#105666] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7B75C9] text-white font-semibold hover:bg-[#7B75C9] cursor-pointer"
                           >
                             <Printer className="w-3 h-3" />
                             SJ
@@ -325,13 +325,13 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                 <div key={unit} className="space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-slate-900">{unit}</span>
-                    <span className="font-bold text-[#0A3323]">
+                    <span className="font-bold text-[#2A3B63]">
                       {count} ({pct}%)
                     </span>
                   </div>
                   <div className="w-full h-2.5 rounded-full bg-slate-50 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#105666] transition-all duration-500"
+                      className="h-full rounded-full bg-[#7B75C9] transition-all duration-500"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -365,7 +365,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
                 key={log.id}
                 className="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50/80 border border-slate-200 text-xs"
               >
-                <span className="px-2 py-0.5 rounded-lg bg-[#ECE7C4] text-slate-900 font-semibold shrink-0 text-[11px]">
+                <span className="px-2 py-0.5 rounded-lg bg-[#E0FAFF] text-slate-900 font-semibold shrink-0 text-[11px]">
                   {log.waktu}
                 </span>
                 <div className="min-w-0">

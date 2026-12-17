@@ -53,7 +53,7 @@ export class ViewerErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.props.onFallback2D}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#105666] text-white text-xs font-semibold hover:bg-[#0A3323] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7B75C9] text-white text-xs font-semibold hover:bg-[#2A3B63] transition cursor-pointer"
               >
                 <LayoutGrid className="w-4 h-4" />
                 Buka Mode Grid 2D

@@ -60,9 +60,9 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Left Selector */}
       <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-4 py-3.5 bg-[#105666] text-white">
+        <div className="px-4 py-3.5 bg-[#7B75C9] text-white">
           <h2 className="text-sm font-bold">Jenazah Aktif ({activeCorpses.length})</h2>
-          <p className="text-[11px] text-[#F7F4D5]">
+          <p className="text-[11px] text-[#EAF7ED]">
             Pemulasaraan &amp; validasi kasir
           </p>
         </div>
@@ -78,14 +78,14 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                 onClick={() => setSelectedId(item.id)}
                 className={`w-full text-left p-3.5 rounded-2xl border transition cursor-pointer ${
                   isSel
-                    ? 'bg-slate-50 border-[#105666] ring-1 ring-[#105666]/30'
+                    ? 'bg-slate-50 border-[#7B75C9] ring-1 ring-[#7B75C9]/30'
                     : 'bg-white border-slate-200 hover:bg-slate-50/80'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${
-                      itemChiller ? 'bg-cyan-700 text-white' : 'bg-[#105666] text-white'
+                      itemChiller ? 'bg-cyan-700 text-white' : 'bg-[#7B75C9] text-white'
                     }`}
                   >
                     {itemChiller && <Snowflake className="w-3 h-3" />}
@@ -106,7 +106,7 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                 <p className="text-sm font-bold text-slate-900 mt-2 truncate">{item.nama}</p>
                 <div className="flex items-center justify-between text-xs text-slate-500 mt-1">
                   <span>{item.asalRuangan}</span>
-                  <span className="font-bold text-[#0A3323]">{formatRupiah(cost)}</span>
+                  <span className="font-bold text-[#2A3B63]">{formatRupiah(cost)}</span>
                 </div>
               </button>
             );
@@ -127,7 +127,7 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                 Centang tindakan yang dilakukan; biaya pemulasaraan &amp; chiller terhitung otomatis
               </p>
             </div>
-            <div className="px-4 py-1.5 rounded-lg bg-[#105666] text-white text-sm font-bold">
+            <div className="px-4 py-1.5 rounded-lg bg-[#7B75C9] text-white text-sm font-bold">
               Total: {formatRupiah(totalCost)}
             </div>
           </div>
@@ -159,7 +159,7 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                   key={proc.id}
                   className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition ${
                     checked ? 'bg-slate-50 border-slate-300' : 'bg-white border-slate-200'
-                  } ${canEditProc ? 'cursor-pointer hover:border-[#105666]' : 'opacity-90'}`}
+                  } ${canEditProc ? 'cursor-pointer hover:border-[#7B75C9]' : 'opacity-90'}`}
                 >
                   <div className="flex items-start gap-3">
                     <input
@@ -167,14 +167,14 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                       checked={checked}
                       disabled={!canEditProc}
                       onChange={() => toggleProcedure(selected.id, proc.id)}
-                      className="w-4 h-4 mt-0.5 accent-[#105666] cursor-pointer"
+                      className="w-4 h-4 mt-0.5 accent-[#7B75C9] cursor-pointer"
                     />
                     <div>
                       <p className="text-sm font-semibold text-slate-900">{proc.label}</p>
                       <p className="text-xs text-slate-500">{proc.description}</p>
                     </div>
                   </div>
-                  <span className="text-sm font-bold text-[#0A3323] shrink-0">
+                  <span className="text-sm font-bold text-[#2A3B63] shrink-0">
                     {formatRupiah(proc.price)}
                   </span>
                 </label>
@@ -193,7 +193,7 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
         {/* Kunci Validasi Kasir */}
         <div
           className={`rounded-2xl border-2 shadow-sm overflow-hidden ${
-            paid ? 'bg-emerald-50/40 border-emerald-400' : 'bg-white border-[#105666]'
+            paid ? 'bg-emerald-50/40 border-emerald-400' : 'bg-white border-[#7B75C9]'
           }`}
         >
           <div
@@ -262,14 +262,14 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                   </button>
                   <button
                     onClick={() => handleValidate('bpjs_asuransi')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#105666] text-white text-xs font-semibold hover:bg-[#105666] transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#7B75C9] text-white text-xs font-semibold hover:bg-[#7B75C9] transition cursor-pointer"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     Validasi Jaminan BPJS / Asuransi
                   </button>
                   <button
                     onClick={() => handleValidate('gratis')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#105666] text-white text-xs font-semibold hover:bg-[#105666] transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#7B75C9] text-white text-xs font-semibold hover:bg-[#7B75C9] transition cursor-pointer"
                   >
                     Validasi Gratis (Sosial)
                   </button>
@@ -293,7 +293,7 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
             <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
               <button
                 onClick={() => onOpenPrint(selected, 'surat_kematian')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-[#0A3323] text-xs font-semibold hover:bg-slate-100 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-[#2A3B63] text-xs font-semibold hover:bg-slate-100 transition cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Pratinjau Surat Kematian
@@ -303,7 +303,7 @@ export const ProceduresBillingView: React.FC<ProceduresBillingViewProps> = ({ on
                 onClick={() => onOpenPrint(selected, 'surat_jalan')}
                 className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-semibold transition ${
                   paid
-                    ? 'bg-[#105666] text-white hover:bg-slate-900 cursor-pointer'
+                    ? 'bg-[#7B75C9] text-white hover:bg-slate-900 cursor-pointer'
                     : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                 }`}
               >

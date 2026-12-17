@@ -133,8 +133,8 @@ export const LoginPage: React.FC = () => {
                     onClick={() => handleSelectRole(r.id)}
                     className={`px-2.5 py-2 rounded-lg text-xs font-medium border transition text-center cursor-pointer ${
                       active
-                        ? 'bg-[#0A3323] text-[#F7F4D5] border-[#0A3323] shadow-sm font-semibold'
-                        : 'bg-[#F7F4D5] text-[#0A3323] border-[#C9C3A3] hover:border-[#105666] hover:bg-[#ECE7C4]'
+                        ? 'bg-[#2A3B63] text-[#EAF7ED] border-[#2A3B63] shadow-sm font-semibold'
+                        : 'bg-[#EAF7ED] text-[#2A3B63] border-[#B8D4E8] hover:border-[#7B75C9] hover:bg-[#E0FAFF]'
                     }`}
                   >
                     {r.shortLabel}
@@ -159,7 +159,7 @@ export const LoginPage: React.FC = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={activeAccount ? activeAccount.username : 'Pilih role terlebih dahulu'}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#105666] focus:ring-2 focus:ring-[#839958]/25 disabled:bg-slate-100 transition"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#7B75C9] focus:ring-2 focus:ring-[#80A4D4]/25 disabled:bg-slate-100 transition"
               />
             </div>
 
@@ -177,7 +177,7 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#105666] focus:ring-2 focus:ring-[#839958]/25 disabled:bg-slate-100 transition"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#7B75C9] focus:ring-2 focus:ring-[#80A4D4]/25 disabled:bg-slate-100 transition"
                 />
                 <button
                   type="button"
@@ -205,9 +205,9 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={lockSecondsLeft > 0 || submitting}
-              className="w-full py-2.5 rounded-lg bg-[#105666] text-white text-sm font-semibold hover:bg-[#0A3323] disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-lg bg-[#7B75C9] text-white text-sm font-semibold hover:bg-[#2A3B63] disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Lock className="w-4 h-4 text-[#D3968C]" />
+              <Lock className="w-4 h-4 text-[#9FE2EE]" />
               {lockSecondsLeft > 0
                 ? `Terkunci (${lockSecondsLeft}d)`
                 : submitting

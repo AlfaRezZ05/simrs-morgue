@@ -14,12 +14,12 @@ export const HospitalLogo: React.FC<HospitalLogoProps> = ({
   variant = 'filled',
 }) => {
   const isPrint = variant === 'print';
-  const bgFill = isPrint ? '#FFFFFF' : '#105666';
-  const strokeColor = isPrint ? '#0A3323' : 'none';
-  const mainFill = isPrint ? '#0A3323' : '#F7F4D5';
-  const accentFill = isPrint ? '#839958' : '#839958';
-  const crossFill = isPrint ? '#FFFFFF' : '#D3968C';
-  const doorFill = isPrint ? '#F7F4D5' : '#0A3323';
+  const bgFill = isPrint ? '#FFFFFF' : '#7B75C9';
+  const strokeColor = isPrint ? '#2A3B63' : 'none';
+  const mainFill = isPrint ? '#2A3B63' : '#EAF7ED';
+  const accentFill = isPrint ? '#80A4D4' : '#9FE2EE';
+  const crossFill = isPrint ? '#FFFFFF' : '#7B75C9';
+  const doorFill = isPrint ? '#E0FAFF' : '#2A3B63';
 
   return (
     <svg

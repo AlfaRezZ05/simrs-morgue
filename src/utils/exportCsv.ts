@@ -55,13 +55,13 @@ export function buildExcelHtmlTemplate(
   const headerCells = columns
     .map(
       (c) =>
-        `<th style="background-color:#105666;color:#FFFFFF;font-weight:bold;padding:8px 10px;border:1px solid #0A3323;text-align:${c.align ?? 'left'};vertical-align:middle;">${escapeHtml(c.header)}</th>`
+        `<th style="background-color:#7B75C9;color:#FFFFFF;font-weight:bold;padding:8px 10px;border:1px solid #2A3B63;text-align:${c.align ?? 'left'};vertical-align:middle;">${escapeHtml(c.header)}</th>`
     )
     .join('');
 
   const bodyRows = rows
     .map((row, rIdx) => {
-      const bg = rIdx % 2 === 1 ? '#F7F4D5' : '#FFFFFF';
+      const bg = rIdx % 2 === 1 ? '#EAF7ED' : '#FFFFFF';
       const cells = row
         .map((cell, cIdx) => {
           const col = columns[cIdx];
@@ -91,13 +91,13 @@ export function buildExcelHtmlTemplate(
       </td>
     </tr>
     <tr>
-      <td colspan="${colCount}" style="font-size:10pt;color:#475569;padding:0 4px 8px 4px;border-bottom:2px solid #105666;">
+      <td colspan="${colCount}" style="font-size:10pt;color:#475569;padding:0 4px 8px 4px;border-bottom:2px solid #7B75C9;">
         ${escapeHtml(HOSPITAL_INFO.tagline)} · ${escapeHtml(HOSPITAL_INFO.address)}
       </td>
     </tr>
     <tr><td colspan="${colCount}" style="height:8px;"></td></tr>
     <tr>
-      <td colspan="${colCount}" style="font-size:12pt;font-weight:bold;color:#0A3323;padding:4px;">
+      <td colspan="${colCount}" style="font-size:12pt;font-weight:bold;color:#2A3B63;padding:4px;">
         ${escapeHtml(title)}
       </td>
     </tr>

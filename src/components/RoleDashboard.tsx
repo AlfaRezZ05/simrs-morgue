@@ -131,7 +131,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">Total Jenazah di KMJ</span>
-              <div className="w-9 h-9 rounded-xl bg-[#ECE7C4] text-[#0A3323] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#E0FAFF] text-[#2A3B63] flex items-center justify-center">
                 <Stethoscope className="w-4 h-4" />
               </div>
             </div>
@@ -143,19 +143,19 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 bg-[#105666] text-white flex flex-wrap items-center justify-between gap-2">
+          <div className="px-5 py-4 bg-[#7B75C9] text-white flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold">
                 Daftar Pasien Meninggal &amp; Status Surat Keterangan Kematian
               </h3>
-              <p className="text-xs text-[#F7F4D5]">
+              <p className="text-xs text-[#EAF7ED]">
                 Klik "Isi / Setujui SKK" untuk melengkapi diagnosa penyebab kematian dan catatan
                 pemeriksaan luar / visum
               </p>
             </div>
             <button
               onClick={() => setActiveTab('dokumen')}
-              className="px-4 py-1.5 rounded-lg bg-white text-[#0A3323] text-xs font-bold hover:bg-[#ECE7C4] transition cursor-pointer"
+              className="px-4 py-1.5 rounded-lg bg-white text-[#2A3B63] text-xs font-bold hover:bg-[#E0FAFF] transition cursor-pointer"
             >
               Buka Formulir Medis →
             </button>
@@ -173,7 +173,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                       className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${
                         isChillerSlot(c.slotId)
                           ? 'bg-cyan-100 text-cyan-900'
-                          : 'bg-[#ECE7C4] text-slate-900'
+                          : 'bg-[#E0FAFF] text-slate-900'
                       }`}
                     >
                       {formatSlotLabel(c.slotId)}
@@ -209,15 +209,15 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                     onClick={() => setActiveTab('dokumen')}
                     className={`px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       c.dokter.disetujui
-                        ? 'bg-white border border-slate-200 text-[#0A3323] hover:bg-slate-50'
-                        : 'bg-[#105666] text-white hover:bg-[#105666]'
+                        ? 'bg-white border border-slate-200 text-[#2A3B63] hover:bg-slate-50'
+                        : 'bg-[#7B75C9] text-white hover:bg-[#7B75C9]'
                     }`}
                   >
                     {c.dokter.disetujui ? 'Lihat Catatan Medis' : 'Isi & Setujui SKK'}
                   </button>
                   <button
                     onClick={() => onOpenPrint(c, 'surat_kematian')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ECE7C4] text-slate-900 text-xs font-semibold hover:bg-slate-400 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E0FAFF] text-slate-900 text-xs font-semibold hover:bg-slate-400 cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     Pratinjau SKK
@@ -263,7 +263,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">Surat Jalan Terkunci</span>
-              <div className="w-9 h-9 rounded-xl bg-[#ECE7C4] text-[#0A3323] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#E0FAFF] text-[#2A3B63] flex items-center justify-center">
                 <Lock className="w-4 h-4" />
               </div>
             </div>
@@ -274,7 +274,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">Jadwal Ambulans Aktif</span>
-              <div className="w-9 h-9 rounded-xl bg-[#105666] text-white flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#7B75C9] text-white flex items-center justify-center">
                 <Truck className="w-4 h-4" />
               </div>
             </div>
@@ -286,19 +286,19 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 bg-[#105666] text-white flex flex-wrap items-center justify-between gap-2">
+          <div className="px-5 py-4 bg-[#7B75C9] text-white flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold">
                 Verifikasi Keluarga, Jadwal Ambulans &amp; Cetak Surat Jalan
               </h3>
-              <p className="text-xs text-[#F7F4D5]">
+              <p className="text-xs text-[#EAF7ED]">
                 Cetak Surat Keterangan Kematian dan Surat Jalan (terbuka otomatis setelah validasi
                 Kasir)
               </p>
             </div>
             <button
               onClick={() => setActiveTab('dokumen')}
-              className="px-4 py-1.5 rounded-lg bg-white text-[#0A3323] text-xs font-bold hover:bg-[#ECE7C4] transition cursor-pointer"
+              className="px-4 py-1.5 rounded-lg bg-white text-[#2A3B63] text-xs font-bold hover:bg-[#E0FAFF] transition cursor-pointer"
             >
               Kelola Verifikasi &amp; Ambulans →
             </button>
@@ -307,7 +307,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/80 text-[#0A3323] border-b border-slate-200">
+                <tr className="bg-slate-50/80 text-[#2A3B63] border-b border-slate-200">
                   <th className="py-3 px-4 font-bold">Lokasi &amp; Jenazah</th>
                   <th className="py-3 px-4 font-bold">Keluarga &amp; KTP/KK</th>
                   <th className="py-3 px-4 font-bold">Jadwal Ambulans</th>
@@ -321,7 +321,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                   return (
                     <tr key={c.id} className="hover:bg-slate-50/80">
                       <td className="py-3 px-4">
-                        <span className="font-bold text-[#0A3323]">
+                        <span className="font-bold text-[#2A3B63]">
                           {formatSlotLabel(c.slotId)}
                         </span>
                         <p className="font-bold text-slate-900">{c.nama}</p>
@@ -363,7 +363,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                       <td className="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
                         <button
                           onClick={() => onOpenPrint(c, 'surat_kematian')}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-[#0A3323] font-semibold hover:bg-slate-100 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-[#2A3B63] font-semibold hover:bg-slate-100 cursor-pointer"
                         >
                           <Printer className="w-3 h-3" />
                           SKK
@@ -373,7 +373,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                           onClick={() => onOpenPrint(c, 'surat_jalan')}
                           className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold ${
                             paid
-                              ? 'bg-[#105666] text-white hover:bg-[#105666] cursor-pointer'
+                              ? 'bg-[#7B75C9] text-white hover:bg-[#7B75C9] cursor-pointer'
                               : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                           }`}
                         >
@@ -402,7 +402,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">Bed Kosong Tersedia</span>
-              <div className="w-9 h-9 rounded-xl bg-[#ECE7C4] text-[#0A3323] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#E0FAFF] text-[#2A3B63] flex items-center justify-center">
                 <MortuaryBedIcon className="w-4 h-4" />
               </div>
             </div>
@@ -453,7 +453,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 rounded-2xl bg-[#105666] text-white p-6 flex flex-col justify-between gap-4 shadow-md">
+          <div className="lg:col-span-5 rounded-2xl bg-[#7B75C9] text-white p-6 flex flex-col justify-between gap-4 shadow-md">
             <div className="space-y-2">
               <span className="px-3 py-1 rounded-lg bg-white/15 text-xs font-semibold">
                 Layanan Pemindahan Cepat
@@ -461,7 +461,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               <h3 className="text-xl font-bold">
                 Kirim Order Pemindahan Pasien Meninggal dari Ruangan
               </h3>
-              <p className="text-xs text-[#F7F4D5] leading-relaxed">
+              <p className="text-xs text-[#EAF7ED] leading-relaxed">
                 Gunakan formulir order untuk memberitahu Petugas Kamar Jenazah agar segera menjemput
                 jenazah dari IGD, ICU, atau Rawat Inap lengkap dengan penanda penyakit menular &amp;
                 daftar barang bawaan.
@@ -470,7 +470,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setActiveTab('penerimaan')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-[#0A3323] text-xs font-bold hover:bg-[#ECE7C4] transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-[#2A3B63] text-xs font-bold hover:bg-[#E0FAFF] transition cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 Buat Order Pemindahan Baru
@@ -555,7 +555,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">Tagihan Belum Lunas</span>
-              <div className="w-9 h-9 rounded-xl bg-[#ECE7C4] text-[#0A3323] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#E0FAFF] text-[#2A3B63] flex items-center justify-center">
                 <Wallet className="w-4 h-4" />
               </div>
             </div>
@@ -577,7 +577,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">Siap Cetak Surat Jalan</span>
-              <div className="w-9 h-9 rounded-xl bg-[#105666] text-white flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#7B75C9] text-white flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" />
               </div>
             </div>
@@ -592,14 +592,14 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               <h3 className="text-base font-bold">
                 Antrean Validasi Pembayaran Kasir (1-Klik Buka Surat Jalan)
               </h3>
-              <p className="text-xs text-[#F7F4D5]">
+              <p className="text-xs text-[#EAF7ED]">
                 Validasi pembayaran Lunas, BPJS/Asuransi, atau Gratis agar Admin &amp; Petugas dapat
                 mencetak Surat Jalan
               </p>
             </div>
             <button
               onClick={() => setActiveTab('pemulasaraan')}
-              className="px-4 py-1.5 rounded-lg bg-[#105666] text-white text-xs font-semibold hover:bg-slate-400 hover:text-slate-900 transition cursor-pointer"
+              className="px-4 py-1.5 rounded-lg bg-[#7B75C9] text-white text-xs font-semibold hover:bg-slate-400 hover:text-slate-900 transition cursor-pointer"
             >
               Rincian Lengkap Billing →
             </button>
@@ -618,7 +618,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#105666] text-white">
+                      <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#7B75C9] text-white">
                         {formatSlotLabel(c.slotId)}
                       </span>
                       <span className="text-sm font-bold text-slate-900">{c.nama}</span>
@@ -650,13 +650,13 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                       </button>
                       <button
                         onClick={() => validatePayment(c.id, 'bpjs_asuransi')}
-                        className="px-3.5 py-1.5 rounded-lg bg-[#105666] text-white text-xs font-semibold hover:bg-[#105666] cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-lg bg-[#7B75C9] text-white text-xs font-semibold hover:bg-[#7B75C9] cursor-pointer"
                       >
                         BPJS / Asuransi
                       </button>
                       <button
                         onClick={() => validatePayment(c.id, 'gratis')}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[#0A3323] text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[#2A3B63] text-xs font-semibold hover:bg-slate-50 cursor-pointer"
                       >
                         Gratis
                       </button>
@@ -682,13 +682,13 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           onClick={() => setBedFilter(bedFilter === 'occupied' ? 'all' : 'occupied')}
           className={`motion-card text-left rounded-xl bg-white p-4 border cursor-pointer shadow-xs hover:shadow-md ${
             bedFilter === 'occupied'
-              ? 'border-[#105666] ring-2 ring-[#839958]/25'
+              ? 'border-[#7B75C9] ring-2 ring-[#80A4D4]/25'
               : 'border-slate-200'
           }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Okupansi 10 Bed</span>
-            <div className="w-9 h-9 rounded-xl bg-[#ECE7C4] text-[#0A3323] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#E0FAFF] text-[#2A3B63] flex items-center justify-center">
               <MortuaryBedIcon className="w-4 h-4" />
             </div>
           </div>
@@ -744,7 +744,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="rounded-2xl bg-white p-4 border border-slate-200 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">Masuk / Pulang Hari Ini</span>
-              <div className="w-9 h-9 rounded-xl bg-[#105666] text-white flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#7B75C9] text-white flex items-center justify-center">
                 <Activity className="w-4 h-4" />
               </div>
             </div>
@@ -787,7 +787,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           {allEmptySlots.length > 0 && (
             <button
               onClick={() => onOpenAdmitModal(allEmptySlots[0], pendingOrders[0])}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#105666] text-white font-semibold hover:bg-[#105666] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#7B75C9] text-white font-semibold hover:bg-[#7B75C9] cursor-pointer"
             >
               Terima &amp; Masukkan Unit
               <ArrowRight className="w-3.5 h-3.5" />
@@ -811,7 +811,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           {bedFilter !== 'all' && (
             <button
               onClick={() => setBedFilter('all')}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#ECE7C4] text-slate-900 hover:bg-slate-400 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#E0FAFF] text-slate-900 hover:bg-slate-400 cursor-pointer"
             >
               Tampilkan Semua
             </button>
@@ -821,7 +821,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               onClick={() => setMapMode('3d')}
               className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 mapMode === '3d'
-                  ? 'bg-[#105666] text-white shadow-xs'
+                  ? 'bg-[#7B75C9] text-white shadow-xs'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -832,7 +832,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               onClick={() => setMapMode('2d')}
               className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 mapMode === '2d'
-                  ? 'bg-[#105666] text-white shadow-xs'
+                  ? 'bg-[#7B75C9] text-white shadow-xs'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -915,7 +915,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               </h4>
               <button
                 onClick={() => setActiveTab('laporan')}
-                className="text-xs font-semibold text-slate-500 hover:text-[#0A3323] cursor-pointer"
+                className="text-xs font-semibold text-slate-500 hover:text-[#2A3B63] cursor-pointer"
               >
                 Lihat Laporan Lengkap →
               </button>
@@ -926,7 +926,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                   key={log.id}
                   className="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200 text-xs flex items-start gap-2.5"
                 >
-                  <span className="px-2 py-0.5 rounded-lg bg-[#ECE7C4] text-slate-900 font-semibold text-[11px] shrink-0">
+                  <span className="px-2 py-0.5 rounded-lg bg-[#E0FAFF] text-slate-900 font-semibold text-[11px] shrink-0">
                     {log.waktu}
                   </span>
                   <div className="min-w-0">

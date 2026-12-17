@@ -61,9 +61,9 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
               : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80'
           } ${
             isSelected
-              ? 'ring-2 ring-[#105666] shadow-md'
+              ? 'ring-2 ring-[#7B75C9] shadow-md'
               : filterStatus !== 'all' && matchesFilter
-                ? 'ring-2 ring-[#105666]/45 shadow-sm'
+                ? 'ring-2 ring-[#7B75C9]/45 shadow-sm'
                 : 'hover:shadow-md'
           } ${!matchesFilter ? 'opacity-30' : ''}`}
         >
@@ -88,19 +88,19 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
               className={`w-10 h-10 rounded-2xl border flex items-center justify-center transition ${
                 isChiller
                   ? 'bg-white border-cyan-300 text-cyan-700 group-hover:bg-cyan-700 group-hover:text-white'
-                  : 'bg-slate-50 border-slate-200 text-slate-500 group-hover:bg-[#105666] group-hover:text-white'
+                  : 'bg-slate-50 border-slate-200 text-slate-500 group-hover:bg-[#7B75C9] group-hover:text-white'
               }`}
             >
               <Plus className="w-5 h-5" />
             </div>
-            <p className="text-xs font-medium text-slate-500 group-hover:text-[#0A3323]">
+            <p className="text-xs font-medium text-slate-500 group-hover:text-[#2A3B63]">
               {isChiller ? 'Masukkan ke Chiller' : 'Masukkan jenazah baru'}
             </p>
           </div>
 
           <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
             <span>{isChiller ? `Suhu ${temp}` : 'Ruang 18°C'}</span>
-            <span className="font-semibold text-[#0A3323]">Tersedia</span>
+            <span className="font-semibold text-[#2A3B63]">Tersedia</span>
           </div>
         </button>
       );
@@ -122,9 +122,9 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
         onClick={() => onSelectSlot(slotId)}
         className={`motion-card group text-left rounded-2xl p-4 border-2 cursor-pointer flex flex-col justify-between min-h-[188px] hover:shadow-lg ${cardTone} ${
           isSelected
-            ? 'ring-2 ring-[#105666] shadow-md'
+            ? 'ring-2 ring-[#7B75C9] shadow-md'
             : filterStatus !== 'all' && matchesFilter
-              ? 'ring-2 ring-[#105666]/45 shadow-sm'
+              ? 'ring-2 ring-[#7B75C9]/45 shadow-sm'
               : ''
         } ${!matchesFilter ? 'opacity-30' : ''}`}
       >
@@ -140,7 +140,7 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
                   ? 'bg-rose-100 text-rose-800'
                   : isChiller
                     ? 'bg-cyan-100 text-cyan-900'
-                    : 'bg-[#ECE7C4] text-slate-900'
+                    : 'bg-[#E0FAFF] text-slate-900'
               }`}
             >
               {isChiller ? `Terisi · ${temp}` : 'Terisi'}
@@ -183,7 +183,7 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
             <Clock className="w-3 h-3" />
             Masuk {occupant.jamMasuk}
           </span>
-          <span className="font-semibold text-[#0A3323] group-hover:underline">Detail →</span>
+          <span className="font-semibold text-[#2A3B63] group-hover:underline">Detail →</span>
         </div>
       </button>
     );

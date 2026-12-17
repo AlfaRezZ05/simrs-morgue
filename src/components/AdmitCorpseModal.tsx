@@ -74,7 +74,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
       >
         <div
           className={`text-white px-5 py-4 flex items-center justify-between gap-3 ${
-            isChiller ? 'bg-gradient-to-r from-slate-900 to-sky-900' : 'bg-[#105666]'
+            isChiller ? 'bg-gradient-to-r from-slate-900 to-sky-900' : 'bg-[#7B75C9]'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -85,7 +85,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               <h2 className="text-base sm:text-lg font-bold">
                 Penerimaan Jenazah Baru — {formatSlotLabel(slotId)}
               </h2>
-              <p className="text-xs text-[#F7F4D5]">
+              <p className="text-xs text-[#EAF7ED]">
                 {isChiller
                   ? `Penempatan di Unit Chiller Pendingin (${getSlotTemperature(slotId)})`
                   : prefillOrder
@@ -106,7 +106,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
         <form onSubmit={handleSubmit} className="p-5 max-h-[75vh] overflow-y-auto space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">Penempatan Bed / Chiller *</span>
+              <span className="font-semibold text-[#2A3B63]">Penempatan Bed / Chiller *</span>
               <select
                 value={slotId}
                 onChange={(e) => setSlotId(e.target.value)}
@@ -133,7 +133,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">Asal Ruangan *</span>
+              <span className="font-semibold text-[#2A3B63]">Asal Ruangan *</span>
               <select
                 value={asalRuangan}
                 onChange={(e) => setAsalRuangan(e.target.value as OriginUnit)}
@@ -146,7 +146,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">Detail Ruangan / Asal</span>
+              <span className="font-semibold text-[#2A3B63]">Detail Ruangan / Asal</span>
               <input
                 value={detailRuangan}
                 onChange={(e) => setDetailRuangan(e.target.value)}
@@ -158,7 +158,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">Nama Lengkap Jenazah *</span>
+              <span className="font-semibold text-[#2A3B63]">Nama Lengkap Jenazah *</span>
               <input
                 required
                 value={nama}
@@ -168,7 +168,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">No. Rekam Medis (RM)</span>
+              <span className="font-semibold text-[#2A3B63]">No. Rekam Medis (RM)</span>
               <input
                 value={noRm}
                 onChange={(e) => setNoRm(e.target.value)}
@@ -180,7 +180,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">Umur (Th) *</span>
+              <span className="font-semibold text-[#2A3B63]">Umur (Th) *</span>
               <input
                 type="number"
                 required
@@ -193,7 +193,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">Jenis Kelamin</span>
+              <span className="font-semibold text-[#2A3B63]">Jenis Kelamin</span>
               <select
                 value={jenisKelamin}
                 onChange={(e) => setJenisKelamin(e.target.value as 'Laki-laki' | 'Perempuan')}
@@ -204,7 +204,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">Agama</span>
+              <span className="font-semibold text-[#2A3B63]">Agama</span>
               <select
                 value={agama}
                 onChange={(e) => setAgama(e.target.value)}
@@ -219,7 +219,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">Jam Meninggal *</span>
+              <span className="font-semibold text-[#2A3B63]">Jam Meninggal *</span>
               <input
                 type="time"
                 required
@@ -232,7 +232,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">NIK Pasien (Opsional)</span>
+              <span className="font-semibold text-[#2A3B63]">NIK Pasien (Opsional)</span>
               <input
                 value={nik}
                 onChange={(e) => {
@@ -262,7 +262,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
               )}
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#0A3323]">Alamat Singkat</span>
+              <span className="font-semibold text-[#2A3B63]">Alamat Singkat</span>
               <input
                 value={alamat}
                 onChange={(e) => setAlamat(e.target.value)}
@@ -290,7 +290,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
                   onClick={() => setInfeksius(false)}
                   className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
                     !infeksius
-                      ? 'bg-[#105666] text-white'
+                      ? 'bg-[#7B75C9] text-white'
                       : 'bg-white text-slate-500 border border-slate-200'
                   }`}
                 >
@@ -320,7 +320,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
           </div>
 
           <label className="block space-y-1">
-            <span className="font-semibold text-[#0A3323]">Pencatatan Barang Bawaan Jenazah</span>
+            <span className="font-semibold text-[#2A3B63]">Pencatatan Barang Bawaan Jenazah</span>
             <textarea
               rows={2}
               value={barangBawaan}
@@ -341,7 +341,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
             <button
               type="submit"
               disabled={allEmptySlots.length === 0}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#105666] text-white font-semibold hover:bg-[#105666] disabled:opacity-40 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#7B75C9] text-white font-semibold hover:bg-[#7B75C9] disabled:opacity-40 transition cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               Simpan &amp; Tempatkan ke {formatSlotLabel(slotId)}
