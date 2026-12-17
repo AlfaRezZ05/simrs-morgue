@@ -6,67 +6,49 @@ interface HospitalLogoProps {
 }
 
 /**
- * Minimalist architectural hospital emblem for RSU Famindrea Medika.
- * Clean flat vector geometry matching the SIMRS Indigo/Slate palette.
+ * Clean, clinical Swiss-style medical emblem for RSU Famindrea Medika.
+ * Simple geometric proportions that scale crisply from 16px favicon to A4 print.
  */
 export const HospitalLogo: React.FC<HospitalLogoProps> = ({
   className = 'w-10 h-10',
   variant = 'filled',
 }) => {
   const isPrint = variant === 'print';
-  const bgFill = isPrint ? '#FFFFFF' : '#524E8A';
-  const strokeColor = isPrint ? '#1E293B' : 'none';
-  const mainFill = isPrint ? '#1E293B' : '#FFFFFF';
-  const accentFill = isPrint ? '#635F9E' : '#C7C4EB';
-  const crossFill = isPrint ? '#FFFFFF' : '#524E8A';
 
   return (
     <svg
-      viewBox="0 0 48 48"
+      viewBox="0 0 40 40"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-label="Logo RSU Famindrea Medika"
     >
-      {/* Flat Rounded Square Badge */}
       <rect
         x="1"
         y="1"
-        width="46"
-        height="46"
-        rx="10"
-        fill={bgFill}
-        stroke={strokeColor}
+        width="38"
+        height="38"
+        rx="9"
+        fill={isPrint ? '#FFFFFF' : '#635F9E'}
+        stroke={isPrint ? '#0F172A' : 'none'}
         strokeWidth={isPrint ? '2' : '0'}
       />
-
-      {/* Minimalist Side Wings */}
-      <path
-        d="M9 36V23C9 22.45 9.45 22 10 22H15V36H9Z"
-        fill={accentFill}
+      {/* Subtle architectural frame */}
+      <rect
+        x="5.5"
+        y="5.5"
+        width="29"
+        height="29"
+        rx="5.5"
+        stroke={isPrint ? '#635F9E' : '#FFFFFF'}
+        strokeOpacity={isPrint ? 0.5 : 0.25}
+        strokeWidth="1.25"
       />
+      {/* Bold Swiss Medical Cross */}
       <path
-        d="M33 22H38C38.55 22 39 22.45 39 23V36H33V22Z"
-        fill={accentFill}
+        d="M17.25 11H22.75V17.25H29V22.75H22.75V29H17.25V22.75H11V17.25H17.25V11Z"
+        fill={isPrint ? '#0F172A' : '#FFFFFF'}
       />
-
-      {/* Central Hospital Building */}
-      <path
-        d="M15 13C15 11.9 15.9 11 17 11H31C32.1 11 33 11.9 33 13V36H15V13Z"
-        fill={mainFill}
-      />
-
-      {/* Clean Medical Cross (+) */}
-      <path
-        d="M22.25 15.5H25.75V19.75H30V23.25H25.75V27.5H22.25V23.25H18V19.75H22.25V15.5Z"
-        fill={crossFill}
-      />
-
-      {/* Simple Entrance Cutout */}
-      <rect x="21.5" y="30.5" width="5" height="5.5" rx="1" fill={crossFill} />
-
-      {/* Subtle Ground Baseline */}
-      <rect x="7" y="36" width="34" height="2" rx="1" fill={mainFill} />
     </svg>
   );
 };
