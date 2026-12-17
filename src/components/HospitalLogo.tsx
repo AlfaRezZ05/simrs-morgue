@@ -6,120 +6,67 @@ interface HospitalLogoProps {
 }
 
 /**
- * Custom SVG Hospital Logo for RSU Famindrea Medika
- * Features a modern 3-wing hospital building silhouette with a medical cross (+)
- * styled in the SIMRS Indigo/Lavender color palette (#635F9E / #4B4782 / #EAE8F5).
+ * Minimalist architectural hospital emblem for RSU Famindrea Medika.
+ * Clean flat vector geometry matching the SIMRS Indigo/Slate palette.
  */
 export const HospitalLogo: React.FC<HospitalLogoProps> = ({
   className = 'w-10 h-10',
   variant = 'filled',
 }) => {
   const isPrint = variant === 'print';
+  const bgFill = isPrint ? '#FFFFFF' : '#524E8A';
+  const strokeColor = isPrint ? '#1E293B' : 'none';
+  const mainFill = isPrint ? '#1E293B' : '#FFFFFF';
+  const accentFill = isPrint ? '#635F9E' : '#C7C4EB';
+  const crossFill = isPrint ? '#FFFFFF' : '#524E8A';
 
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-label="Logo RSU Famindrea Medika"
     >
-      <defs>
-        <linearGradient id="famindreaBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#726EB0" />
-          <stop offset="100%" stopColor="#4B4782" />
-        </linearGradient>
-      </defs>
-
-      {/* Rounded Emblem Background */}
+      {/* Flat Rounded Square Badge */}
       <rect
-        x="2"
-        y="2"
-        width="60"
-        height="60"
-        rx="14"
-        fill={isPrint ? '#F8F7FC' : 'url(#famindreaBg)'}
-        stroke={isPrint ? '#4B4782' : '#9B97D1'}
-        strokeOpacity={isPrint ? 1 : 0.45}
-        strokeWidth="2.2"
+        x="1"
+        y="1"
+        width="46"
+        height="46"
+        rx="10"
+        fill={bgFill}
+        stroke={strokeColor}
+        strokeWidth={isPrint ? '2' : '0'}
       />
 
-      {/* Left Wing Building */}
-      <rect
-        x="10"
-        y="30"
-        width="11"
-        height="22"
-        rx="2"
-        fill={isPrint ? '#C7C4EB' : '#C7C4EB'}
-        fillOpacity={isPrint ? 0.65 : 0.85}
-      />
-      {/* Right Wing Building */}
-      <rect
-        x="43"
-        y="30"
-        width="11"
-        height="22"
-        rx="2"
-        fill={isPrint ? '#C7C4EB' : '#C7C4EB'}
-        fillOpacity={isPrint ? 0.65 : 0.85}
-      />
-
-      {/* Main Central Hospital Tower */}
-      <rect
-        x="20"
-        y="17"
-        width="24"
-        height="35"
-        rx="3"
-        fill={isPrint ? '#635F9E' : '#FFFFFF'}
-      />
-
-      {/* Medical Cross (+) Emblem on Central Tower */}
-      <rect
-        x="29.5"
-        y="21.5"
-        width="5"
-        height="13"
-        rx="1.2"
-        fill={isPrint ? '#FFFFFF' : '#635F9E'}
-      />
-      <rect
-        x="25.5"
-        y="25.5"
-        width="13"
-        height="5"
-        rx="1.2"
-        fill={isPrint ? '#FFFFFF' : '#635F9E'}
-      />
-
-      {/* Left Wing Windows */}
-      <rect x="13" y="34" width="2.5" height="3.2" rx="0.6" fill={isPrint ? '#4B4782' : '#524E8A'} />
-      <rect x="16.5" y="34" width="2.5" height="3.2" rx="0.6" fill={isPrint ? '#4B4782' : '#524E8A'} />
-      <rect x="13" y="40" width="2.5" height="3.2" rx="0.6" fill={isPrint ? '#4B4782' : '#524E8A'} />
-      <rect x="16.5" y="40" width="2.5" height="3.2" rx="0.6" fill={isPrint ? '#4B4782' : '#524E8A'} />
-
-      {/* Right Wing Windows */}
-      <rect x="45" y="34" width="2.5" height="3.2" rx="0.6" fill={isPrint ? '#4B4782' : '#524E8A'} />
-      <rect x="48.5" y="34" width="2.5" height="3.2" rx="0.6" fill={isPrint ? '#4B4782' : '#524E8A'} />
-      <rect x="45" y="40" width="2.5" height="3.2" rx="0.6" fill={isPrint ? '#4B4782' : '#524E8A'} />
-      <rect x="48.5" y="40" width="2.5" height="3.2" rx="0.6" fill={isPrint ? '#4B4782' : '#524E8A'} />
-
-      {/* Main Entrance Door */}
+      {/* Minimalist Side Wings */}
       <path
-        d="M28 52V43.5C28 42.12 29.12 41 30.5 41H33.5C34.88 41 36 42.12 36 43.5V52H28Z"
-        fill={isPrint ? '#EAE8F5' : '#635F9E'}
+        d="M9 36V23C9 22.45 9.45 22 10 22H15V36H9Z"
+        fill={accentFill}
+      />
+      <path
+        d="M33 22H38C38.55 22 39 22.45 39 23V36H33V22Z"
+        fill={accentFill}
       />
 
-      {/* Base Ground Line */}
-      <rect
-        x="8"
-        y="51"
-        width="48"
-        height="2.5"
-        rx="1.25"
-        fill={isPrint ? '#4B4782' : '#EAE8F5'}
+      {/* Central Hospital Building */}
+      <path
+        d="M15 13C15 11.9 15.9 11 17 11H31C32.1 11 33 11.9 33 13V36H15V13Z"
+        fill={mainFill}
       />
+
+      {/* Clean Medical Cross (+) */}
+      <path
+        d="M22.25 15.5H25.75V19.75H30V23.25H25.75V27.5H22.25V23.25H18V19.75H22.25V15.5Z"
+        fill={crossFill}
+      />
+
+      {/* Simple Entrance Cutout */}
+      <rect x="21.5" y="30.5" width="5" height="5.5" rx="1" fill={crossFill} />
+
+      {/* Subtle Ground Baseline */}
+      <rect x="7" y="36" width="34" height="2" rx="1" fill={mainFill} />
     </svg>
   );
 };
