@@ -31,12 +31,21 @@
   }
 }
 
-@keyframes floral-breathe {
+@keyframes flower-sway-a {
   0%, 100% {
-    transform: scale(1.04) translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: scale(1.075) translate3d(-0.4%, -0.5%, 0);
+    transform: translate3d(4px, -6px, 0) scale(1.03);
+  }
+}
+
+@keyframes flower-sway-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5px, 5px, 0) scale(1.025);
   }
 }
 
@@ -57,8 +66,12 @@
   }
 }
 
-.animate-floral-breathe {
-  animation: floral-breathe 18s ease-in-out infinite;
+.animate-flower-sway-a {
+  animation: flower-sway-a 9s ease-in-out infinite;
+}
+
+.animate-flower-sway-b {
+  animation: flower-sway-b 12s ease-in-out infinite;
 }
 
 .animate-petal-drift {
@@ -66,7 +79,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-floral-breathe,
+  .animate-flower-sway-a,
+  .animate-flower-sway-b,
   .animate-petal-drift {
     animation: none;
   }
