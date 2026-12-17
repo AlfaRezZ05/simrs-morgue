@@ -92,6 +92,9 @@ interface MorgueContextValue {
   role: RoleId;
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
+  selectedDocCorpseId: string | null;
+  setSelectedDocCorpseId: (corpseId: string | null) => void;
+  openDokumenForCorpse: (corpseId: string) => void;
   login: (
     selectedRole: RoleId,
     username: string,
@@ -209,6 +212,7 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => loadSessionUser());
   const role: RoleId = currentUser?.role ?? 'petugas';
   const [activeTab, setActiveTabState] = useState<NavTab>('dashboard');
+  const [selectedDocCorpseId, setSelectedDocCorpseId] = useState<string | null>(null);
   const [corpses, setCorpses] = useState<CorpseRecord[]>(initial.corpses);
   const [orders, setOrders] = useState<TransferOrder[]>(initial.orders);
   const [logs, setLogs] = useState<ActivityLog[]>(initial.logs);
@@ -306,6 +310,11 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
     setActiveTabState(tab);
+  };
+
+  const openDokumenForCorpse = (corpseId: string) => {
+    setSelectedDocCorpseId(corpseId);
+    setActiveTab('dokumen');
   };
 
   const login: MorgueContextValue['login'] = async (selectedRole, username, password) => {
@@ -869,6 +878,9 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         role,
         activeTab,
         setActiveTab,
+        selectedDocCorpseId,
+        setSelectedDocCorpseId,
+        openDokumenForCorpse,
         login,
         logout,
         corpses,

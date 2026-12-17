@@ -21,27 +21,24 @@ import {
 } from '../data/seedData';
 
 interface DocumentsMedicalViewProps {
-  initialCorpseId?: string | null;
   onOpenPrint: (corpse: CorpseRecord, docType: PrintDocType) => void;
 }
 
-export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({
-  initialCorpseId,
-  onOpenPrint,
-}) => {
-  const { role, corpses, updateDoctorAssessment, updateAdminVerification } = useMorgue();
+export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOpenPrint }) => {
+  const {
+    role,
+    corpses,
+    selectedDocCorpseId,
+    setSelectedDocCorpseId,
+    updateDoctorAssessment,
+    updateAdminVerification,
+  } = useMorgue();
   const list = corpses;
-  const [selectedId, setSelectedId] = useState<string>(
-    initialCorpseId ?? list.find((c) => c.slotId === 'B02')?.id ?? list[0]?.id ?? ''
-  );
-
-  useEffect(() => {
-    if (initialCorpseId && list.some((c) => c.id === initialCorpseId)) {
-      setSelectedId(initialCorpseId);
-    }
-  }, [initialCorpseId, list]);
-
-  const selected = list.find((c) => c.id === selectedId) ?? list[0] ?? null;
+  const selected =
+    (selectedDocCorpseId ? list.find((c) => c.id === selectedDocCorpseId) : undefined) ??
+    list.find((c) => c.slotId === 'B02') ??
+    list[0] ??
+    null;
 
   const [namaDokter, setNamaDokter] = useState('');
   const [penyebab, setPenyebab] = useState('');
@@ -115,7 +112,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({
             return (
               <button
                 key={c.id}
-                onClick={() => setSelectedId(c.id)}
+                onClick={() => setSelectedDocCorpseId(c.id)}
                 className={`w-full text-left p-3.5 rounded-2xl border transition cursor-pointer ${
                   isSel
                     ? 'bg-slate-50 border-[#7B75C9] ring-1 ring-[#7B75C9]/30'

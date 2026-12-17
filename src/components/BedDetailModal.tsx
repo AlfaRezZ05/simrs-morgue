@@ -52,7 +52,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
     validatePayment,
     completeHandover,
     supervisorEditCorpse,
-    setActiveTab,
+    openDokumenForCorpse,
     resyncCorpseSatusehat,
   } = useMorgue();
 
@@ -622,7 +622,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
               <button
                 onClick={() => {
                   onClose();
-                  setActiveTab('dokumen');
+                  openDokumenForCorpse(corpse.id);
                 }}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#7B75C9] text-white hover:bg-[#7B75C9] transition cursor-pointer"
               >
