@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowRight,
   BadgeCheck,
-  BedDouble,
   Box,
   CheckCircle2,
   Clock,
@@ -36,6 +35,7 @@ import {
 import { CorpseRecord, PrintDocType, TransferOrder } from '../types/morgue';
 import { BedGrid2D } from './BedGrid2D';
 import { ViewerErrorBoundary } from './ViewerErrorBoundary';
+import { MortuaryBedIcon } from './MortuaryBedIcon';
 const Morgue3DViewer = lazy(() =>
   import('./Morgue3DViewer').then((m) => ({ default: m.Morgue3DViewer }))
 );
@@ -403,7 +403,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">Bed Kosong Tersedia</span>
               <div className="w-9 h-9 rounded-xl bg-[#F4F3FA] text-[#524E8A] flex items-center justify-center">
-                <BedDouble className="w-4 h-4" />
+                <MortuaryBedIcon className="w-4 h-4" />
               </div>
             </div>
             <p className="text-2xl font-bold text-slate-900 mt-2">
@@ -689,7 +689,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Okupansi 10 Bed</span>
             <div className="w-9 h-9 rounded-xl bg-[#F4F3FA] text-[#524E8A] flex items-center justify-center">
-              <BedDouble className="w-4 h-4" />
+              <MortuaryBedIcon className="w-4 h-4" />
             </div>
           </div>
           <p className="text-2xl font-bold text-slate-900 mt-2">

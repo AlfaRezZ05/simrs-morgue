@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
-  BedDouble,
   CheckCircle2,
   ClipboardList,
   Download,
@@ -26,6 +25,7 @@ import {
 } from '../data/seedData';
 import { CorpseRecord, OriginUnit, PrintDocType } from '../types/morgue';
 import { exportCorpsesToCsv, exportLogsToCsv } from '../utils/exportCsv';
+import { MortuaryBedIcon } from './MortuaryBedIcon';
 
 interface SummaryReportsViewProps {
   onSelectSlot: (slotId: string) => void;
@@ -106,7 +106,7 @@ export const SummaryReportsView: React.FC<SummaryReportsViewProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Sisa Bed &amp; Chiller</span>
             <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center">
-              <BedDouble className="w-4 h-4" />
+              <MortuaryBedIcon className="w-4 h-4" />
             </div>
           </div>
           <p className="text-2xl font-bold text-slate-900 mt-2">

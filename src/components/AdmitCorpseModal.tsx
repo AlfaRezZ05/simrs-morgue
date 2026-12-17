@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { AlertTriangle, BedDouble, PlusCircle, Snowflake, X } from 'lucide-react';
+import { AlertTriangle, PlusCircle, Snowflake, X } from 'lucide-react';
+import { MortuaryBedIcon } from './MortuaryBedIcon';
 import { OriginUnit, TransferOrder } from '../types/morgue';
 import { useMorgue } from '../context/MorgueContext';
 import { formatSlotLabel, getSlotTemperature, isChillerSlot } from '../data/seedData';
@@ -78,7 +79,7 @@ export const AdmitCorpseModal: React.FC<AdmitCorpseModalProps> = ({
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center">
-              {isChiller ? <Snowflake className="w-5 h-5" /> : <BedDouble className="w-5 h-5" />}
+              {isChiller ? <Snowflake className="w-5 h-5" /> : <MortuaryBedIcon className="w-5 h-5" />}
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold">

@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
-  BedDouble,
   Box,
   CheckCircle2,
   ClipboardCheck,
@@ -48,9 +47,10 @@ import { PrintableDocumentModal } from './components/PrintableDocumentModal';
 import { SatusehatModal } from './components/SatusehatModal';
 import { ViewerErrorBoundary } from './components/ViewerErrorBoundary';
 import { HospitalLogo } from './components/HospitalLogo';
+import { MortuaryBedIcon } from './components/MortuaryBedIcon';
 
 const ROLE_ICONS: Record<RoleId, React.ReactNode> = {
-  petugas: <BedDouble className="w-4 h-4" />,
+  petugas: <MortuaryBedIcon className="w-4 h-4" />,
   dokter: <Stethoscope className="w-4 h-4" />,
   admin: <UserCheck className="w-4 h-4" />,
   kepala: <Shield className="w-4 h-4" />,

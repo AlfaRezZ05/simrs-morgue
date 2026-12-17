@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
-  BedDouble,
   CheckCircle2,
   Clock,
   Send,
   UserPlus,
 } from 'lucide-react';
 import { useMorgue } from '../context/MorgueContext';
+import { MortuaryBedIcon } from './MortuaryBedIcon';
 import { OriginUnit, TransferOrder } from '../types/morgue';
 import { formatSlotLabel, getSlotTemperature } from '../data/seedData';
 
@@ -429,7 +429,7 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
               disabled={allEmptySlots.length === 0}
               className="w-full py-2.5 rounded-lg bg-[#635F9E] text-white font-semibold hover:bg-[#635F9E] disabled:opacity-40 transition flex items-center justify-center gap-2 cursor-pointer"
             >
-              <BedDouble className="w-4 h-4" />
+              <MortuaryBedIcon className="w-4 h-4" />
               Terima Jenazah &amp; Tempatkan ke Unit
             </button>
           </form>
