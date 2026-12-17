@@ -5,6 +5,7 @@ import { ROLES } from '../data/seedData';
 import { HOSPITAL_INFO, ROLE_ACCOUNTS } from '../data/authAccounts';
 import { RoleId } from '../types/morgue';
 import { useMorgue } from '../context/MorgueContext';
+import { HospitalLogo } from './HospitalLogo';
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_SECONDS = 30;
@@ -89,9 +90,7 @@ export const LoginPage: React.FC = () => {
       {/* Header */}
       <header className="relative z-10 w-full px-6 sm:px-10 py-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#635F9E] border border-[#8B87C4]/40 flex items-center justify-center font-bold text-sm text-white shadow-sm">
-            FM
-          </div>
+          <HospitalLogo className="w-11 h-11 shrink-0 drop-shadow-sm" />
           <div>
             <p className="text-sm sm:text-base font-bold text-white leading-tight">
               {HOSPITAL_INFO.shortName}

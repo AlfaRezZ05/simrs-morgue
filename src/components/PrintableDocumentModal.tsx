@@ -9,6 +9,7 @@ import {
   getPaymentStatusLabel,
 } from '../data/seedData';
 import { HOSPITAL_INFO } from '../data/authAccounts';
+import { HospitalLogo } from './HospitalLogo';
 
 interface PrintableDocumentModalProps {
   corpse: CorpseRecord;
@@ -68,10 +69,7 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
         <div className="p-8 sm:p-11 text-slate-900 space-y-5 text-[13px] leading-relaxed font-serif">
           {/* Official Centered Kop Surat with Double Border */}
           <div className="border-b-4 border-double border-slate-900 pb-3.5 flex items-center gap-4">
-            <div className="w-16 h-16 rounded-xl border-2 border-slate-900 flex flex-col items-center justify-center shrink-0 bg-slate-50 font-sans">
-              <span className="text-sm font-extrabold tracking-tight text-slate-900">RSU</span>
-              <span className="text-[10px] font-bold text-[#524E8A]">FAMINDREA</span>
-            </div>
+            <HospitalLogo variant="print" className="w-16 h-16 shrink-0" />
             <div className="flex-1 text-center pr-4 sm:pr-12">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 INSTALASI PEMULASARAAN JENAZAH &amp; KEDOKTERAN FORENSIK

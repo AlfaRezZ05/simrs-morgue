@@ -47,6 +47,7 @@ import { SummaryReportsView } from './components/SummaryReportsView';
 import { PrintableDocumentModal } from './components/PrintableDocumentModal';
 import { SatusehatModal } from './components/SatusehatModal';
 import { ViewerErrorBoundary } from './components/ViewerErrorBoundary';
+import { HospitalLogo } from './components/HospitalLogo';
 
 const ROLE_ICONS: Record<RoleId, React.ReactNode> = {
   petugas: <BedDouble className="w-4 h-4" />,
@@ -195,9 +196,7 @@ const MorgueDashboardShell: React.FC = () => {
         <div className="space-y-5">
           {/* Hospital Brand */}
           <div className="flex items-center gap-3 px-1">
-            <div className="w-10 h-10 rounded-lg bg-[#635F9E] flex items-center justify-center shrink-0">
-              <BedDouble className="w-5 h-5 text-white" />
-            </div>
+            <HospitalLogo className="w-10 h-10 shrink-0" />
             <div className="min-w-0">
               <h1 className="text-sm font-bold leading-tight text-slate-900">
                 {HOSPITAL_INFO.shortName}
@@ -319,9 +318,7 @@ const MorgueDashboardShell: React.FC = () => {
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="lg:hidden w-9 h-9 rounded-lg bg-slate-900 text-[#B8B5E0] flex items-center justify-center shrink-0">
-                <BedDouble className="w-5 h-5" />
-              </div>
+              <HospitalLogo className="lg:hidden w-9 h-9 shrink-0" />
               <div className="min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">
                   {HOSPITAL_INFO.shortName} · {currentUser.unit}
