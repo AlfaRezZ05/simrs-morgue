@@ -238,13 +238,22 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                     <Save className="w-3.5 h-3.5" />
                     Simpan Catatan
                   </button>
-                  <button
-                    onClick={() => saveDoctor(true)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7B75C9] text-white font-semibold hover:bg-[#7B75C9] cursor-pointer"
-                  >
-                    <FileCheck2 className="w-3.5 h-3.5" />
-                    Setujui Surat Keterangan Kematian
-                  </button>
+                  {selected.dokter.disetujui ? (
+                    <button
+                      onClick={() => saveDoctor(false)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 font-semibold hover:bg-amber-100 cursor-pointer"
+                    >
+                      Kembalikan ke Tunggu Dokter
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => saveDoctor(true)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7B75C9] text-white font-semibold hover:bg-[#7B75C9] cursor-pointer"
+                    >
+                      <FileCheck2 className="w-3.5 h-3.5" />
+                      Setujui Surat Keterangan Kematian
+                    </button>
+                  )}
                 </div>
               ) : (
                 <span className="text-xs text-slate-500">
