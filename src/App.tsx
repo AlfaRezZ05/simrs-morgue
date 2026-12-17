@@ -84,6 +84,7 @@ const MorgueDashboardShell: React.FC = () => {
     'all' | 'occupied' | 'empty' | 'infectious' | 'waiting_cashier' | 'chiller'
   >('all');
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [selectedDocCorpseId, setSelectedDocCorpseId] = useState<string | null>(null);
   const [admitModal, setAdmitModal] = useState<{
     slotId: string;
     order?: TransferOrder | null;
@@ -389,8 +390,6 @@ const MorgueDashboardShell: React.FC = () => {
                 <strong className="text-slate-900">
                   {currentUser.displayName} ({activeRoleMeta.label})
                 </strong>
-                {' · '}
-                {activeRoleMeta.accentNote}
               </p>
             </div>
             <span className="text-[11px] font-medium text-slate-500 shrink-0">
@@ -411,6 +410,10 @@ const MorgueDashboardShell: React.FC = () => {
               onSelectSlot={handleSelectSlot}
               onOpenAdmitModal={(slotId, order) => setAdmitModal({ slotId, order })}
               onOpenPrint={(corpse, docType) => setPrintState({ corpse, docType })}
+              onOpenDocForCorpse={(corpseId) => {
+                setSelectedDocCorpseId(corpseId);
+                setActiveTab('dokumen');
+              }}
             />
           )}
 
@@ -567,6 +570,7 @@ const MorgueDashboardShell: React.FC = () => {
           {/* === TAB: DOKUMEN & MEDIS === */}
           {activeTab === 'dokumen' && (
             <DocumentsMedicalView
+              initialCorpseId={selectedDocCorpseId}
               onOpenPrint={(corpse, docType) => setPrintState({ corpse, docType })}
             />
           )}

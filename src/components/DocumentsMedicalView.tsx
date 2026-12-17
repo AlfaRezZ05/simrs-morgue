@@ -21,15 +21,25 @@ import {
 } from '../data/seedData';
 
 interface DocumentsMedicalViewProps {
+  initialCorpseId?: string | null;
   onOpenPrint: (corpse: CorpseRecord, docType: PrintDocType) => void;
 }
 
-export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOpenPrint }) => {
+export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({
+  initialCorpseId,
+  onOpenPrint,
+}) => {
   const { role, corpses, updateDoctorAssessment, updateAdminVerification } = useMorgue();
   const list = corpses;
   const [selectedId, setSelectedId] = useState<string>(
-    list.find((c) => c.slotId === 'B02')?.id ?? list[0]?.id ?? ''
+    initialCorpseId ?? list.find((c) => c.slotId === 'B02')?.id ?? list[0]?.id ?? ''
   );
+
+  useEffect(() => {
+    if (initialCorpseId && list.some((c) => c.id === initialCorpseId)) {
+      setSelectedId(initialCorpseId);
+    }
+  }, [initialCorpseId, list]);
 
   const selected = list.find((c) => c.id === selectedId) ?? list[0] ?? null;
 

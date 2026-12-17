@@ -51,6 +51,7 @@ interface RoleDashboardProps {
   onSelectSlot: (slotId: string) => void;
   onOpenAdmitModal: (slotId: string, order?: TransferOrder) => void;
   onOpenPrint: (corpse: CorpseRecord, docType: PrintDocType) => void;
+  onOpenDocForCorpse?: (corpseId: string) => void;
 }
 
 export const RoleDashboard: React.FC<RoleDashboardProps> = ({
@@ -62,6 +63,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
   onSelectSlot,
   onOpenAdmitModal,
   onOpenPrint,
+  onOpenDocForCorpse,
 }) => {
   const {
     role,
@@ -206,7 +208,9 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button
-                    onClick={() => setActiveTab('dokumen')}
+                    onClick={() =>
+                      onOpenDocForCorpse ? onOpenDocForCorpse(c.id) : setActiveTab('dokumen')
+                    }
                     className={`px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       c.dokter.disetujui
                         ? 'bg-white border border-slate-200 text-[#2A3B63] hover:bg-slate-50'

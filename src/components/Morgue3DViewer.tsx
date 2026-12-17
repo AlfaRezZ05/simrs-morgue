@@ -620,10 +620,11 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         transparent: true,
         opacity: 0.8,
       });
-      const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.84, 0.92, 4), ringMat);
+      const ringGeom = new THREE.RingGeometry(0.86, 0.92, 4);
+      ringGeom.rotateZ(Math.PI / 4);
+      ringGeom.scale(1.42, 2.18, 1);
+      const ringMesh = new THREE.Mesh(ringGeom, ringMat);
       ringMesh.rotation.x = -Math.PI / 2;
-      ringMesh.rotation.z = Math.PI / 4;
-      ringMesh.scale.set(1.2, 2.02, 1);
       ringMesh.position.set(wx, 0.014, wz);
       bayGroup.add(ringMesh);
 
