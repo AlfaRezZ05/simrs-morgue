@@ -6,12 +6,13 @@
 
 @theme {
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --color-primary-dark: #0F172A;
-  --color-secondary-dark: #635F9E;
-  --color-medium-indigo: #475569;
-  --color-soft-periwinkle: #CBD5E1;
-  --color-pale-lavender: #E2E8F0;
-  --color-page-bg: #F9F8FC;
+  --color-primary-dark: #3E251E;
+  --color-secondary-dark: #0F3B59;
+  --color-medium-indigo: #7D929E;
+  --color-soft-periwinkle: #DBD4CC;
+  --color-pale-lavender: #E6E1DA;
+  --color-accent-gold: #DBA12C;
+  --color-page-bg: #F7F5F2;
 }
 
 @layer base {
@@ -25,7 +26,7 @@
   }
 
   body {
-    background-color: #F9F8FC;
+    background-color: #F7F5F2;
     color: #0F172A;
   }
 }
@@ -163,7 +164,7 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F9F8FC;
+  background: #F7F5F2;
 }
 ::-webkit-scrollbar-thumb {
   background: #CBD5E1;

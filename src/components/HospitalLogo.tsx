@@ -14,11 +14,12 @@ export const HospitalLogo: React.FC<HospitalLogoProps> = ({
   variant = 'filled',
 }) => {
   const isPrint = variant === 'print';
-  const bgFill = isPrint ? '#FFFFFF' : '#524E8A';
-  const strokeColor = isPrint ? '#1E293B' : 'none';
-  const mainFill = isPrint ? '#1E293B' : '#FFFFFF';
-  const accentFill = isPrint ? '#635F9E' : '#C7C4EB';
-  const crossFill = isPrint ? '#FFFFFF' : '#524E8A';
+  const bgFill = isPrint ? '#FFFFFF' : '#0F3B59';
+  const strokeColor = isPrint ? '#3E251E' : 'none';
+  const mainFill = isPrint ? '#0F3B59' : '#FFFFFF';
+  const accentFill = isPrint ? '#7D929E' : '#7D929E';
+  const crossFill = isPrint ? '#FFFFFF' : '#DBA12C';
+  const doorFill = isPrint ? '#DBD4CC' : '#0F3B59';
 
   return (
     <svg
@@ -63,7 +64,7 @@ export const HospitalLogo: React.FC<HospitalLogoProps> = ({
       />
 
       {/* Simple Entrance Cutout */}
-      <rect x="21.5" y="30.5" width="5" height="5.5" rx="1" fill={crossFill} />
+      <rect x="21.5" y="30.5" width="5" height="5.5" rx="1" fill={doorFill} />
 
       {/* Subtle Ground Baseline */}
       <rect x="7" y="36" width="34" height="2" rx="1" fill={mainFill} />

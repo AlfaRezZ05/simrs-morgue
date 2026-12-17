@@ -133,8 +133,8 @@ export const LoginPage: React.FC = () => {
                     onClick={() => handleSelectRole(r.id)}
                     className={`px-2.5 py-2 rounded-lg text-xs font-medium border transition text-center cursor-pointer ${
                       active
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-100'
+                        ? 'bg-[#3E251E] text-white border-[#3E251E]'
+                        : 'bg-[#F7F5F2] text-[#3E251E] border-[#DBD4CC] hover:border-[#7D929E] hover:bg-[#F0ECE6]'
                     }`}
                   >
                     {r.shortLabel}
@@ -159,7 +159,7 @@ export const LoginPage: React.FC = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={activeAccount ? activeAccount.username : 'Pilih role terlebih dahulu'}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#635F9E] focus:ring-2 focus:ring-[#8B87C4]/25 disabled:bg-slate-100 transition"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F3B59] focus:ring-2 focus:ring-[#7D929E]/25 disabled:bg-slate-100 transition"
               />
             </div>
 
@@ -177,7 +177,7 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#635F9E] focus:ring-2 focus:ring-[#8B87C4]/25 disabled:bg-slate-100 transition"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F3B59] focus:ring-2 focus:ring-[#7D929E]/25 disabled:bg-slate-100 transition"
                 />
                 <button
                   type="button"
@@ -205,7 +205,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={lockSecondsLeft > 0 || submitting}
-              className="w-full py-2.5 rounded-lg bg-[#635F9E] text-white text-sm font-semibold hover:bg-[#524E8A] disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-lg bg-[#0F3B59] text-white text-sm font-semibold hover:bg-[#0A2A40] disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <Lock className="w-4 h-4" />
               {lockSecondsLeft > 0

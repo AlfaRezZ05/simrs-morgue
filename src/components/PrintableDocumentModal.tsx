@@ -43,14 +43,14 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
                 ? 'Pratinjau Cetak — Surat Keterangan Kematian (SKK)'
                 : 'Pratinjau Cetak — Berita Acara Serah Terima Jenazah (SJ)'}
             </p>
-            <p className="text-[11px] text-[#E6E4F7]">
+            <p className="text-[11px] text-[#D8E0E5]">
               Format A4 standar rumah sakit siap cetak atau simpan PDF
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#635F9E] hover:bg-[#524E8A] text-white text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F3B59] hover:bg-[#0A2A40] text-white text-xs font-semibold transition cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               Cetak / Simpan PDF
