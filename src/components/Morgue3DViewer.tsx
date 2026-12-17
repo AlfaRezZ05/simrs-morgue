@@ -1096,26 +1096,20 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       const activeFocusId = stateRef.current.selectedSlotId || stateRef.current.animatingSlotId;
       const focusedHandle = activeFocusId ? handlesMap.get(activeFocusId) : undefined;
 
-      const camStep = prefersReducedMotion ? 1 : damp(7.2, dt);
       const spotStep = prefersReducedMotion ? 1 : damp(8.5, dt);
       const partStep = prefersReducedMotion ? 1 : damp(10.5, dt);
 
-      // Smooth frame-rate independent camera auto-focus
+      // Keep camera & room background completely static (no pan/zoom motion)
+      camera.position.copy(OVERVIEW_CAM_POS);
+      camera.lookAt(OVERVIEW_LOOK_AT);
+
       if (focusedHandle) {
-        desiredCamPos.copy(focusedHandle.focusCamPos);
-        desiredLookAt.copy(focusedHandle.focusLookAt);
         spotTargetVec.set(focusedHandle.wx, 3.6, focusedHandle.wz);
         focusSpot.position.lerp(spotTargetVec, spotStep);
         focusSpot.intensity += (2.2 - focusSpot.intensity) * spotStep;
       } else {
-        desiredCamPos.copy(OVERVIEW_CAM_POS);
-        desiredLookAt.copy(OVERVIEW_LOOK_AT);
         focusSpot.intensity += (0 - focusSpot.intensity) * spotStep;
       }
-
-      camera.position.lerp(desiredCamPos, camStep);
-      currentLookAt.lerp(desiredLookAt, camStep);
-      camera.lookAt(currentLookAt);
 
       const springK = 185; // snappy, subtle physical spring
       const springC = 22.5; // slight satisfying overshoot (~5%) with smooth settle
