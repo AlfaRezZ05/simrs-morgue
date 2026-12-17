@@ -14,8 +14,8 @@ export const LoginPage: React.FC = () => {
   const { login } = useMorgue();
 
   const [selectedRole, setSelectedRole] = useState<RoleId>('petugas');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState(ROLE_ACCOUNTS.petugas.username);
+  const [password, setPassword] = useState(ROLE_ACCOUNTS.petugas.passwordPlainForDemoHint);
   const [showPass, setShowPass] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -41,10 +41,11 @@ export const LoginPage: React.FC = () => {
   }, [lockSecondsLeft]);
 
   const handleSelectRole = (roleId: RoleId) => {
+    const acc = ROLE_ACCOUNTS[roleId];
     setSelectedRole(roleId);
+    setUsername(acc.username);
+    setPassword(acc.passwordPlainForDemoHint);
     setErrorMsg(null);
-    setUsername('');
-    setPassword('');
   };
 
   const handleQuickFill = (roleId: RoleId) => {
@@ -211,21 +212,13 @@ export const LoginPage: React.FC = () => {
 
           {/* Discreet Demo Credentials */}
           <div className="pt-3 border-t border-slate-200 space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-center text-xs">
               <button
                 type="button"
                 onClick={() => setShowDemoList((v) => !v)}
                 className="text-slate-500 hover:text-slate-900 font-medium cursor-pointer"
               >
                 {showDemoList ? 'Tutup daftar akun uji' : 'Daftar akun uji (6 role)'}
-              </button>
-              <button
-                type="button"
-                disabled={lockSecondsLeft > 0}
-                onClick={() => handleQuickFill(selectedRole)}
-                className="text-[#524E8A] hover:underline font-semibold disabled:opacity-40 cursor-pointer"
-              >
-                Isi akun {activeRoleMeta.shortLabel}
               </button>
             </div>
 
