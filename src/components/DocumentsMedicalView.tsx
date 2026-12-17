@@ -91,9 +91,9 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-4 py-3.5 bg-[#0F3B59] text-white">
+        <div className="px-4 py-3.5 bg-[#105666] text-white">
           <h2 className="text-sm font-bold">Data Jenazah ({list.length})</h2>
-          <p className="text-[11px] text-[#D8E0E5]">
+          <p className="text-[11px] text-[#F7F4D5]">
             SKK (Dokter) &amp; Surat Jalan (Admin)
           </p>
         </div>
@@ -108,7 +108,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 onClick={() => setSelectedId(c.id)}
                 className={`w-full text-left p-3.5 rounded-2xl border transition cursor-pointer ${
                   isSel
-                    ? 'bg-slate-50 border-[#0F3B59] ring-1 ring-[#0F3B59]/30'
+                    ? 'bg-slate-50 border-[#105666] ring-1 ring-[#105666]/30'
                     : 'bg-white border-slate-200 hover:bg-slate-50/80'
                 }`}
               >
@@ -116,10 +116,10 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${
                       !c.slotId
-                        ? 'bg-[#F0ECE6] text-slate-900'
+                        ? 'bg-[#ECE7C4] text-slate-900'
                         : cChiller
                           ? 'bg-cyan-700 text-white'
-                          : 'bg-[#0F3B59] text-white'
+                          : 'bg-[#105666] text-white'
                     }`}
                   >
                     {cChiller && <Snowflake className="w-3 h-3" />}
@@ -186,7 +186,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
 
           <div className="p-5 space-y-3 text-xs">
             <label className="block space-y-1">
-              <span className="font-semibold text-[#0A2A40]">
+              <span className="font-semibold text-[#0A3323]">
                 Dokter Penanggung Jawab (DPJP / Forensik)
               </span>
               <input
@@ -197,7 +197,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-semibold text-[#0A2A40]">Diagnosa / Penyebab Kematian</span>
+              <span className="font-semibold text-[#0A3323]">Diagnosa / Penyebab Kematian</span>
               <textarea
                 rows={2}
                 disabled={!canEditDoctor}
@@ -208,7 +208,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-semibold text-[#0A2A40]">
+              <span className="font-semibold text-[#0A3323]">
                 Catatan Pemeriksaan Luar / Visum (Jika Diperlukan)
               </span>
               <textarea
@@ -226,14 +226,14 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => saveDoctor(selected.dokter.disetujui)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-[#0A2A40] font-semibold hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-[#0A3323] font-semibold hover:bg-slate-50 cursor-pointer"
                   >
                     <Save className="w-3.5 h-3.5" />
                     Simpan Catatan
                   </button>
                   <button
                     onClick={() => saveDoctor(true)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F3B59] text-white font-semibold hover:bg-[#0F3B59] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#105666] text-white font-semibold hover:bg-[#105666] cursor-pointer"
                   >
                     <FileCheck2 className="w-3.5 h-3.5" />
                     Setujui Surat Keterangan Kematian
@@ -247,7 +247,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
 
               <button
                 onClick={() => onOpenPrint(selected, 'surat_kematian')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F3B59] text-white font-semibold hover:bg-[#0F3B59] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#105666] text-white font-semibold hover:bg-[#105666] transition cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Cetak / PDF Surat Kematian
@@ -282,7 +282,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
           <form onSubmit={saveAdmin} className="p-5 space-y-3 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1">
-                <span className="font-semibold text-[#0A2A40]">Nama Keluarga Pengambil</span>
+                <span className="font-semibold text-[#0A3323]">Nama Keluarga Pengambil</span>
                 <input
                   disabled={!canEditAdmin}
                   value={namaKel}
@@ -291,7 +291,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#0A2A40]">Hubungan dengan Almarhum/ah</span>
+                <span className="font-semibold text-[#0A3323]">Hubungan dengan Almarhum/ah</span>
                 <input
                   disabled={!canEditAdmin}
                   value={hubKel}
@@ -300,7 +300,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#0A2A40]">Nomor KTP Keluarga</span>
+                <span className="font-semibold text-[#0A3323]">Nomor KTP Keluarga</span>
                 <input
                   disabled={!canEditAdmin}
                   value={ktpKel}
@@ -309,7 +309,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#0A2A40]">No. HP / Telepon Keluarga</span>
+                <span className="font-semibold text-[#0A3323]">No. HP / Telepon Keluarga</span>
                 <input
                   disabled={!canEditAdmin}
                   value={hpKel}
@@ -318,7 +318,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#0A2A40] flex items-center gap-1">
+                <span className="font-semibold text-[#0A3323] flex items-center gap-1">
                   <Truck className="w-3.5 h-3.5 text-slate-500" />
                   Jadwal &amp; Unit Ambulans
                 </span>
@@ -330,7 +330,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#0A2A40]">Tujuan Rumah Duka / Pemakaman</span>
+                <span className="font-semibold text-[#0A3323]">Tujuan Rumah Duka / Pemakaman</span>
                 <input
                   disabled={!canEditAdmin}
                   value={tujuan}
@@ -350,7 +350,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 disabled={!canEditAdmin}
                 checked={ktpVerif}
                 onChange={(e) => setKtpVerif(e.target.checked)}
-                className="w-4 h-4 accent-[#0F3B59]"
+                className="w-4 h-4 accent-[#105666]"
               />
               <span className="font-semibold text-slate-900">
                 KTP &amp; Kartu Keluarga (KK) asli pihak keluarga telah diperiksa dan diverifikasi
@@ -371,7 +371,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
               {canEditAdmin ? (
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-[#0A2A40] font-semibold hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-[#0A3323] font-semibold hover:bg-slate-50 cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   Simpan Verifikasi Admin
@@ -389,7 +389,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                 onClick={() => onOpenPrint(selected, 'surat_jalan')}
                 className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-lg font-semibold transition ${
                   paid
-                    ? 'bg-[#0F3B59] text-white hover:bg-slate-900 cursor-pointer'
+                    ? 'bg-[#105666] text-white hover:bg-slate-900 cursor-pointer'
                     : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                 }`}
               >

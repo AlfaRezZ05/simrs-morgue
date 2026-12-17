@@ -131,7 +131,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1 px-3 py-0.5 rounded-lg text-xs font-bold ${
-                  isChiller ? 'bg-cyan-500 text-white' : 'bg-[#0F3B59] text-white'
+                  isChiller ? 'bg-cyan-500 text-white' : 'bg-[#105666] text-white'
                 }`}
               >
                 {isChiller && <Snowflake className="w-3.5 h-3.5" />}
@@ -143,7 +143,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   Penyakit Menular (Infeksius)
                 </span>
               ) : (
-                <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[#F0ECE6] text-slate-900">
+                <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[#ECE7C4] text-slate-900">
                   Non-Infeksius
                 </span>
               )}
@@ -160,7 +160,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
               )}
             </div>
             <h2 className="text-lg sm:text-xl font-bold truncate">{corpse.nama}</h2>
-            <p className="text-xs text-[#D8E0E5]">
+            <p className="text-xs text-[#F7F4D5]">
               No. RM: <span className="font-semibold text-white">{corpse.noRm}</span> · Umur:{' '}
               {corpse.umur} th ({corpse.jenisKelamin}) · Asal: {corpse.asalRuangan} (
               {corpse.detailRuangan})
@@ -194,7 +194,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Edit3 className="w-4 h-4 text-[#0A2A40]" />
+                  <Edit3 className="w-4 h-4 text-[#0A3323]" />
                   Koreksi Data Pasien (Kepala Instalasi)
                 </h3>
                 <button
@@ -207,7 +207,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <label className="space-y-1">
-                  <span className="font-medium text-[#0A2A40]">Nama Jenazah</span>
+                  <span className="font-medium text-[#0A3323]">Nama Jenazah</span>
                   <input
                     value={editNama}
                     onChange={(e) => setEditNama(e.target.value)}
@@ -216,7 +216,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-medium text-[#0A2A40]">No. Rekam Medis (RM)</span>
+                  <span className="font-medium text-[#0A3323]">No. Rekam Medis (RM)</span>
                   <input
                     value={editNoRm}
                     onChange={(e) => setEditNoRm(e.target.value)}
@@ -225,7 +225,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-medium text-[#0A2A40]">Umur (Tahun)</span>
+                  <span className="font-medium text-[#0A3323]">Umur (Tahun)</span>
                   <input
                     type="number"
                     value={editUmur}
@@ -234,7 +234,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-medium text-[#0A2A40]">Jam Meninggal</span>
+                  <span className="font-medium text-[#0A3323]">Jam Meninggal</span>
                   <input
                     value={editJamMeninggal}
                     onChange={(e) => setEditJamMeninggal(e.target.value)}
@@ -242,7 +242,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-medium text-[#0A2A40]">Asal Ruangan</span>
+                  <span className="font-medium text-[#0A3323]">Asal Ruangan</span>
                   <select
                     value={editAsal}
                     onChange={(e) => setEditAsal(e.target.value as OriginUnit)}
@@ -255,7 +255,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   </select>
                 </label>
                 <label className="space-y-1">
-                  <span className="font-medium text-[#0A2A40]">Detail Ruangan</span>
+                  <span className="font-medium text-[#0A3323]">Detail Ruangan</span>
                   <input
                     value={editDetailRuang}
                     onChange={(e) => setEditDetailRuang(e.target.value)}
@@ -263,7 +263,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   />
                 </label>
                 <label className="sm:col-span-2 space-y-1">
-                  <span className="font-medium text-[#0A2A40]">Barang Bawaan</span>
+                  <span className="font-medium text-[#0A3323]">Barang Bawaan</span>
                   <input
                     value={editBarang}
                     onChange={(e) => setEditBarang(e.target.value)}
@@ -275,7 +275,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                     type="checkbox"
                     checked={editInfeksius}
                     onChange={(e) => setEditInfeksius(e.target.checked)}
-                    className="w-4 h-4 accent-[#0F3B59]"
+                    className="w-4 h-4 accent-[#105666]"
                   />
                   <span className="font-medium text-slate-900">
                     Tandai sebagai kasus Penyakit Menular (Infeksius)
@@ -285,7 +285,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F3B59] text-white text-xs font-semibold hover:bg-[#0F3B59] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#105666] text-white text-xs font-semibold hover:bg-[#105666] cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   Simpan Koreksi Data
@@ -295,7 +295,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
-                <h3 className="font-bold text-[#0A2A40] uppercase tracking-wider text-[11px]">
+                <h3 className="font-bold text-[#0A3323] uppercase tracking-wider text-[11px]">
                   Data Jenazah &amp; Lokasi
                 </h3>
                 <div className="grid grid-cols-2 gap-y-1.5 gap-x-2">
@@ -319,7 +319,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => void resyncCorpseSatusehat(corpse.id)}
-                      className="text-[10px] underline text-[#0A2A40] hover:text-slate-500 cursor-pointer"
+                      className="text-[10px] underline text-[#0A3323] hover:text-slate-500 cursor-pointer"
                     >
                       Sinkronkan
                     </button>
@@ -328,7 +328,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
               </div>
 
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
-                <h3 className="font-bold text-[#0A2A40] uppercase tracking-wider text-[11px]">
+                <h3 className="font-bold text-[#0A3323] uppercase tracking-wider text-[11px]">
                   Status Dokumen &amp; Keluarga
                 </h3>
                 <div className="space-y-1.5">
@@ -350,7 +350,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                       className={`px-2 py-0.5 rounded-lg font-semibold ${
                         corpse.admin.ktpKkTerverifikasi
                           ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-[#F0ECE6] text-[#0A2A40]'
+                          : 'bg-[#ECE7C4] text-[#0A3323]'
                       }`}
                     >
                       {corpse.admin.ktpKkTerverifikasi ? 'Terverifikasi' : 'Belum Verifikasi'}
@@ -377,7 +377,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
           <div className="rounded-2xl bg-white border border-slate-200 p-3.5 flex items-start gap-2.5 text-xs">
             <Package className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-[#0A2A40]">Barang Bawaan Tercatat: </span>
+              <span className="font-semibold text-[#0A3323]">Barang Bawaan Tercatat: </span>
               <span className="text-slate-900">{corpse.barangBawaan}</span>
             </div>
           </div>
@@ -389,7 +389,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                 <ClipboardCheck className="w-4 h-4 text-slate-500" />
                 Tindakan Pemulasaraan &amp; Biaya
               </h3>
-              <span className="px-3 py-1 rounded-lg bg-[#F0ECE6] text-slate-900 text-xs font-bold">
+              <span className="px-3 py-1 rounded-lg bg-[#ECE7C4] text-slate-900 text-xs font-bold">
                 Total: {formatRupiah(totalCost)}
               </span>
             </div>
@@ -413,7 +413,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                       checked
                         ? 'bg-slate-50 border-slate-300 text-slate-900'
                         : 'bg-white border-slate-200 text-slate-500'
-                    } ${canToggle ? 'cursor-pointer hover:border-[#0F3B59]' : 'opacity-85'}`}
+                    } ${canToggle ? 'cursor-pointer hover:border-[#105666]' : 'opacity-85'}`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <input
@@ -421,11 +421,11 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                         checked={checked}
                         disabled={!canToggle}
                         onChange={() => toggleProcedure(corpse.id, proc.id)}
-                        className="w-4 h-4 accent-[#0F3B59] rounded cursor-pointer"
+                        className="w-4 h-4 accent-[#105666] rounded cursor-pointer"
                       />
                       <span className="font-medium truncate">{proc.label}</span>
                     </span>
-                    <span className="font-semibold text-[#0A2A40] shrink-0">
+                    <span className="font-semibold text-[#0A3323] shrink-0">
                       {formatRupiah(proc.price)}
                     </span>
                   </label>
@@ -438,7 +438,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
           {showMoveBox && (
             <div className="rounded-2xl bg-slate-50 border border-slate-300 p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                <ArrowRightLeft className="w-4 h-4 text-[#0A2A40]" />
+                <ArrowRightLeft className="w-4 h-4 text-[#0A3323]" />
                 <span className="font-semibold text-slate-900">
                   Pindahkan ke Bed atau Chiller Kosong:
                 </span>
@@ -481,7 +481,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                 <button
                   disabled={allEmptySlots.length === 0}
                   onClick={handleMoveSubmit}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#0F3B59] text-white hover:bg-[#0F3B59] disabled:opacity-40 cursor-pointer"
+                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#105666] text-white hover:bg-[#105666] disabled:opacity-40 cursor-pointer"
                 >
                   Konfirmasi Pindah
                 </button>
@@ -517,7 +517,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                     onClick={() => setPayChoice(val)}
                     className={`px-3 py-2 rounded-xl font-semibold border text-left transition cursor-pointer ${
                       payChoice === val
-                        ? 'bg-[#0F3B59] text-white border-[#0F3B59]'
+                        ? 'bg-[#105666] text-white border-[#105666]'
                         : 'bg-white text-slate-900 border-emerald-300 hover:bg-emerald-100/60'
                     }`}
                   >
@@ -546,10 +546,10 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
           )}
 
           {showHandoverBox && (
-            <div className="rounded-2xl bg-slate-50 border border-[#0F3B59] p-4 space-y-3 text-xs">
+            <div className="rounded-2xl bg-slate-50 border border-[#105666] p-4 space-y-3 text-xs">
               <div className="flex items-center justify-between">
                 <p className="font-bold text-slate-900 flex items-center gap-1.5">
-                  <UserCheck className="w-4 h-4 text-[#0A2A40]" />
+                  <UserCheck className="w-4 h-4 text-[#0A3323]" />
                   Konfirmasi Serah Terima Jenazah Pulang
                 </p>
                 <button
@@ -572,7 +572,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                 />
                 <button
                   onClick={handleHandoverSubmit}
-                  className="px-4 py-2 rounded-lg bg-[#0F3B59] text-white font-semibold hover:bg-[#0F3B59] cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#105666] text-white font-semibold hover:bg-[#105666] cursor-pointer"
                 >
                   Selesaikan Serah Terima
                 </button>
@@ -601,7 +601,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
             {role === 'kepala' && (
               <button
                 onClick={() => setEditingSupervisor((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#F0ECE6] text-slate-900 hover:bg-slate-400 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#ECE7C4] text-slate-900 hover:bg-slate-400 transition cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 Koreksi Data
@@ -624,7 +624,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   onClose();
                   setActiveTab('dokumen');
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#0F3B59] text-white hover:bg-[#0F3B59] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#105666] text-white hover:bg-[#105666] transition cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" />
                 Isi / Setujui Surat Kematian
@@ -635,7 +635,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => onOpenPrint(corpse, 'surat_kematian')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-[#0A2A40] border border-slate-300 hover:bg-slate-100 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-[#0A3323] border border-slate-300 hover:bg-slate-100 transition cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               Surat Kematian
@@ -651,7 +651,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
               }
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                 paid
-                  ? 'bg-[#0F3B59] text-white hover:bg-[#0F3B59] cursor-pointer'
+                  ? 'bg-[#105666] text-white hover:bg-[#105666] cursor-pointer'
                   : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
               }`}
             >
@@ -674,7 +674,7 @@ export const BedDetailModal: React.FC<BedDetailModalProps> = ({
                   }
                   className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition ${
                     paid
-                      ? 'bg-[#0F3B59] text-white hover:bg-slate-900 cursor-pointer'
+                      ? 'bg-[#105666] text-white hover:bg-slate-900 cursor-pointer'
                       : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                   }`}
                 >

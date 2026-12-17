@@ -112,8 +112,8 @@ function getKindPalette(kind: VisualKind, isChiller: boolean) {
         shroud: isChiller ? 0x1e293b : 0x635f9e,
         pad: isChiller ? 0xe0f2fe : 0xefedf8,
         ring: isChiller ? 0x0284c7 : 0x635f9e,
-        dotHex: isChiller ? '#0284C7' : '#0F3B59',
-        pillBorder: isChiller ? '#7DD3FC' : '#7D929E',
+        dotHex: isChiller ? '#0284C7' : '#105666',
+        pillBorder: isChiller ? '#7DD3FC' : '#839958',
       };
   }
 }
@@ -125,7 +125,7 @@ function createFloorTexture(): THREE.CanvasTexture {
   const ctx = c.getContext('2d');
   if (ctx) {
     // Base clinical slate-50 floor
-    ctx.fillStyle = '#F7F5F2';
+    ctx.fillStyle = '#F7F4D5';
     ctx.fillRect(0, 0, c.width, c.height);
 
     // Chiller Cold Zone Floor Tint (Right side: x ~ 70% to 98%)
@@ -454,7 +454,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       roughness: 0.2,
     });
 
-    // === Infinite Seamless Studio Floor (Blends into #F7F5F2 page background) ===
+    // === Infinite Seamless Studio Floor (Blends into #F7F4D5 page background) ===
     const infiniteGridTex = createInfiniteGridTexture();
     const infiniteGridPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(34, 21),
@@ -468,7 +468,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     infiniteGridPlane.position.y = -0.02;
     scene.add(infiniteGridPlane);
 
-    // Transparent shadow-catcher ground so room walls & units cast soft shadows onto #F7F5F2
+    // Transparent shadow-catcher ground so room walls & units cast soft shadows onto #F7F4D5
     const shadowCatcher = new THREE.Mesh(
       new THREE.PlaneGeometry(46, 36),
       new THREE.ShadowMaterial({ color: 0x0f172a, opacity: 0.08 })
@@ -1318,7 +1318,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         </p>
         <button
           onClick={onSwitchTo2D}
-          className="px-4 py-2 rounded-lg bg-[#0F3B59] text-white text-sm font-medium hover:bg-[#0A2A40] transition cursor-pointer"
+          className="px-4 py-2 rounded-lg bg-[#105666] text-white text-sm font-medium hover:bg-[#0A3323] transition cursor-pointer"
         >
           Buka Peta Bed & Chiller Mode 2D
         </button>
@@ -1352,7 +1352,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         </button>
       </div>
 
-      {/* Seamless Infinity 3D Stage (Blends directly into #F7F5F2 page background) */}
+      {/* Seamless Infinity 3D Stage (Blends directly into #F7F4D5 page background) */}
       <div className="relative w-full h-[500px] sm:h-[580px] overflow-hidden select-none bg-transparent">
         <div
           ref={mountRef}
@@ -1431,11 +1431,11 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
               }}
               className={`absolute top-0 left-0 px-2 py-0.5 rounded-md text-xs font-semibold shadow-sm border flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all duration-150 ${
                 isSelected
-                  ? 'bg-slate-900 text-white border-slate-900 ring-2 ring-[#7D929E]/40 scale-105 z-20'
+                  ? 'bg-slate-900 text-white border-slate-900 ring-2 ring-[#839958]/40 scale-105 z-20'
                   : isHovered
-                    ? 'bg-[#F0ECE6] text-slate-900 border-[#7D929E] scale-105 z-10'
+                    ? 'bg-[#ECE7C4] text-slate-900 border-[#839958] scale-105 z-10'
                     : filterStatus !== 'all' && matchesFilter
-                      ? 'bg-white text-slate-900 ring-2 ring-[#0F3B59]/55 shadow-md z-10'
+                      ? 'bg-white text-slate-900 ring-2 ring-[#105666]/55 shadow-md z-10'
                       : isChiller
                         ? 'bg-sky-50/95 text-sky-950'
                         : 'bg-white/95 text-slate-900'
@@ -1474,7 +1474,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
             Bed Kosong
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#0F3B59]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#105666]" />
             Bed Terisi
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
