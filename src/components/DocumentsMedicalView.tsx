@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   BadgeCheck,
+  Calendar,
   CheckCircle2,
+  Clock,
   FileCheck2,
   Lock,
   Printer,
+  RotateCcw,
   Save,
   Snowflake,
   Stethoscope,
@@ -14,10 +17,13 @@ import {
 import { useMorgue } from '../context/MorgueContext';
 import { CorpseRecord, PrintDocType } from '../types/morgue';
 import {
+  AMBULANCE_UNITS,
+  formatJadwalAmbulans,
   formatSlotLabel,
   getPaymentStatusLabel,
   isChillerSlot,
   isPaymentValidated,
+  parseJadwalAmbulans,
 } from '../data/seedData';
 
 interface DocumentsMedicalViewProps {
@@ -49,7 +55,9 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
   const [ktpKel, setKtpKel] = useState('');
   const [hpKel, setHpKel] = useState('');
   const [ktpVerif, setKtpVerif] = useState(false);
-  const [ambulans, setAmbulans] = useState('');
+  const [tanggalAmbulans, setTanggalAmbulans] = useState('');
+  const [waktuAmbulans, setWaktuAmbulans] = useState('');
+  const [unitAmbulans, setUnitAmbulans] = useState('');
   const [tujuan, setTujuan] = useState('');
 
   useEffect(() => {
@@ -63,9 +71,22 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
     setKtpKel(selected.admin.noKtpKeluarga);
     setHpKel(selected.admin.noHpKeluarga);
     setKtpVerif(selected.admin.ktpKkTerverifikasi);
-    setAmbulans(selected.admin.jadwalAmbulans);
+
+    const parsedSchedule = parseJadwalAmbulans(selected.admin);
+    setTanggalAmbulans(parsedSchedule.tanggalAmbulans);
+    setWaktuAmbulans(parsedSchedule.waktuAmbulans);
+    setUnitAmbulans(parsedSchedule.unitAmbulans);
+
     setTujuan(selected.admin.tujuanPemakaman);
-  }, [selected?.id, selected?.dokter.disetujui, selected?.admin.ktpKkTerverifikasi]);
+  }, [
+    selected?.id,
+    selected?.dokter.disetujui,
+    selected?.admin.ktpKkTerverifikasi,
+    selected?.admin.jadwalAmbulans,
+    selected?.admin.tanggalAmbulans,
+    selected?.admin.waktuAmbulans,
+    selected?.admin.unitAmbulans,
+  ]);
 
   if (!selected) return null;
 
@@ -82,6 +103,12 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
     });
   };
 
+  const formattedJadwalAmbulans = formatJadwalAmbulans(
+    tanggalAmbulans,
+    waktuAmbulans,
+    unitAmbulans
+  );
+
   const saveAdmin = (e: React.FormEvent) => {
     e.preventDefault();
     updateAdminVerification(selected.id, {
@@ -90,7 +117,10 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
       noKtpKeluarga: ktpKel.trim(),
       noHpKeluarga: hpKel.trim(),
       ktpKkTerverifikasi: ktpVerif,
-      jadwalAmbulans: ambulans.trim() || 'Belum dijadwalkan',
+      jadwalAmbulans: formattedJadwalAmbulans,
+      tanggalAmbulans: tanggalAmbulans.trim(),
+      waktuAmbulans: waktuAmbulans.trim(),
+      unitAmbulans: unitAmbulans.trim(),
       tujuanPemakaman: tujuan.trim(),
     });
   };
@@ -333,19 +363,7 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 disabled:bg-slate-50/80"
                 />
               </label>
-              <label className="space-y-1">
-                <span className="font-semibold text-[#2A3B63] flex items-center gap-1">
-                  <Truck className="w-3.5 h-3.5 text-slate-500" />
-                  Jadwal &amp; Unit Ambulans
-                </span>
-                <input
-                  disabled={!canEditAdmin}
-                  value={ambulans}
-                  onChange={(e) => setAmbulans(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 disabled:bg-slate-50/80"
-                />
-              </label>
-              <label className="space-y-1">
+              <label className="space-y-1 sm:col-span-2">
                 <span className="font-semibold text-[#2A3B63]">Tujuan Rumah Duka / Pemakaman</span>
                 <input
                   disabled={!canEditAdmin}
@@ -354,6 +372,85 @@ export const DocumentsMedicalView: React.FC<DocumentsMedicalViewProps> = ({ onOp
                   className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 disabled:bg-slate-50/80"
                 />
               </label>
+
+              <div className="sm:col-span-2 rounded-xl bg-slate-50/80 border border-slate-200 p-3.5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-[#2A3B63] flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5 text-[#7B75C9]" />
+                    Penjadwalan &amp; Unit Ambulans
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">
+                      {formattedJadwalAmbulans}
+                    </span>
+                    {canEditAdmin && (tanggalAmbulans || waktuAmbulans || unitAmbulans) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTanggalAmbulans('');
+                          setWaktuAmbulans('');
+                          setUnitAmbulans('');
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"
+                        title="Kosongkan jadwal ambulans"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <label className="space-y-1">
+                    <span className="font-semibold text-[#2A3B63] flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                      Tanggal Berangkat
+                    </span>
+                    <input
+                      type="date"
+                      disabled={!canEditAdmin}
+                      value={tanggalAmbulans}
+                      onChange={(e) => setTanggalAmbulans(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 disabled:bg-slate-100/80"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-semibold text-[#2A3B63] flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-slate-500" />
+                      Waktu / Jam (WIB)
+                    </span>
+                    <input
+                      type="time"
+                      disabled={!canEditAdmin}
+                      value={waktuAmbulans}
+                      onChange={(e) => setWaktuAmbulans(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 disabled:bg-slate-100/80"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-semibold text-[#2A3B63] flex items-center gap-1">
+                      <Truck className="w-3.5 h-3.5 text-slate-500" />
+                      Unit Ambulans
+                    </span>
+                    <select
+                      disabled={!canEditAdmin}
+                      value={unitAmbulans}
+                      onChange={(e) => setUnitAmbulans(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 disabled:bg-slate-100/80"
+                    >
+                      <option value="">-- Pilih Unit --</option>
+                      {AMBULANCE_UNITS.map((unit) => (
+                        <option key={unit} value={unit}>
+                          {unit}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </div>
             </div>
 
             <label

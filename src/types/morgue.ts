@@ -74,6 +74,9 @@ export interface AdminVerification {
   noHpKeluarga: string;
   ktpKkTerverifikasi: boolean;
   jadwalAmbulans: string;
+  tanggalAmbulans?: string;
+  waktuAmbulans?: string;
+  unitAmbulans?: string;
   tujuanPemakaman: string;
   nomorSuratJalan: string;
 }
