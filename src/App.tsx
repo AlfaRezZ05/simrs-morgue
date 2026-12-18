@@ -76,7 +76,15 @@ const MorgueDashboardShell: React.FC = () => {
     allEmptySlots,
     resetDemoData,
     satusehatStatus,
+    rooms,
+    activeRoomId,
+    setActiveRoomId,
+    addRoom,
+    addBedToRoom,
+    addChillerToRoom,
   } = useMorgue();
+
+  const activeRoom = rooms.find((r) => r.id === activeRoomId) ?? rooms[0];
 
   const [mapMode, setMapMode] = useState<'3d' | '2d'>('3d');
   const [showSatusehatModal, setShowSatusehatModal] = useState(false);
@@ -429,10 +437,10 @@ const MorgueDashboardShell: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   {(
                     [
-                      ['all', 'Semua (14)'],
+                      ['all', 'Semua (13)'],
                       ['occupied', 'Terisi'],
                       ['empty', 'Kosong'],
-                      ['chiller', 'Chiller (4)'],
+                      ['chiller', 'Chiller (3)'],
                       ['infectious', 'Infeksius'],
                     ] as const
                   ).map(([key, label]) => (
@@ -476,6 +484,45 @@ const MorgueDashboardShell: React.FC = () => {
                 </div>
               </div>
 
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {rooms.map((rm) => (
+                    <button
+                      key={rm.id}
+                      onClick={() => setActiveRoomId(rm.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        rm.id === activeRoom.id
+                          ? 'bg-[#7B75C9] text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      {rm.name} ({rm.bedSlots.length}B · {rm.chillerSlots.length}C)
+                    </button>
+                  ))}
+                  <button
+                    onClick={addRoom}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-dashed border-[#7B75C9] text-[#5B55A8] hover:bg-[#7B75C9]/10 transition cursor-pointer"
+                  >
+                    + Tambah Ruangan
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    onClick={() => addBedToRoom(activeRoom.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
+                  >
+                    + Tambah Bed
+                  </button>
+                  <button
+                    onClick={() => addChillerToRoom(activeRoom.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100 transition cursor-pointer"
+                  >
+                    + Tambah Chiller
+                  </button>
+                </div>
+              </div>
+
               <div key={mapMode} className="animate-view-enter">
                 {mapMode === '3d' ? (
                   <ViewerErrorBoundary onFallback2D={() => setMapMode('2d')}>
@@ -492,6 +539,9 @@ const MorgueDashboardShell: React.FC = () => {
                         filterStatus={bedFilter}
                         onSelectSlot={handleSelectSlot}
                         onSwitchTo2D={() => setMapMode('2d')}
+                        roomId={activeRoom.id}
+                        bedSlots={activeRoom.bedSlots}
+                        chillerSlots={activeRoom.chillerSlots}
                       />
                     </Suspense>
                   </ViewerErrorBoundary>
@@ -501,6 +551,8 @@ const MorgueDashboardShell: React.FC = () => {
                     selectedSlotId={selectedSlotId ?? admitModal?.slotId ?? null}
                     filterStatus={bedFilter}
                     onSelectSlot={handleSelectSlot}
+                    bedSlots={activeRoom.bedSlots}
+                    chillerSlots={activeRoom.chillerSlots}
                   />
                 )}
               </div>
@@ -509,7 +561,7 @@ const MorgueDashboardShell: React.FC = () => {
               {mapMode === '3d' && (
                 <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2.5">
                   <p className="text-xs font-semibold text-slate-700">
-                    Akses Cepat 10 Bed &amp; 4 Chiller Pendingin
+                    Akses Cepat 10 Bed &amp; 3 Chiller Pendingin
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-7 gap-2">
                     {[...BED_SLOTS, ...CHILLER_SLOTS.map((c) => c.id)].map((sid) => {

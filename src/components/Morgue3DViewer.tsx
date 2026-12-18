@@ -15,6 +15,9 @@ interface Morgue3DViewerProps {
   filterStatus: 'all' | 'occupied' | 'empty' | 'infectious' | 'waiting_cashier' | 'chiller';
   onSelectSlot: (slotId: string) => void;
   onSwitchTo2D: () => void;
+  roomId?: string;
+  bedSlots?: string[];
+  chillerSlots?: { id: string; label: string; temp: string }[];
 }
 
 type VisualKind = 'empty' | 'occupied' | 'infectious' | 'waiting_cashier' | 'ready_paid';
@@ -57,7 +60,7 @@ const OVERVIEW_LOOK_AT = new THREE.Vector3(0.15, 0.1, 0.15);
 const BED_COL_X = [-5.8, -3.9, -2.0, -0.1, 1.8];
 const BED_ROW_Z = [-2.65, 2.65];
 const CHILLER_X = 6.35;
-const CHILLER_ROW_Z = [-3.15, -1.05, 1.05, 3.15];
+const CHILLER_ROW_Z = [-2.6, 0.0, 2.6];
 
 function getVisualKind(occ?: CorpseRecord): VisualKind {
   if (!occ) return 'empty';
@@ -235,6 +238,9 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
   filterStatus,
   onSelectSlot,
   onSwitchTo2D,
+  roomId = 'room-1',
+  bedSlots = BED_SLOTS,
+  chillerSlots = CHILLER_SLOTS,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const labelElsRef = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -291,7 +297,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     return () => {
       if (clickTimerRef.current) window.clearTimeout(clickTimerRef.current);
     };
-  }, []);
+  }, [roomId, bedSlots, chillerSlots]);
 
   stateRef.current.corpses = corpses;
   stateRef.current.selectedSlotId = selectedSlotId;
@@ -309,9 +315,9 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
       }
     });
 
-    const allSlotIds = [...BED_SLOTS, ...CHILLER_SLOTS.map((c) => c.id)];
+    const allSlotIds = [...bedSlots, ...chillerSlots.map((c) => c.id)];
     return allSlotIds.map((slotId) => {
-      const isChiller = slotId.startsWith('CH');
+      const isChiller = slotId.includes('-CH') || slotId.startsWith('CH');
       const occupant = occMap.get(slotId);
       const kind = getVisualKind(occupant);
       const palette = getKindPalette(kind, isChiller);
@@ -326,7 +332,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         (filterStatus === 'chiller' && isChiller);
       return { slotId, isChiller, occupant, kind, palette, matchesFilter };
     });
-  }, [corpses, filterStatus]);
+  }, [corpses, filterStatus, bedSlots, chillerSlots]);
 
   // Sync live state updates into Three.js materials/visibility
   const matchesFilterMap: Record<string, boolean> = {};
@@ -593,8 +599,8 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     const pickableMeshes: THREE.Object3D[] = [];
     const handlesMap = new Map<string, Unit3DHandles>();
 
-    BED_SLOTS.forEach((slotId, idx) => {
-      const row = idx < 5 ? 0 : 1;
+    bedSlots.forEach((slotId, idx) => {
+      const row = Math.floor(idx / 5) % 2;
       const col = idx % 5;
       const wx = BED_COL_X[col];
       const wz = BED_ROW_Z[row];
@@ -768,10 +774,10 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
     });
 
     // === Build 4 Interactive Chiller Pendingin Units (CH01 - CH04) ===
-    CHILLER_SLOTS.forEach((ch, idx) => {
+    chillerSlots.forEach((ch, idx) => {
       const slotId = ch.id;
       const wx = CHILLER_X;
-      const wz = CHILLER_ROW_Z[idx];
+      const wz = CHILLER_ROW_Z[idx % CHILLER_ROW_Z.length];
       const dir = -1; // tray pulls out toward West (-X)
 
       const chGroup = new THREE.Group();
@@ -1303,7 +1309,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [roomId, bedSlots, chillerSlots]);
 
   if (webglError) {
     return (
@@ -1330,7 +1336,7 @@ export const Morgue3DViewer: React.FC<Morgue3DViewerProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white text-sky-800 border border-slate-200 font-medium">
             <Snowflake className="w-3.5 h-3.5 text-sky-600" />
-            4 Unit Chiller Aktif (1.8°C – 2.1°C)
+            3 Unit Chiller Aktif (1.8°C – 2.1°C)
           </span>
         </div>
 

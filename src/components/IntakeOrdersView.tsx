@@ -134,7 +134,7 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
             <p className="text-xs text-[#EAF7ED] mt-0.5">
               {isNurseView
                 ? 'Perawat IGD / Rawat Inap / ICU mengirim permintaan jemput ke Kamar Jenazah'
-                : 'Terima jenazah langsung ke 10 Bed atau 4 Chiller Pendingin (2°C)'}
+                : 'Terima jenazah langsung ke 10 Bed atau 3 Chiller Pendingin (2°C)'}
             </p>
           </div>
           <span className="px-3 py-1 rounded-lg bg-white/15 text-xs font-semibold shrink-0">

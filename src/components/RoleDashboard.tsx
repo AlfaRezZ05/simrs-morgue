@@ -75,7 +75,15 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
     setActiveTab,
     openDokumenForCorpse,
     validatePayment,
+    rooms,
+    activeRoomId,
+    setActiveRoomId,
+    addRoom,
+    addBedToRoom,
+    addChillerToRoom,
   } = useMorgue();
+
+  const activeRoom = rooms.find((r) => r.id === activeRoomId) ?? rooms[0];
 
   const activeCorpses = corpses.filter((c) => c.slotId !== null && c.status !== 'sudah_pulang');
   const bedOccupiedCount = activeCorpses.filter((c) => !isChillerSlot(c.slotId)).length;
@@ -801,10 +809,10 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base sm:text-lg font-bold text-slate-900">
-            Peta Bed &amp; Chiller
+            Peta Bed &amp; Chiller — {activeRoom.name}
           </h3>
           <p className="text-xs text-slate-500">
-            10 Bed (B01–B10) · 4 Chiller Pendingin (CH01–CH04)
+            {activeRoom.bedSlots.length} Bed · {activeRoom.chillerSlots.length} Chiller Pendingin · Pemulasaraan &amp; Pos Petugas
           </p>
         </div>
 
@@ -844,6 +852,46 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
         </div>
       </div>
 
+      {/* Room Tabs & Add Room / Bed / Chiller Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {rooms.map((rm) => (
+            <button
+              key={rm.id}
+              onClick={() => setActiveRoomId(rm.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                rm.id === activeRoom.id
+                  ? 'bg-[#7B75C9] text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {rm.name} ({rm.bedSlots.length}B · {rm.chillerSlots.length}C)
+            </button>
+          ))}
+          <button
+            onClick={addRoom}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-dashed border-[#7B75C9] text-[#5B55A8] hover:bg-[#7B75C9]/10 transition cursor-pointer"
+          >
+            + Tambah Ruangan
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            onClick={() => addBedToRoom(activeRoom.id)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
+          >
+            + Tambah Bed
+          </button>
+          <button
+            onClick={() => addChillerToRoom(activeRoom.id)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100 transition cursor-pointer"
+          >
+            + Tambah Chiller
+          </button>
+        </div>
+      </div>
+
       {/* Main Visual Map */}
       <div key={mapMode} className="animate-view-enter">
         {mapMode === '3d' ? (
@@ -861,6 +909,9 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 filterStatus={bedFilter}
                 onSelectSlot={onSelectSlot}
                 onSwitchTo2D={() => setMapMode('2d')}
+                roomId={activeRoom.id}
+                bedSlots={activeRoom.bedSlots}
+                chillerSlots={activeRoom.chillerSlots}
               />
             </Suspense>
           </ViewerErrorBoundary>
@@ -870,6 +921,8 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
             selectedSlotId={selectedSlotId}
             filterStatus={bedFilter}
             onSelectSlot={onSelectSlot}
+            bedSlots={activeRoom.bedSlots}
+            chillerSlots={activeRoom.chillerSlots}
           />
         )}
       </div>
@@ -880,7 +933,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div className="lg:col-span-5 rounded-xl bg-white border border-slate-200/80 p-4 space-y-3 shadow-xs">
             <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Snowflake className="w-4 h-4 text-cyan-600" />
-              Monitoring Suhu 4 Unit Chiller Pendingin
+              Monitoring Suhu 3 Unit Chiller Pendingin
             </h4>
             <div className="grid grid-cols-2 gap-2.5 text-xs">
               {CHILLER_SLOTS.map((ch) => {

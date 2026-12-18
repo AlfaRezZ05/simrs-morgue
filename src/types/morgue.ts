@@ -16,6 +16,13 @@ export type NavTab =
 
 export type StorageKind = 'bed' | 'chiller';
 
+export interface RoomDefinition {
+  id: string;
+  name: string;
+  bedSlots: string[];
+  chillerSlots: { id: string; label: string; temp: string }[];
+}
+
 export interface RoleDefinition {
   id: RoleId;
   label: string;

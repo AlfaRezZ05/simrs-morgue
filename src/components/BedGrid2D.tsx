@@ -21,6 +21,8 @@ interface BedGrid2DProps {
   selectedSlotId: string | null;
   filterStatus: 'all' | 'occupied' | 'empty' | 'infectious' | 'waiting_cashier' | 'chiller';
   onSelectSlot: (slotId: string) => void;
+  bedSlots?: string[];
+  chillerSlots?: { id: string; label: string; temp: string }[];
 }
 
 export const BedGrid2D: React.FC<BedGrid2DProps> = ({
@@ -28,6 +30,8 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
   selectedSlotId,
   filterStatus,
   onSelectSlot,
+  bedSlots = BED_SLOTS,
+  chillerSlots = CHILLER_SLOTS,
 }) => {
   const occupiedMap = new Map<string, CorpseRecord>();
   corpses.forEach((c) => {
@@ -195,29 +199,41 @@ export const BedGrid2D: React.FC<BedGrid2DProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h4 className="text-sm font-bold text-slate-900">
-            Zona 10 Bed Penyimpanan Jenazah (Bed 01 – Bed 10)
+            Zona {bedSlots.length} Bed Penyimpanan Jenazah
           </h4>
           <span className="text-xs text-slate-500">Klik bed untuk melihat detail atau menerima jenazah</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 animate-stagger">
-          {BED_SLOTS.map((slotId) => renderCard(slotId, false))}
-        </div>
+        {bedSlots.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 text-xs text-slate-500 text-center">
+            Belum ada Bed di ruangan ini. Klik <span className="font-semibold text-slate-700">+ Tambah Bed</span> di atas untuk menambahkan.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 animate-stagger">
+            {bedSlots.map((slotId) => renderCard(slotId, false))}
+          </div>
+        )}
       </div>
 
-      {/* Section 2: 4 Unit Chiller Pendingin */}
+      {/* Section 2: Unit Chiller Pendingin */}
       <div className="space-y-3 pt-2 border-t border-slate-200">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-sm font-bold text-cyan-950 flex items-center gap-2">
             <Snowflake className="w-4 h-4 text-cyan-600" />
-            Unit Chiller Pendingin Jenazah (CH-01 – CH-04 · Suhu 1.8°C – 2.1°C)
+            Unit Chiller Pendingin Jenazah ({chillerSlots.length} Unit · Suhu 1.8°C – 2.1°C)
           </h4>
           <span className="text-xs text-cyan-800">
             Untuk penyimpanan berpendingin / menunggu keluarga dari luar kota
           </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 animate-stagger">
-          {CHILLER_SLOTS.map((ch) => renderCard(ch.id, true, ch.temp))}
-        </div>
+        {chillerSlots.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-cyan-300 bg-cyan-50/50 p-4 text-xs text-cyan-800 text-center">
+            Belum ada Chiller di ruangan ini. Klik <span className="font-semibold">+ Tambah Chiller</span> di atas untuk menambahkan.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 animate-stagger">
+            {chillerSlots.map((ch) => renderCard(ch.id, true, ch.temp))}
+          </div>
+        )}
       </div>
     </div>
   );

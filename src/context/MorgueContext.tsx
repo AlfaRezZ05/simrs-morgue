@@ -10,6 +10,7 @@ import {
   PaymentStatus,
   ProcedureId,
   RoleId,
+  RoomDefinition,
   SatusehatRecordMeta,
   SatusehatStatusInfo,
   SatusehatTransactionItem,
@@ -18,9 +19,12 @@ import {
 import {
   BED_SLOTS,
   CHILLER_SLOTS,
+  DEFAULT_CHILLER_PRICE,
+  DEFAULT_PROCEDURE_PRICES,
   INITIAL_CORPSES,
   INITIAL_LOGS,
   INITIAL_ORDERS,
+  INITIAL_ROOMS,
   PROCEDURE_CATALOG,
   ROLES,
   formatSlotLabel,
@@ -47,6 +51,9 @@ interface StoredState {
   corpses: CorpseRecord[];
   orders: TransferOrder[];
   logs: ActivityLog[];
+  procedurePrices?: Record<ProcedureId, number>;
+  chillerPrice?: number;
+  rooms?: RoomDefinition[];
 }
 
 export interface AdmitCorpsePayload {
@@ -110,6 +117,12 @@ interface MorgueContextValue {
   emptyBedSlots: string[];
   emptyChillerSlots: string[];
   allEmptySlots: string[];
+  rooms: RoomDefinition[];
+  activeRoomId: string;
+  setActiveRoomId: (roomId: string) => void;
+  addRoom: () => void;
+  addBedToRoom: (roomId: string) => void;
+  addChillerToRoom: (roomId: string) => void;
   admitCorpse: (payload: AdmitCorpsePayload) => CorpseRecord | null;
   moveSlot: (corpseId: string, targetSlotId: string) => boolean;
   toggleProcedure: (corpseId: string, procId: ProcedureId) => void;
@@ -140,6 +153,10 @@ interface MorgueContextValue {
   ) => void;
   createTransferOrder: (payload: CreateOrderPayload) => void;
   resetDemoData: () => void;
+  procedurePrices: Record<ProcedureId, number>;
+  chillerPrice: number;
+  updateProcedurePrices: (nextPrices: Record<ProcedureId, number>, nextChillerPrice: number) => void;
+  resetPricesToDefault: () => void;
   satusehatStatus: SatusehatStatusInfo | null;
   satusehatTransactions: SatusehatTransactionItem[];
   refreshSatusehat: () => Promise<void>;
@@ -230,6 +247,18 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [corpses, setCorpses] = useState<CorpseRecord[]>(initial.corpses);
   const [orders, setOrders] = useState<TransferOrder[]>(initial.orders);
   const [logs, setLogs] = useState<ActivityLog[]>(initial.logs);
+  const [procedurePrices, setProcedurePrices] = useState<Record<ProcedureId, number>>(
+    initial.procedurePrices ?? DEFAULT_PROCEDURE_PRICES
+  );
+  const [chillerPrice, setChillerPrice] = useState<number>(
+    initial.chillerPrice ?? DEFAULT_CHILLER_PRICE
+  );
+  const [rooms, setRooms] = useState<RoomDefinition[]>(
+    initial.rooms && initial.rooms.length > 0 ? initial.rooms : INITIAL_ROOMS
+  );
+  const [activeRoomId, setActiveRoomId] = useState<string>(
+    (initial.rooms && initial.rooms[0]?.id) || INITIAL_ROOMS[0].id
+  );
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [satusehatStatus, setSatusehatStatus] = useState<SatusehatStatusInfo | null>(null);
   const [satusehatTransactions, setSatusehatTransactions] = useState<SatusehatTransactionItem[]>([]);
@@ -291,11 +320,14 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ corpses, orders, logs }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ corpses, orders, logs, procedurePrices, chillerPrice, rooms })
+      );
     } catch {
       // ignore
     }
-  }, [corpses, orders, logs]);
+  }, [corpses, orders, logs, procedurePrices, chillerPrice, rooms]);
 
   const notify = (text: string, tone: ToastMessage['tone'] = 'info') => {
     const id = Date.now();
@@ -378,14 +410,80 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   const emptyBedSlots = useMemo(
-    () => BED_SLOTS.filter((id) => !occupiedSlotsSet.has(id)),
-    [occupiedSlotsSet]
+    () =>
+      rooms
+        .flatMap((r) => r.bedSlots)
+        .filter((id) => !occupiedSlotsSet.has(id)),
+    [rooms, occupiedSlotsSet]
   );
 
   const emptyChillerSlots = useMemo(
-    () => CHILLER_SLOTS.map((c) => c.id).filter((id) => !occupiedSlotsSet.has(id)),
-    [occupiedSlotsSet]
+    () =>
+      rooms
+        .flatMap((r) => r.chillerSlots.map((c) => c.id))
+        .filter((id) => !occupiedSlotsSet.has(id)),
+    [rooms, occupiedSlotsSet]
   );
+
+  const addRoom = () => {
+    const nextNum = rooms.length + 1;
+    const newId = `room-${nextNum}`;
+    const newRoom: RoomDefinition = {
+      id: newId,
+      name: `Ruang Tambahan ${String(nextNum).padStart(2, '0')}`,
+      bedSlots: [],
+      chillerSlots: [],
+    };
+    setRooms((prev) => [...prev, newRoom]);
+    setActiveRoomId(newId);
+    pushLog(`Menambahkan ruangan baru: ${newRoom.name} (Pemulasaraan & Pos Petugas siap).`);
+    notify(`${newRoom.name} ditambahkan (0 Bed, 0 Chiller).`, 'success');
+  };
+
+  const addBedToRoom = (roomId: string) => {
+    const targetRoom = rooms.find((r) => r.id === roomId);
+    if (!targetRoom) return;
+    const nextNum = targetRoom.bedSlots.length + 1;
+    const prefix = roomId === 'room-1' ? '' : `R${roomId.replace('room-', '')}-`;
+    let newSlotId = `${prefix}B${String(nextNum).padStart(2, '0')}`;
+    let counter = nextNum;
+    while (targetRoom.bedSlots.includes(newSlotId)) {
+      counter += 1;
+      newSlotId = `${prefix}B${String(counter).padStart(2, '0')}`;
+    }
+    setRooms((prev) =>
+      prev.map((r) =>
+        r.id === roomId ? { ...r, bedSlots: [...r.bedSlots, newSlotId] } : r
+      )
+    );
+    pushLog(`Menambahkan ${formatSlotLabel(newSlotId)} ke ${targetRoom.name}.`);
+    notify(`${formatSlotLabel(newSlotId)} ditambahkan ke ${targetRoom.name}.`, 'success');
+  };
+
+  const addChillerToRoom = (roomId: string) => {
+    const targetRoom = rooms.find((r) => r.id === roomId);
+    if (!targetRoom) return;
+    const nextNum = targetRoom.chillerSlots.length + 1;
+    const prefix = roomId === 'room-1' ? '' : `R${roomId.replace('room-', '')}-`;
+    let newId = `${prefix}CH${String(nextNum).padStart(2, '0')}`;
+    let counter = nextNum;
+    while (targetRoom.chillerSlots.some((c) => c.id === newId)) {
+      counter += 1;
+      newId = `${prefix}CH${String(counter).padStart(2, '0')}`;
+    }
+    const newChiller = {
+      id: newId,
+      label: `Chiller ${String(counter).padStart(2, '0')}`,
+      temp: '2°C',
+    };
+    setRooms((prev) =>
+      prev.map((r) =>
+        r.id === roomId ? { ...r, chillerSlots: [...r.chillerSlots, newChiller] } : r
+      )
+    );
+    pushLog(`Menambahkan ${formatSlotLabel(newId)} ke ${targetRoom.name}.`);
+    notify(`${formatSlotLabel(newId)} ditambahkan ke ${targetRoom.name}.`, 'success');
+  };
 
   const allEmptySlots = useMemo(
     () => [...emptyBedSlots, ...emptyChillerSlots],
@@ -899,10 +997,31 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   };
 
+  const updateProcedurePrices = (
+    nextPrices: Record<ProcedureId, number>,
+    nextChillerPrice: number
+  ) => {
+    setProcedurePrices(nextPrices);
+    setChillerPrice(nextChillerPrice);
+    pushLog('Memperbarui tarif layanan pemulasaraan & fasilitas Chiller.');
+    notify('Tarif layanan berhasil diperbarui. Total tagihan otomatis menyesuaikan.', 'success');
+  };
+
+  const resetPricesToDefault = () => {
+    setProcedurePrices(DEFAULT_PROCEDURE_PRICES);
+    setChillerPrice(DEFAULT_CHILLER_PRICE);
+    pushLog('Mengembalikan tarif layanan pemulasaraan & Chiller ke tarif standar RS.');
+    notify('Tarif layanan dikembalikan ke standar default.', 'info');
+  };
+
   const resetDemoData = () => {
     setCorpses(INITIAL_CORPSES);
     setOrders(INITIAL_ORDERS);
     setLogs(INITIAL_LOGS);
+    setProcedurePrices(DEFAULT_PROCEDURE_PRICES);
+    setChillerPrice(DEFAULT_CHILLER_PRICE);
+    setRooms(INITIAL_ROOMS);
+    setActiveRoomId(INITIAL_ROOMS[0].id);
     localStorage.removeItem(STORAGE_KEY);
     notify('Data contoh (4 Bed + 1 Chiller Terisi, sisanya Kosong) dikembalikan ke awal.', 'info');
   };
@@ -928,6 +1047,12 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         emptyBedSlots,
         emptyChillerSlots,
         allEmptySlots,
+        rooms,
+        activeRoomId,
+        setActiveRoomId,
+        addRoom,
+        addBedToRoom,
+        addChillerToRoom,
         admitCorpse,
         moveSlot,
         toggleProcedure,
@@ -938,6 +1063,10 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         supervisorEditCorpse,
         createTransferOrder,
         resetDemoData,
+        procedurePrices,
+        chillerPrice,
+        updateProcedurePrices,
+        resetPricesToDefault,
         satusehatStatus,
         satusehatTransactions,
         refreshSatusehat,

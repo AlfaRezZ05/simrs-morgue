@@ -6,12 +6,13 @@ import {
   ProcedureCatalogItem,
   ProcedureId,
   RoleDefinition,
+  RoomDefinition,
   StorageKind,
   TransferOrder,
 } from '../types/morgue';
 
 export const TOTAL_BEDS = 10;
-export const TOTAL_CHILLERS = 4;
+export const TOTAL_CHILLERS = 3;
 
 export const BED_SLOTS: string[] = Array.from(
   { length: TOTAL_BEDS },
@@ -21,12 +22,20 @@ export const BED_SLOTS: string[] = Array.from(
 export const CHILLER_SLOTS: { id: string; label: string; temp: string }[] = [
   { id: 'CH01', label: 'Chiller 01', temp: '1.8°C' },
   { id: 'CH02', label: 'Chiller 02', temp: '2.0°C' },
-  { id: 'CH03', label: 'Chiller 03', temp: '1.9°C' },
   { id: 'CH04', label: 'Chiller 04', temp: '2.1°C' },
 ];
 
+export const INITIAL_ROOMS: RoomDefinition[] = [
+  {
+    id: 'room-1',
+    name: 'Ruang Utama (KMJ 01)',
+    bedSlots: BED_SLOTS,
+    chillerSlots: CHILLER_SLOTS,
+  },
+];
+
 export function isChillerSlot(slotId: string | null | undefined): boolean {
-  return Boolean(slotId && slotId.startsWith('CH'));
+  return Boolean(slotId && (slotId.startsWith('CH') || slotId.includes('-CH')));
 }
 
 export function getSlotKind(slotId: string): StorageKind {
@@ -35,6 +44,11 @@ export function getSlotKind(slotId: string): StorageKind {
 
 export function formatSlotLabel(slotId: string | null | undefined): string {
   if (!slotId) return 'Sudah Pulang';
+  if (slotId.includes('-')) {
+    const [prefix, code] = slotId.split('-');
+    if (code.startsWith('CH')) return `${prefix} · Chiller ${code.slice(2)}`;
+    return `${prefix} · Bed ${code.slice(1)}`;
+  }
   if (slotId.startsWith('CH')) {
     return `Chiller ${slotId.slice(2)}`;
   }
@@ -57,7 +71,7 @@ export const ROLES: RoleDefinition[] = [
     description: 'Penempatan Bed/Chiller, pemulasaraan, dan serah terima.',
     defaultTab: 'dashboard',
     allowedTabs: ['dashboard', 'peta', 'penerimaan', 'pemulasaraan', 'laporan'],
-    accentNote: 'Kelola 10 Bed, 4 Chiller, order ruangan & pemulasaraan.',
+    accentNote: 'Kelola 10 Bed, 3 Chiller, order ruangan & pemulasaraan.',
   },
   {
     id: 'dokter',
@@ -116,7 +130,7 @@ export const PROCEDURE_CATALOG: ProcedureCatalogItem[] = [
     id: 'memandikan',
     label: 'Memandikan Jenazah',
     description: 'Layanan pembersihan & pemandian sesuai syariat/protokol medis',
-    price: 350000,
+    price: 400000,
   },
   {
     id: 'mengkafani',
@@ -254,15 +268,29 @@ export function parseJadwalAmbulans(
   return { tanggalAmbulans, waktuAmbulans, unitAmbulans };
 }
 
+export const DEFAULT_CHILLER_PRICE = 300000;
+
+export const DEFAULT_PROCEDURE_PRICES: Record<ProcedureId, number> = PROCEDURE_CATALOG.reduce(
+  (acc, item) => {
+    acc[item.id] = item.price;
+    return acc;
+  },
+  {} as Record<ProcedureId, number>
+);
+
 export function calculateTotalCost(
   tindakan: Record<ProcedureId, boolean>,
-  storageKind: StorageKind = 'bed'
+  storageKind: StorageKind = 'bed',
+  customPrices?: Record<ProcedureId, number>,
+  customChillerPrice?: number
 ): number {
   const procSum = PROCEDURE_CATALOG.reduce((sum, item) => {
-    return sum + (tindakan[item.id] ? item.price : 0);
+    const unitPrice = customPrices ? customPrices[item.id] ?? item.price : item.price;
+    return sum + (tindakan[item.id] ? unitPrice : 0);
   }, 0);
   // Biaya fasilitas pendingin Chiller (2°C)
-  const chillerFee = storageKind === 'chiller' ? 300000 : 0;
+  const chillerFee =
+    storageKind === 'chiller' ? (customChillerPrice ?? DEFAULT_CHILLER_PRICE) : 0;
   return procSum + chillerFee;
 }
 

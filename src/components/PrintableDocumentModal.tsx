@@ -1,6 +1,7 @@
 import React from 'react';
 import { BadgeCheck, Printer, X } from 'lucide-react';
 import { CorpseRecord, PrintDocType } from '../types/morgue';
+import { useMorgue } from '../context/MorgueContext';
 import {
   calculateTotalCost,
   formatRupiah,
@@ -22,8 +23,14 @@ export const PrintableDocumentModal: React.FC<PrintableDocumentModalProps> = ({
   docType,
   onClose,
 }) => {
+  const { procedurePrices, chillerPrice } = useMorgue();
   const isDeathCert = docType === 'surat_kematian';
-  const totalCost = calculateTotalCost(corpse.tindakan, corpse.storageKind);
+  const totalCost = calculateTotalCost(
+    corpse.tindakan,
+    corpse.storageKind,
+    procedurePrices,
+    chillerPrice
+  );
   const activeProcs = getActiveProceduresList(corpse.tindakan);
 
   return (
