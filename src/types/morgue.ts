@@ -204,6 +204,7 @@ export interface TransferOrder {
   waktuOrder: string;
   status: 'menunggu_jemput' | 'diterima_di_bed';
   assignedSlotId?: string;
+  assignedCorpseId?: string;
 }
 
 export interface ActivityLog {

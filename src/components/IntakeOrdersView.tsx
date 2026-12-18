@@ -453,6 +453,11 @@ export const IntakeOrdersView: React.FC<IntakeOrdersViewProps> = ({
         </div>
 
         <div className="p-5 space-y-3 flex-1">
+          {orders.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center text-xs text-slate-500">
+              Tidak ada antrean order pemindahan saat ini.
+            </div>
+          )}
           {orders.map((ord) => {
             const isPending = ord.status === 'menunggu_jemput';
             return (
