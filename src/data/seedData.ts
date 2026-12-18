@@ -1,5 +1,6 @@
 import {
   ActivityLog,
+  AdminVerification,
   CorpseRecord,
   PaymentStatus,
   ProcedureCatalogItem,
@@ -143,6 +144,116 @@ export const PROCEDURE_CATALOG: ProcedureCatalogItem[] = [
   },
 ];
 
+export const AMBULANCE_UNITS: string[] = [
+  'Unit Ambulans 01',
+  'Unit Ambulans 02',
+  'Unit Ambulans 03',
+  'Kendaraan Pribadi Keluarga',
+];
+
+const SHORT_MONTHS_ID = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
+export function formatIsoDateId(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  if (!match) return isoDate.trim();
+  const year = match[1];
+  const monthIdx = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const monthLabel = SHORT_MONTHS_ID[monthIdx];
+  if (!monthLabel || day < 1 || day > 31) return isoDate.trim();
+  return `${day} ${monthLabel} ${year}`;
+}
+
+export function formatJadwalAmbulans(
+  tanggal?: string,
+  waktu?: string,
+  unit?: string
+): string {
+  const cleanDate = (tanggal ?? '').trim();
+  const cleanTime = (waktu ?? '').trim();
+  const cleanUnit = (unit ?? '').trim();
+
+  if (!cleanDate && !cleanTime) {
+    if (cleanUnit) {
+      return `Belum dijadwalkan (${cleanUnit})`;
+    }
+    return 'Belum dijadwalkan';
+  }
+
+  const timeParts: string[] = [];
+  if (cleanDate) timeParts.push(formatIsoDateId(cleanDate));
+  if (cleanTime) timeParts.push(`${cleanTime} WIB`);
+
+  const base = timeParts.join(', ');
+  return cleanUnit ? `${base} — ${cleanUnit}` : base;
+}
+
+export function parseJadwalAmbulans(
+  admin: Pick<
+    AdminVerification,
+    'jadwalAmbulans' | 'tanggalAmbulans' | 'waktuAmbulans' | 'unitAmbulans'
+  >
+): { tanggalAmbulans: string; waktuAmbulans: string; unitAmbulans: string } {
+  const raw = admin.jadwalAmbulans || '';
+
+  let tanggalAmbulans = admin.tanggalAmbulans ?? '';
+  let waktuAmbulans = admin.waktuAmbulans ?? '';
+  let unitAmbulans = admin.unitAmbulans ?? '';
+
+  if (!waktuAmbulans) {
+    const timeMatch = /\b([01]\d|2[0-3]):([0-5]\d)\b/.exec(raw);
+    if (timeMatch) {
+      waktuAmbulans = `${timeMatch[1]}:${timeMatch[2]}`;
+    }
+  }
+
+  if (!unitAmbulans) {
+    const matchedUnit = AMBULANCE_UNITS.find((u) =>
+      raw.toLowerCase().includes(u.toLowerCase())
+    );
+    if (matchedUnit) {
+      unitAmbulans = matchedUnit;
+    } else if (raw.toLowerCase().includes('kendaraan pribadi')) {
+      unitAmbulans = 'Kendaraan Pribadi Keluarga';
+    }
+  }
+
+  if (!tanggalAmbulans) {
+    const isoMatch = /\b(\d{4}-\d{2}-\d{2})\b/.exec(raw);
+    if (isoMatch) {
+      tanggalAmbulans = isoMatch[1];
+    } else {
+      const idMatch = /\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)\s+(\d{4})\b/i.exec(
+        raw
+      );
+      if (idMatch) {
+        const day = idMatch[1].padStart(2, '0');
+        const monthIdx = SHORT_MONTHS_ID.findIndex(
+          (m) => m.toLowerCase() === idMatch[2].toLowerCase()
+        );
+        if (monthIdx >= 0) {
+          tanggalAmbulans = `${idMatch[3]}-${String(monthIdx + 1).padStart(2, '0')}-${day}`;
+        }
+      }
+    }
+  }
+
+  return { tanggalAmbulans, waktuAmbulans, unitAmbulans };
+}
+
 export function calculateTotalCost(
   tindakan: Record<ProcedureId, boolean>,
   storageKind: StorageKind = 'bed'
@@ -226,7 +337,10 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       noKtpKeluarga: '3273082209910002',
       noHpKeluarga: '0812-2345-8890',
       ktpKkTerverifikasi: true,
-      jadwalAmbulans: 'Belum dijadwalkan (keluarga bawa kendaraan pribadi)',
+      jadwalAmbulans: 'Belum dijadwalkan (Kendaraan Pribadi Keluarga)',
+      tanggalAmbulans: '',
+      waktuAmbulans: '',
+      unitAmbulans: 'Kendaraan Pribadi Keluarga',
       tujuanPemakaman: 'TPU Keputih, Surabaya',
       nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0182',
     },
@@ -351,7 +465,10 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       noKtpKeluarga: '3204055207780003',
       noHpKeluarga: '0811-2209-6712',
       ktpKkTerverifikasi: true,
-      jadwalAmbulans: 'Hari ini, 14:00 WIB — Unit Ambulans 02',
+      jadwalAmbulans: '10 Des 2026, 14:00 WIB — Unit Ambulans 02',
+      tanggalAmbulans: '2026-12-10',
+      waktuAmbulans: '14:00',
+      unitAmbulans: 'Unit Ambulans 02',
       tujuanPemakaman: 'TPU Ngagel, Surabaya',
       nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0167',
     },
@@ -418,7 +535,10 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       noKtpKeluarga: '3273021511810006',
       noHpKeluarga: '0812-8871-3304',
       ktpKkTerverifikasi: true,
-      jadwalAmbulans: 'Hari ini, 13:00 WIB — Unit Ambulans 01 (Siap Berangkat)',
+      jadwalAmbulans: '10 Des 2026, 13:00 WIB — Unit Ambulans 01',
+      tanggalAmbulans: '2026-12-10',
+      waktuAmbulans: '13:00',
+      unitAmbulans: 'Unit Ambulans 01',
       tujuanPemakaman: 'Rumah Duka Jl. Setiabudi & TPU Sirnaraga',
       nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0150',
     },
@@ -484,7 +604,10 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       noKtpKeluarga: '3174015509880003',
       noHpKeluarga: '0811-9045-1120',
       ktpKkTerverifikasi: true,
-      jadwalAmbulans: 'Besok, 09:00 WIB — Pengantaran ke Jakarta',
+      jadwalAmbulans: '11 Des 2026, 09:00 WIB — Unit Ambulans 03',
+      tanggalAmbulans: '2026-12-11',
+      waktuAmbulans: '09:00',
+      unitAmbulans: 'Unit Ambulans 03',
       tujuanPemakaman: 'Rumah Duka St. Carolus, Jakarta',
       nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0133',
     },
@@ -552,7 +675,10 @@ export const INITIAL_CORPSES: CorpseRecord[] = [
       noKtpKeluarga: '3273011805770001',
       noHpKeluarga: '0815-6100-9921',
       ktpKkTerverifikasi: true,
-      jadwalAmbulans: '06:00 WIB — Unit Ambulans 01 (Selesai)',
+      jadwalAmbulans: '10 Des 2026, 06:00 WIB — Unit Ambulans 01',
+      tanggalAmbulans: '2026-12-10',
+      waktuAmbulans: '06:00',
+      unitAmbulans: 'Unit Ambulans 01',
       tujuanPemakaman: 'TPU Babat Jerawat, Surabaya',
       nomorSuratJalan: 'SJ/FM-KMJ/2026/XII/0118',
     },

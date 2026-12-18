@@ -3,11 +3,13 @@ import {
   BED_SLOTS,
   CHILLER_SLOTS,
   calculateTotalCost,
+  formatJadwalAmbulans,
   formatRupiah,
   formatSlotLabel,
   getPaymentStatusLabel,
   isChillerSlot,
   isPaymentValidated,
+  parseJadwalAmbulans,
 } from '../data/seedData';
 import { verifyRoleCredentials } from '../data/authAccounts';
 import { buildCsvContent, buildExcelHtmlTemplate, escapeCsvCell } from '../utils/exportCsv';
@@ -53,6 +55,34 @@ describe('Morgue Billing & Slot Helpers', () => {
     const formatted = formatRupiah(350000);
     expect(formatted).toContain('Rp');
     expect(formatted).toContain('350.000');
+  });
+
+  it('formats and parses structured ambulance schedule date/time/unit', () => {
+    expect(formatJadwalAmbulans('2026-12-18', '14:30', 'Unit Ambulans 02')).toBe(
+      '18 Des 2026, 14:30 WIB — Unit Ambulans 02'
+    );
+    expect(formatJadwalAmbulans('', '09:15', 'Unit Ambulans 01')).toBe(
+      '09:15 WIB — Unit Ambulans 01'
+    );
+    expect(formatJadwalAmbulans('', '', 'Kendaraan Pribadi Keluarga')).toBe(
+      'Belum dijadwalkan (Kendaraan Pribadi Keluarga)'
+    );
+    expect(formatJadwalAmbulans('', '', '')).toBe('Belum dijadwalkan');
+
+    const parsed = parseJadwalAmbulans({
+      jadwalAmbulans: '18 Des 2026, 14:30 WIB — Unit Ambulans 02',
+    });
+    expect(parsed).toEqual({
+      tanggalAmbulans: '2026-12-18',
+      waktuAmbulans: '14:30',
+      unitAmbulans: 'Unit Ambulans 02',
+    });
+
+    const parsedLegacy = parseJadwalAmbulans({
+      jadwalAmbulans: 'Hari ini, 13:00 WIB — Unit Ambulans 01 (Siap Berangkat)',
+    });
+    expect(parsedLegacy.waktuAmbulans).toBe('13:00');
+    expect(parsedLegacy.unitAmbulans).toBe('Unit Ambulans 01');
   });
 });
 

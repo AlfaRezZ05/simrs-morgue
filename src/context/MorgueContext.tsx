@@ -178,9 +178,23 @@ function loadInitialState(): StoredState {
         const hydratedCorpses = parsed.corpses.map((c) =>
           c.satusehat ? c : { ...c, satusehat: seedById.get(c.id) ?? { syncStatus: 'pending' as const } }
         );
+        const dischargedIds = new Set(
+          hydratedCorpses.filter((c) => c.status === 'sudah_pulang').map((c) => c.id)
+        );
+        const dischargedNoRms = new Set(
+          hydratedCorpses
+            .filter((c) => c.status === 'sudah_pulang' && c.noRm)
+            .map((c) => c.noRm.toLowerCase())
+        );
+        const activeOrders = parsed.orders.filter((ord) => {
+          if (ord.assignedCorpseId && dischargedIds.has(ord.assignedCorpseId)) return false;
+          if (ord.noRm && dischargedNoRms.has(ord.noRm.toLowerCase())) return false;
+          return true;
+        });
         return {
           ...parsed,
           corpses: hydratedCorpses,
+          orders: activeOrders,
         };
       }
     }
@@ -451,7 +465,12 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setOrders((prev) =>
         prev.map((ord) =>
           ord.id === payload.fromOrderId
-            ? { ...ord, status: 'diterima_di_bed', assignedSlotId: payload.slotId }
+            ? {
+                ...ord,
+                status: 'diterima_di_bed',
+                assignedSlotId: payload.slotId,
+                assignedCorpseId: record.id,
+              }
             : ord
         )
       );
@@ -721,6 +740,23 @@ export const MorgueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             }
           : c
       )
+    );
+    setOrders((prev) =>
+      prev.filter((ord) => {
+        if (ord.assignedCorpseId && ord.assignedCorpseId === corpseId) return false;
+        if (ord.noRm && target.noRm && ord.noRm.toLowerCase() === target.noRm.toLowerCase()) {
+          return false;
+        }
+        if (
+          ord.status === 'diterima_di_bed' &&
+          target.slotId &&
+          ord.assignedSlotId === target.slotId &&
+          ord.namaPasien.toLowerCase() === target.nama.toLowerCase()
+        ) {
+          return false;
+        }
+        return true;
+      })
     );
     pushLog(`Serah terima pulang selesai untuk ${target.nama}. ${slotLabel} kini Kosong / Tersedia.`);
     notify(`Serah terima ${target.nama} selesai. ${slotLabel} kembali kosong.`, 'success');

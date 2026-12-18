@@ -74,6 +74,9 @@ export interface AdminVerification {
   noHpKeluarga: string;
   ktpKkTerverifikasi: boolean;
   jadwalAmbulans: string;
+  tanggalAmbulans?: string;
+  waktuAmbulans?: string;
+  unitAmbulans?: string;
   tujuanPemakaman: string;
   nomorSuratJalan: string;
 }
@@ -201,6 +204,7 @@ export interface TransferOrder {
   waktuOrder: string;
   status: 'menunggu_jemput' | 'diterima_di_bed';
   assignedSlotId?: string;
+  assignedCorpseId?: string;
 }
 
 export interface ActivityLog {
